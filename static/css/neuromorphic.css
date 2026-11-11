@@ -46,7 +46,7 @@ body {
 }
 
 .blurred-bg {
-    background-image: url('https://storage-623.s3hoster.by/index/background.jpg');
+    background-image: url('/static/s3/index/background.jpg');
     background-size: cover;
     background-position: center;
     position: fixed;

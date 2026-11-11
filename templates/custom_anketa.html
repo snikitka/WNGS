@@ -3,29 +3,26 @@
 {% block title %}Заполнение анкеты{% endblock %}
 
 {% block content %}
-<div class="max-w-4xl mx-auto px-4 py-8">
-    <div class="neu-raised p-6 md:p-8 rounded-3xl">
-        <div class="text-center mb-6">
-            <h2 class="text-2xl font-semibold">Анкета для волонтерского отряда «Крылья»</h2>
-            <p class="text-gray-500 dark:text-gray-400 mt-1">Заполните анкету для участия в отряде</p>
+<div class="max-w-3xl mx-auto px-4 py-8">
+    {# Одна карточка: секции разделены тонкими линиями, без вложенных блоков #}
+    <div id="anketaCard" class="neu-raised rounded-3xl overflow-hidden">
+        <div class="px-6 md:px-8 pt-6 md:pt-8 pb-5">
+            <p class="text-xs font-semibold uppercase tracking-wide text-orange-500 mb-1">Анкета</p>
+            <h2 class="text-2xl font-semibold">Волонтёрский отряд «Крылья»</h2>
+            <p class="text-sm text-gray-500 dark:text-gray-400 mt-1">Заполните анкету для участия в отряде</p>
         </div>
 
-        <div class="p-4 bg-blue-50 dark:bg-blue-900/30 rounded-xl border-l-4 border-blue-500 mb-6 text-sm text-blue-800 dark:text-blue-200">
-            <h5 class="font-semibold flex items-center gap-2 mb-2">
-                <span class="iconify" data-icon="lucide:info"></span> Важная информация
-            </h5>
-            <ul class="list-disc list-inside space-y-1">
-                <li>Заполнить анкету можно только один раз</li>
-                <li>После отправки изменить данные будет невозможно</li>
-                <li>* - Обязательный вопрос</li>
-            </ul>
+        <div class="px-6 md:px-8 py-3 border-t border-gray-200 dark:border-gray-700 text-sm text-gray-500 dark:text-gray-400 flex flex-wrap gap-x-5 gap-y-1">
+            <span class="inline-flex items-center gap-1.5"><span class="iconify text-orange-500" data-icon="lucide:lock"></span> заполнить можно только один раз</span>
+            <span class="inline-flex items-center gap-1.5"><span class="iconify text-orange-500" data-icon="lucide:info"></span> после отправки изменить нельзя</span>
+            <span class="inline-flex items-center gap-1.5"><span class="iconify text-orange-500" data-icon="lucide:asterisk"></span> * — обязательный вопрос</span>
         </div>
 
-        <form method="POST" id="anketaForm" class="space-y-6">
+        <form method="POST" id="anketaForm">
             {{ form.hidden_tag() }}
 
             <!-- Ваши данные -->
-            <div class="neu-raised p-5 rounded-2xl">
+            <div class="px-6 md:px-8 py-5 border-t border-gray-200 dark:border-gray-700">
                 <h5 class="font-semibold text-lg mb-4">Ваши данные</h5>
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div>
@@ -47,7 +44,7 @@
             </div>
 
             <!-- Вопросы анкеты -->
-            <div class="neu-raised p-5 rounded-2xl">
+            <div class="px-6 md:px-8 py-5 border-t border-gray-200 dark:border-gray-700">
                 <h5 class="font-semibold text-lg mb-4">Вопросы анкеты</h5>
 
                 <div class="mb-6">
@@ -90,7 +87,7 @@
             </div>
 
             <!-- Контактная информация -->
-            <div class="neu-raised p-5 rounded-2xl">
+            <div class="px-6 md:px-8 py-5 border-t border-gray-200 dark:border-gray-700">
                 <h5 class="font-semibold text-lg mb-4">Контактная информация</h5>
                 <div class="space-y-4">
                     <div>
@@ -125,7 +122,7 @@
             </div>
 
             <!-- Образование и контакты родителей -->
-            <div class="neu-raised p-5 rounded-2xl">
+            <div class="px-6 md:px-8 py-5 border-t border-gray-200 dark:border-gray-700">
                 <h5 class="font-semibold text-lg mb-4">Образование и контакты родителей</h5>
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
                     <div>
@@ -157,14 +154,15 @@
             </div>
 
             <!-- Выбор смен -->
-            <div class="neu-raised p-5 rounded-2xl">
+            <div class="px-6 md:px-8 py-5 border-t border-gray-200 dark:border-gray-700">
                 <h5 class="font-semibold text-lg mb-4">Выбор смен</h5>
                 <div class="space-y-6">
                     <div>
                         <label class="block text-sm font-medium text-gray-600 dark:text-gray-300 mb-2">На какие смены вы МОЖЕТЕ поехать *</label>
-                        <div class="p-3 bg-blue-50 dark:bg-blue-900/30 rounded-xl border-l-4 border-blue-500 text-sm text-blue-800 dark:text-blue-200 mb-3">
-                            <strong>Важно:</strong> Выберите все смены, в которых вы потенциально можете участвовать.
-                        </div>
+                        <p class="text-xs text-gray-500 dark:text-gray-400 mb-2">
+                            <span class="iconify inline-block text-orange-500" data-icon="lucide:info"></span>
+                            Выберите <strong>все</strong> смены, в которых вы потенциально можете участвовать.
+                        </p>
                         <div class="space-y-2" id="availableShiftsGroup">
                             {% for shift in ['1', '2', '3', '4', '5'] %}
                             <label class="flex items-center gap-2 cursor-pointer">
@@ -178,9 +176,10 @@
 
                     <div>
                         <label class="block text-sm font-medium text-gray-600 dark:text-gray-300 mb-2">На какую смену хотите *</label>
-                        <div class="p-3 bg-blue-50 dark:bg-blue-900/30 rounded-xl border-l-4 border-blue-500 text-sm text-blue-800 dark:text-blue-200 mb-3">
-                            <strong>Помните:</strong> выше шанс попасть на 1 и 2 летнюю смену
-                        </div>
+                        <p class="text-xs text-gray-500 dark:text-gray-400 mb-2">
+                            <span class="iconify inline-block text-orange-500" data-icon="lucide:lightbulb"></span>
+                            Помните: выше шанс попасть на 1 и 2 летнюю смену.
+                        </p>
                         <div class="space-y-2">
                             {% for shift in ['1', '2', '3', '4', '5'] %}
                             <label class="flex items-center gap-2 cursor-pointer">
@@ -206,20 +205,18 @@
                             {% endfor %}
                         </div>
 
-                        <div class="mt-4 p-3 bg-yellow-50 dark:bg-yellow-900/30 rounded-xl border-l-4 border-yellow-500 text-sm text-yellow-800 dark:text-yellow-200">
+                        <div class="mt-4 p-3 rounded-xl bg-yellow-50/70 dark:bg-yellow-900/20 text-sm text-yellow-800 dark:text-yellow-200">
                             <h6 class="font-semibold flex items-center gap-2">
                                 <span class="iconify" data-icon="lucide:info"></span> Второй раз за лето
                             </h6>
-                            <p class="mt-1">Можно поехать только за полную стоимость.<br>
-                            Путевку можно приобрести перед сменой, либо перевести уже купленную в волонтерский отряд.<br>
-                            Путевка от работы родителей считается полной стоимостью.</p>
+                            <p class="mt-1 text-xs leading-relaxed">Можно поехать только за полную стоимость. Путёвку можно приобрести перед сменой либо перевести уже купленную в волонтёрский отряд. Путёвка от работы родителей считается полной стоимостью.</p>
                         </div>
                     </div>
                 </div>
             </div>
 
             <!-- Рекомендации и мотивация -->
-            <div class="neu-raised p-5 rounded-2xl">
+            <div class="px-6 md:px-8 py-5 border-t border-gray-200 dark:border-gray-700">
                 <h5 class="font-semibold text-lg mb-4">Рекомендации и мотивация</h5>
                 <div>
                     <label for="recommenders" class="block text-sm font-medium text-gray-600 dark:text-gray-300 mb-2">Если есть, укажите фамилию и имя сотрудников центра, которые могут вас порекомендовать</label>
@@ -229,9 +226,11 @@
                 </div>
             </div>
 
-            <button type="submit" class="w-full py-3 px-6 rounded-xl text-sm font-medium text-white bg-gradient-to-br from-orange-500 to-orange-600 shadow-lg hover:shadow-xl transition neu-btn flex items-center justify-center gap-2">
-                <span class="iconify" data-icon="lucide:send"></span> Отправить анкету
-            </button>
+            <div class="px-6 md:px-8 py-5 border-t border-gray-200 dark:border-gray-700">
+                <button type="submit" class="w-full py-3 px-6 rounded-xl text-sm font-medium text-white bg-gradient-to-br from-orange-500 to-orange-600 shadow-lg hover:shadow-xl transition neu-btn flex items-center justify-center gap-2">
+                    <span class="iconify" data-icon="lucide:send"></span> Отправить анкету
+                </button>
+            </div>
         </form>
     </div>
 </div>
@@ -458,7 +457,7 @@ document.addEventListener('DOMContentLoaded', function() {
 });
 
 function showSuccessMessage() {
-  const formContainer = document.querySelector('.neu-raised.p-6');
+  const formContainer = document.getElementById('anketaCard');
   if (formContainer) {
     formContainer.innerHTML = `
       <div class="text-center py-12">
@@ -487,7 +486,7 @@ function showErrorMessage(message) {
     <p class="mt-1">${message}</p>
   `;
 
-  const formContainer = document.querySelector('.neu-raised.p-6');
+  const formContainer = document.getElementById('anketaCard');
   if (formContainer) {
     formContainer.insertBefore(alertDiv, formContainer.firstChild);
     alertDiv.scrollIntoView({ behavior: 'smooth', block: 'center' });

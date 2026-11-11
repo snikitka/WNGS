@@ -16,7 +16,7 @@
 | ORM | Flask-SQLAlchemy 3.0.5 → **MySQL/MariaDB** (PyMySQL) |
 | Сессии | **Flask-Session в Redis** (`SESSION_TYPE=redis`) |
 | Кэш | Flask-Caching → Redis (`wings_*`), собственный декоратор `cache_page()` |
-| Файлы | **S3** через boto3 (`storage-623.s3hoster.by`, бакеты `wngs`, `ludi`) |
+| Файлы | **Локальное хранилище** `static/s3/<bucket>/` (бывший S3 `storage-623.s3hoster.by` больше не используется, boto3 удалён) |
 | Почта | Flask-Mail → SMTP `smtp.hoster.by:587` |
 | Уведомления | Telegram Bot API (параллельно с email) |
 | Рендер | **Jinja2, серверный рендеринг** (большинство страниц) |

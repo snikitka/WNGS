@@ -13,8 +13,6 @@ for _stream in (sys.stdout, sys.stderr):
         pass
 
 import requests
-import boto3
-from botocore.exceptions import ClientError
 from werkzeug.utils import secure_filename
 from flask import Flask, render_template, request, jsonify, redirect, url_for, make_response, current_app, flash, g, \
     session, abort
@@ -403,6 +401,11 @@ def set_static_cache_headers(response):
             response.headers['Cache-Control'] = 'public, max-age=600'
         else:
             response.headers['Cache-Control'] = 'public, max-age=604800'
+    elif response.mimetype and response.mimetype.startswith('text/html'):
+        # HTML нельзя кэшировать: форма содержит CSRF-токен сессии, и страница
+        # из кэша браузера даёт ошибку «CSRF tokens do not match».
+        response.headers['Cache-Control'] = 'no-store, no-cache, must-revalidate, max-age=0'
+        response.headers['Pragma'] = 'no-cache'
     return response
 
 
@@ -672,6 +675,32 @@ def forbidden_error(error):
     if request.path.startswith('/api/'):
         return jsonify({'success': False, 'message': 'Доступ запрещен'}), 403
     return render_template('errors/403.html'), 403
+
+
+@app.errorhandler(400)
+def bad_request_error(error):
+    """Дружелюбная обработка ошибки CSRF вместо голой страницы «Bad Request».
+
+    Токен не совпадает, если страница была открыта из кэша/бэкфварда или
+    сессия истекла — просто перезагружаем форму со свежим токеном.
+    """
+    description = getattr(error, 'description', '') or ''
+    is_csrf = 'CSRF' in description or 'csrf' in str(error).lower()
+
+    if request.path.startswith('/api/') or request.headers.get('X-RequestedWith') == 'XMLHttpRequest' \
+            or request.accept_mimetypes.best == 'application/json':
+        message = ('Сессия устарела. Обновите страницу и повторите попытку.'
+                   if is_csrf else 'Некорректный запрос')
+        return jsonify({'success': False, 'message': message}), 400
+
+    if is_csrf:
+        flash('Сессия устарела — форма обновлена, отправьте данные ещё раз.', 'warning')
+        # Редирект на GET даёт страницу со свежим CSRF-токеном
+        target = request.referrer if request.referrer and request.referrer.startswith(request.host_url) \
+            else request.url
+        return redirect(target), 302
+
+    return render_template('errors/400.html'), 400
 
 
 @app.errorhandler(413)

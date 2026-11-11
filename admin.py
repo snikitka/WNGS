@@ -3,8 +3,6 @@ import uuid
 import os
 import shutil
 from werkzeug.security import generate_password_hash
-import boto3
-from botocore.exceptions import ClientError
 from werkzeug.utils import secure_filename
 import mimetypes
 from config import Config
@@ -1212,11 +1210,6 @@ def _s3_safe_path(bucket, key):
     if path != root and not path.startswith(root + os.sep):
         raise ValueError('Недопустимый путь файла')
     return path
-
-
-def get_s3_client():
-    """Совместимая заглушка: внешний S3 заменён локальным хранилищем."""
-    return None
 
 
 def upload_to_s3(file_obj, key, content_type=None):

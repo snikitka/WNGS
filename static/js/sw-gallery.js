@@ -219,7 +219,7 @@ document.addEventListener('DOMContentLoaded', function() {
 
     // Preconnect для CDN
     const preconnectLinks = [
-        'https://storage-623.s3hoster.by'
+        '/static/s3'
     ];
 
     preconnectLinks.forEach(link => {
@@ -238,9 +238,9 @@ document.addEventListener('DOMContentLoaded', function() {
     // Preload первые несколько изображений
     function preloadCriticalImages() {
         const criticalImages = [
-            'https://storage-623.s3hoster.by/gallery/all/1.jpg',
-            'https://storage-623.s3hoster.by/gallery/all/2.jpg',
-            'https://storage-623.s3hoster.by/gallery/all/3.jpg'
+            '/static/s3/gallery/all/1.jpg',
+            '/static/s3/gallery/all/2.jpg',
+            '/static/s3/gallery/all/3.jpg'
         ];
 
         criticalImages.forEach(src => {

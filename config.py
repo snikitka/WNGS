@@ -149,12 +149,11 @@ class Config:
     CACHE_DEFAULT_TIMEOUT = 60
     WTF_CSRF_SSL_STRICT = False
     RATELIMIT_STORAGE_URL = REDIS_URL
-    # Настройки S3 (добавьте в конфиг)
-    S3_ENDPOINT = 'https://storage-623.s3hoster.by'
-    S3_ACCESS_KEY = os.environ.get('S3_ACCESS_KEY')
-    S3_SECRET_KEY = os.environ.get('S3_SECRET_KEY')
-    S3_BUCKET = 'wngs'
-    S3_PP_BUCKET = 'ludi'
+    # Локальное файловое хранилище (внешний S3 больше не используется).
+    # Файлы лежат в static/s3/<S3_BUCKET>/ и раздаются по /static/s3/...
+    STORAGE_ROOT = 's3'          # подпапка внутри static/
+    S3_BUCKET = 'wngs'           # корзина для загрузок анкет/аватаров
+    S3_PP_BUCKET = 'ludi'        # корзина для прочих материалов (volunteer photos)
     DEFAULT_AVATAR_URL = '/static/s3/wngs/avatars/default.png'
     BASE_AVATARS = [
         '/static/s3/wngs/avatars/base1.png',

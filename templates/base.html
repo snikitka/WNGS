@@ -11,8 +11,9 @@
          чтобы утилиты Tailwind имели приоритет -->
     <link rel="stylesheet" href="{{ url_for('static', filename='css/bootstrap.min.css') }}">
 
-    <!-- Статически собранный Tailwind (без CDN — быстрый первый рендер) -->
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/tailwind.build.css') }}">
+    <!-- Статически собранный Tailwind (без CDN — быстрый первый рендер).
+         ?v= — сброс кэша браузера при пересборке стилей -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/tailwind.build.css') }}?v=20261111">
 
     <!-- Font Awesome: локальная копия (иконки fas fa-* во всех шаблонах) -->
     <link rel="stylesheet" href="{{ url_for('static', filename='css/all.min.css') }}">
@@ -455,6 +456,19 @@
         function getCSRFToken() {
             return document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
         }
+
+        // Перед отправкой любой формы подставляем актуальный токен из cookie:
+        // страница могла быть открыта из кэша/бэкфварда, и скрытое поле устарело.
+        document.addEventListener('submit', (e) => {
+            const form = e.target;
+            if (!(form instanceof HTMLFormElement)) return;
+            const input = form.querySelector('input[name="csrf_token"]');
+            if (!input) return;
+            const m = document.cookie.split('; ').find(r => r.startsWith('csrf_token='));
+            const cookieToken = m ? decodeURIComponent(m.split('=').slice(1).join('=')) : '';
+            const fresh = cookieToken || getCSRFToken();
+            if (fresh && input.value !== fresh) input.value = fresh;
+        }, true);
         // Переключение между основным меню и админским слоем больше не нужно:
         // админка теперь раскрывается через <details> в одной панели.
         // Показ модалки о новом дизайне (один раз)
