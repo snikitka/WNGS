@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+
+{% block title %}Правовые документы - Волонтёрский отряд "Крылья"{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto px-4 py-8">
+    <div class="text-center mb-10">
+        <h1 class="text-3xl md:text-4xl font-bold flex items-center justify-center gap-3">
+            <span class="iconify text-orange-500" data-icon="lucide:life-buoy"></span>
+            Центр решений и правовые документы
+        </h1>
+        <p class="text-gray-500 dark:text-gray-400 mt-2">Центр решений и правовые документы волонтёрского отряда «Крылья»</p>
+    </div>
+
+    <!-- Список документов -->
+    <div class="grid md:grid-cols-2 gap-6">
+        {% for doc in documents %}
+        <a href="{{ doc.url }}" class="neu-raised p-6 rounded-2xl text-center transition-all duration-300 hover:-translate-y-1 hover:shadow-xl group">
+            <div class="text-4xl mb-3 group-hover:scale-110 transition-transform">
+                <i class="{{ doc.icon }} text-orange-500"></i>
+            </div>
+            <h3 class="text-xl font-semibold text-orange-500 mb-2">{{ doc.title }}</h3>
+            <p class="text-gray-600 dark:text-gray-300 mb-4">{{ doc.description }}</p>
+            <span class="inline-block px-4 py-2 rounded-xl border border-orange-500 text-orange-500 text-sm font-medium group-hover:bg-orange-500 group-hover:text-white transition-colors">
+                <i class="fas fa-eye mr-1"></i>
+                Просмотреть документ
+            </span>
+        </a>
+        {% endfor %}
+    </div>
+
+    <!-- Информационный блок -->
+    <div class="neu-raised mt-8 p-6 rounded-2xl flex items-start gap-4">
+        <i class="fas fa-info-circle fa-2x text-orange-500 mt-1"></i>
+        <div>
+            <h4 class="text-lg font-semibold text-orange-500 mb-1">Важная информация</h4>
+            <p class="text-gray-600 dark:text-gray-300">
+                Все документы являются официальными и имеют юридическую силу.
+                При возникновении вопросов обращайтесь в поддержку.
+            </p>
+        </div>
+    </div>
+</div>
+{% endblock %}

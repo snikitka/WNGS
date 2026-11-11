@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Доступ ограничен • Region blocked</title>
+    <meta name="robots" content="noindex, nofollow">
+    <meta http-equiv="Cache-Control" content="public, max-age=86400, must-revalidate">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;700&family=Syncopate:wght@700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #030303;
+            --fg: #e0e0e0;
+            --accent: #ccff00;
+            --secondary: #ff00ff;
+            --danger: #ff3333;
+            --easing: cubic-bezier(0.165, 0.84, 0.44, 1);
+        }
+
+        .noise {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 9998;
+            opacity: 0.07;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.7' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            cursor: none;
+        }
+
+        body {
+            background-color: var(--bg);
+            color: var(--fg);
+            font-family: 'Space Grotesk', sans-serif;
+            overflow-x: hidden;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* === КУРСОР === */
+        #cursor {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 20px;
+            height: 20px;
+            background: var(--accent);
+            border-radius: 50%;
+            pointer-events: none;
+            mix-blend-mode: difference;
+            z-index: 9999;
+            transform: translate(-50%, -50%);
+            transition: width 0.3s var(--easing), height 0.3s var(--easing);
+        }
+
+        #cursor.magnet {
+            width: 90px;
+            height: 90px;
+            background: transparent;
+            border: 1px solid var(--accent);
+        }
+        #cursor.magnet::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 10px;
+            height: 10px;
+            background: var(--accent);
+            border-radius: 50%;
+        }
+
+        /* === НАВИГАЦИЯ (исправлена — не перекрывает контент) === */
+        .brutal-nav {
+            position: relative;
+            top: 0;
+            left: 0;
+            transform: none;
+            margin: 1.5rem auto 0;
+            width: fit-content;
+            min-width: 320px;
+            background: rgba(10, 10, 10, 0.85);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255,255,255,0.15);
+            border-radius: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 1.5rem;
+            padding: 0.6rem 1.8rem;
+            z-index: 100;
+        }
+
+        .nav-logo {
+            font-family: 'Syncopate', sans-serif;
+            font-weight: 800;
+            font-size: 1.6rem;
+            letter-spacing: -2px;
+            color: #fff;
+            text-decoration: none;
+        }
+        .nav-logo:hover {
+            animation: glitch-anim 0.3s infinite;
+        }
+        @keyframes glitch-anim {
+            0% { transform: translate(0); }
+            20% { transform: translate(-2px, 2px); }
+            40% { transform: translate(-2px, -2px); }
+            60% { transform: translate(2px, 2px); }
+            80% { transform: translate(2px, -2px); }
+            100% { transform: translate(0); }
+        }
+
+        .status-badge {
+            font-family: 'Space Grotesk';
+            font-size: 0.75rem;
+            background: rgba(255,51,51,0.2);
+            border: 1px solid var(--danger);
+            padding: 0.3rem 1rem;
+            border-radius: 40px;
+            color: var(--danger);
+            letter-spacing: 1px;
+        }
+
+        /* === ОСНОВНОЙ БЛОК (исправлены отступы) === */
+        .hero {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 2rem 2rem 4rem;
+            min-height: calc(100vh - 180px);
+        }
+
+        .error-code {
+            font-family: 'Syncopate', sans-serif;
+            font-size: 15vw;
+            line-height: 0.9;
+            font-weight: 800;
+            color: transparent;
+            -webkit-text-stroke: 3px var(--danger);
+            text-transform: uppercase;
+            margin-bottom: 1rem;
+            animation: flicker 3s infinite;
+        }
+        @keyframes flicker {
+            0% { opacity: 1; }
+            5% { opacity: 0.3; }
+            10% { opacity: 1; }
+            15% { opacity: 0.6; }
+            20% { opacity: 1; }
+            100% { opacity: 1; }
+        }
+
+        .glitch-title {
+            font-size: 2.5rem;
+            font-weight: 800;
+            margin: 1.5rem 0 1rem;
+            position: relative;
+            display: inline-block;
+            text-transform: uppercase;
+        }
+        .glitch-title::before,
+        .glitch-title::after {
+            content: attr(data-text);
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+        }
+        .glitch-title::before {
+            left: 2px;
+            text-shadow: -2px 0 var(--secondary);
+            clip-path: polygon(0 0, 100% 0, 100% 45%, 0 45%);
+            animation: glitch-anim-2 0.8s infinite linear alternate-reverse;
+        }
+        .glitch-title::after {
+            left: -2px;
+            text-shadow: 2px 0 var(--accent);
+            clip-path: polygon(0 55%, 100% 55%, 100% 100%, 0 100%);
+            animation: glitch-anim-2 0.8s infinite linear alternate-reverse;
+        }
+        @keyframes glitch-anim-2 {
+            0% { transform: translate(0); }
+            100% { transform: translate(0); }
+        }
+
+        .desc-text {
+            max-width: 600px;
+            font-size: 1.1rem;
+            margin: 1.5rem auto;
+            color: #aaa;
+            border-left: 3px solid var(--danger);
+            padding-left: 1.5rem;
+            text-align: left;
+            line-height: 1.5;
+        }
+        .desc-text strong {
+            color: var(--accent);
+            font-weight: 700;
+        }
+
+        /* магнитная кнопка */
+        .magnetic-btn {
+            margin-top: 1.5rem;
+            padding: 0.9rem 2rem;
+            background: transparent;
+            border: 1px solid var(--accent);
+            color: var(--accent);
+            font-family: 'Space Grotesk';
+            font-weight: 700;
+            font-size: 0.9rem;
+            letter-spacing: 2px;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+            transition: 0.2s;
+        }
+        .magnetic-btn span {
+            position: relative;
+            z-index: 2;
+        }
+        .magnetic-btn::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: var(--accent);
+            transform: translateX(-101%);
+            transition: transform 0.4s cubic-bezier(0.7, 0, 0.3, 1);
+            z-index: 1;
+        }
+        .magnetic-btn:hover::after {
+            transform: translateX(0);
+        }
+        .magnetic-btn:hover span {
+            color: #000;
+        }
+
+        /* === БЕГУЩАЯ СТРОКА (теперь в потоке, не фиксирована) === */
+        .tape-wrapper {
+            width: 100%;
+            background: var(--danger);
+            color: #000;
+            padding: 8px 0;
+            transform: rotate(-0.5deg);
+            margin: 0;
+            overflow: hidden;
+            white-space: nowrap;
+            font-family: 'Syncopate', monospace;
+            font-weight: bold;
+            font-size: 0.9rem;
+        }
+        .tape-text {
+            display: inline-block;
+            animation: tapeScroll 20s linear infinite;
+            padding-left: 100%;
+        }
+        @keyframes tapeScroll {
+            0% { transform: translateX(0); }
+            100% { transform: translateX(-100%); }
+        }
+
+        /* === FOOTER === */
+        footer {
+            text-align: center;
+            padding: 1.5rem;
+            font-size: 0.75rem;
+            color: #555;
+            border-top: 1px solid #1a1a1a;
+            margin-top: auto;
+        }
+
+        /* адаптив */
+        @media (max-width: 700px) {
+            .brutal-nav {
+                min-width: 260px;
+                padding: 0.5rem 1.2rem;
+                margin-top: 1rem;
+            }
+            .glitch-title {
+                font-size: 1.8rem;
+            }
+            .desc-text {
+                font-size: 0.95rem;
+                padding-left: 1rem;
+            }
+            .hero {
+                padding: 1rem 1rem 3rem;
+                min-height: auto;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="noise"></div>
+<div id="cursor"></div>
+
+<nav class="brutal-nav">
+    <a href="/" class="nav-logo magnetic">WINGS</a>
+    <div class="status-badge">ACCESS DENIED</div>
+</nav>
+
+<main>
+    <section class="hero">
+        <div class="error-code">451</div>
+        <h1 class="glitch-title" data-text="REGION BLOCKED">REGION BLOCKED</h1>
+        <div class="desc-text">
+            Ваш IP-адрес заблокирован.<br>
+            Если вы считаете, что это ошибка, свяжитесь с администратором.
+        </div>
+
+    </section>
+</main>
+
+
+
+<footer>
+    Волонтёрский отряд «Крылья»
+</footer>
+
+<script>
+    (function() {
+        const cursor = document.getElementById('cursor');
+        const magneticElements = document.querySelectorAll('.magnetic');
+
+        let mouseX = 0, mouseY = 0;
+        let cursorX = 0, cursorY = 0;
+
+        window.addEventListener('mousemove', e => {
+            mouseX = e.clientX;
+            mouseY = e.clientY;
+        });
+
+        function lerp(start, end, factor) {
+            return start + (end - start) * factor;
+        }
+
+        function animateCursor() {
+            cursorX = lerp(cursorX, mouseX, 0.15);
+            cursorY = lerp(cursorY, mouseY, 0.15);
+            cursor.style.transform = `translate(${cursorX}px, ${cursorY}px) translate(-50%, -50%)`;
+            requestAnimationFrame(animateCursor);
+        }
+        animateCursor();
+
+        magneticElements.forEach(el => {
+            el.addEventListener('mousemove', (e) => {
+                const rect = el.getBoundingClientRect();
+                const centerX = rect.left + rect.width / 2;
+                const centerY = rect.top + rect.height / 2;
+                const moveX = (e.clientX - centerX) * 0.5;
+                const moveY = (e.clientY - centerY) * 0.5;
+                el.style.transform = `translate(${moveX}px, ${moveY}px)`;
+                cursor.classList.add('magnet');
+            });
+            el.addEventListener('mouseleave', () => {
+                el.style.transform = 'translate(0, 0)';
+                cursor.classList.remove('magnet');
+            });
+        });
+
+        const backBtn = document.getElementById('backBtn');
+        if (backBtn) {
+            backBtn.addEventListener('click', () => {
+                window.location.href = '/';
+            });
+        }
+    })();
+</script>
+</body>
+</html>

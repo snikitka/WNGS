@@ -1,0 +1,116 @@
+/* ===== НЕЙРОМОРФНЫЕ УЛУЧШЕНИЯ (не ломают вёрстку) ===== */
+
+/* Карточки, модалки, блоки контента – добавляем объём, но оставляем background из custom.css */
+.card,
+.profile-card,
+.auth-card,
+.content-card,
+.song-card,
+.anketa-status-card,
+.person-card,
+.team-card,
+.stat-card,
+.news-card,
+.faq-accordion,
+.modal-content {
+    box-shadow: 8px 8px 16px rgba(0, 0, 0, 0.1), -4px -4px 12px rgba(255, 255, 255, 0.6);
+    transition: all 0.2s ease;
+    border: none !important;
+}
+
+/* При наведении – лёгкое приподнимание */
+.card:hover,
+.song-card:hover,
+.profile-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 12px 12px 20px rgba(0, 0, 0, 0.12), -6px -6px 14px rgba(255, 255, 255, 0.7);
+}
+
+/* Кнопки – нейроморфный стиль, но сохраняем ваши цвета из custom.css */
+.btn-primary,
+.hero-buttons .btn-primary,
+.faq-button,
+.anketa-status-card .btn,
+a.btn-primary {
+    background: linear-gradient(145deg, #3498db, #2980b9) !important; /* ваш цвет primary */
+    box-shadow: 4px 4px 8px rgba(0, 0, 0, 0.15), -2px -2px 4px rgba(255, 255, 255, 0.5);
+    border: none !important;
+    transition: 0.15s;
+}
+
+.btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 6px 6px 12px rgba(0, 0, 0, 0.2), -3px -3px 6px rgba(255, 255, 255, 0.6);
+}
+
+.btn-primary:active {
+    transform: translateY(1px);
+    box-shadow: inset 4px 4px 8px rgba(0, 0, 0, 0.1), inset -2px -2px 4px rgba(255, 255, 255, 0.4);
+}
+
+/* Кнопки outline (например, "Документы" в футере) */
+.btn-outline-light,
+.btn-outline-secondary {
+    background: rgba(255, 255, 255, 0.3);
+    box-shadow: inset 2px 2px 4px rgba(0, 0, 0, 0.05), inset -2px -2px 4px rgba(255, 255, 255, 0.6);
+    border: none !important;
+}
+
+/* Поля ввода – добавляем мягкую вогнутость */
+.form-control,
+.form-select,
+input[type="text"],
+input[type="email"],
+input[type="password"],
+textarea,
+select {
+    background: #f8f9fa !important;
+    box-shadow: inset 4px 4px 8px rgba(0, 0, 0, 0.08), inset -2px -2px 4px rgba(255, 255, 255, 0.6);
+    border: none !important;
+    transition: 0.2s;
+}
+
+.form-control:focus {
+    box-shadow: inset 4px 4px 8px rgba(0, 0, 0, 0.08), inset -2px -2px 4px rgba(255, 255, 255, 0.6), 0 0 0 3px rgba(52, 152, 219, 0.3);
+}
+
+/* Навбар – лёгкое затенение, не меняем структуру */
+.navbar {
+    backdrop-filter: blur(8px);
+    background: rgba(44, 62, 80, 0.9) !important;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+
+/* Акцент на ссылках – оранжевый по вашему желанию, но не обязательно */
+a:not(.btn) {
+    color: #f97316;
+    transition: 0.2s;
+}
+a:not(.btn):hover {
+    color: #e67e22;
+    text-shadow: 0 0 2px rgba(249,115,22,0.3);
+}
+
+/* Заголовки – лёгкая тень для объёма */
+h1, h2, .hero-title, .page-title {
+    text-shadow: 2px 2px 4px rgba(0,0,0,0.1);
+}
+
+/* Аудиоплеер – оставляем ваши стили, но можно добавить акцент */
+.custom-audio-player-wrapper {
+    background: linear-gradient(135deg, #3498db, #2c3e50);
+}
+
+/* Футер – сохраняем ваш фон, просто добавим лёгкую тень сверху */
+footer {
+    box-shadow: 0 -4px 12px rgba(0, 0, 0, 0.08);
+}
+
+/* Модальное окно cookie – нейроморфный стиль */
+.modal-content {
+    border-radius: 28px;
+}
+.modal-header {
+    background: linear-gradient(135deg, #3498db, #2c3e50);
+    color: white;
+}

@@ -1,0 +1,597 @@
+{% extends "base.html" %}
+
+{% block title %}{{ song.title }} - {{ song.artist }} - Волонтёрский отряд "Крылья"{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    {% if not request.args.get('o') == '0' %}
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1 class="page-title mb-0">{{ song.title }}</h1>
+        <button class="btn btn-outline-primary" onclick="history.back()">
+            <i class="fas fa-arrow-left"></i> Назад
+        </button>
+    </div>
+    {% else %}
+    <div class="text-center mb-4">
+        <h1 class="page-title">{{ song.title }}</h1>
+        <p class="text-light mb-0">{{ song.artist }}</p>
+    </div>
+    {% endif %}
+
+    <div class="row justify-content-center">
+        <div class="col-lg-8 col-md-10">
+            <div class="song-card">
+                {% if not request.args.get('o') == '0' %}
+                <div class="song-header mb-3">
+                    <h3 class="song-title mb-1">{{ song.title }}</h3>
+                    <span class="song-badge {% if song.status == 'exclusive' %}badge-exclusive{% else %}badge-available{% endif %}">
+                        {% if song.status == 'exclusive' %}
+                            <i class="fas fa-crown"></i> Эксклюзив
+                        {% else %}
+                            <i class="fas fa-globe"></i> На площадках
+                        {% endif %}
+                    </span>
+                </div>
+                <div class="song-artist mb-4">{{ song.artist }}</div>
+                {% endif %}
+
+                <!-- Enhanced Audio Player -->
+                <div class="enhanced-audio-player-wrapper">
+                    <div class="enhanced-audio-player" data-song-id="{{ song.id }}">
+                        <audio preload="metadata" class="audio-source" style="display: none;">
+                            <source src="https://adp.wngs.by/st_f/wings/audio/{{ song.filename }}" type="audio/mpeg">
+                            Ваш браузер не поддерживает аудио элементы.
+                        </audio>
+                        
+                        <div class="player-main-controls">
+                            <button class="play-pause-btn main-play-btn">
+                                <i class="fas fa-play"></i>
+                            </button>
+                            
+                            <div class="track-info">
+                                <div class="track-title">{{ song.title }}</div>
+                                <div class="track-artist">{{ song.artist }}</div>
+                            </div>
+                            
+                            <div class="volume-controls">
+                                <button class="volume-btn">
+                                    <i class="fas fa-volume-up"></i>
+                                </button>
+                                <div class="volume-slider-wrapper">
+                                    <input type="range" class="volume-slider" min="0" max="100" value="50">
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="player-progress-area">
+                            <div class="progress-bar">
+                                <div class="progress"></div>
+                                <div class="progress-hover"></div>
+                            </div>
+                            <div class="timer">
+                                <span class="current-time">0:00</span>
+                                <span class="duration">0:00</span>
+                            </div>
+                        </div>
+                        
+                        <div class="player-additional-controls">
+                            <button class="control-btn repeat-btn" title="Повтор">
+                                <i class="fas fa-redo"></i>
+                            </button>
+                            <button class="control-btn download-btn" title="Скачать" onclick="downloadTrack('{{ song.filename }}')">
+                                <i class="fas fa-download"></i>
+                            </button>
+                            {% if not request.args.get('o') == '0' %}
+                            <button class="control-btn lyrics-btn" title="Текст песни" onclick="toggleLyrics({{ song.id }})">
+                                <i class="fas fa-file-alt"></i>
+                            </button>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+
+                {% if not request.args.get('o') == '0' %}
+                <div class="song-actions mt-4 text-center">
+                    <button class="btn-lyrics" onclick="toggleLyrics({{ song.id }})">
+                        <i class="fas fa-file-alt"></i>
+                        <span class="lyrics-text">Текст песни</span>
+                        <i class="fas fa-chevron-down ms-2 lyrics-arrow" id="arrow-{{ song.id }}"></i>
+                    </button>
+                </div>
+
+                <div id="lyrics-{{ song.id }}" class="song-lyrics d-none">
+                    <div class="lyrics-content">
+                        {% if song.lyrics %}
+                            {{ song.lyrics|replace('\r\n', '<br>')|replace('\n', '<br>')|safe }}
+                        {% else %}
+                            <p class="text-muted">Текст песни пока не добавлен.</p>
+                        {% endif %}
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// Глобальные переменные для управления воспроизведением
+let currentAudio = null;
+let currentPlayButton = null;
+let isRepeating = false;
+
+function pauseCurrentAudio() {
+    if (currentAudio && !currentAudio.paused) {
+        currentAudio.pause();
+        currentAudio.currentTime = 0;
+        if (currentPlayButton) {
+            currentPlayButton.innerHTML = '<i class="fas fa-play"></i>';
+        }
+    }
+}
+
+function toggleLyrics(songId) {
+    const lyricsElement = document.getElementById(`lyrics-${songId}`);
+    const arrow = document.getElementById(`arrow-${songId}`);
+
+    if (lyricsElement) {
+        lyricsElement.classList.toggle('d-none');
+
+        if (lyricsElement.classList.contains('d-none')) {
+            arrow.classList.remove('fa-chevron-up');
+            arrow.classList.add('fa-chevron-down');
+        } else {
+            arrow.classList.remove('fa-chevron-down');
+            arrow.classList.add('fa-chevron-up');
+        }
+    }
+}
+
+function downloadTrack(filename) {
+    const link = document.createElement('a');
+    link.href = `https://adp.wngs.by/st_f/wings/audio/${filename}`;
+    link.download = filename;
+    link.click();
+}
+
+// Enhanced Audio Player Functionality
+document.addEventListener('DOMContentLoaded', function() {
+    const player = document.querySelector('.enhanced-audio-player');
+    
+    if (!player) return;
+
+    const audio = player.querySelector('.audio-source');
+    const playPauseBtn = player.querySelector('.main-play-btn');
+    const progressBar = player.querySelector('.progress');
+    const progressHover = player.querySelector('.progress-hover');
+    const currentTimeEl = player.querySelector('.current-time');
+    const durationEl = player.querySelector('.duration');
+    const volumeBtn = player.querySelector('.volume-btn');
+    const volumeSlider = player.querySelector('.volume-slider');
+    const volumeSliderWrapper = player.querySelector('.volume-slider-wrapper');
+    const repeatBtn = player.querySelector('.repeat-btn');
+    const progressArea = player.querySelector('.progress-bar');
+
+    let isPlaying = false;
+    let isVolumeOpen = false;
+    let isDragging = false;
+
+    // Format time from seconds to MM:SS
+    function formatTime(seconds) {
+        const mins = Math.floor(seconds / 60);
+        const secs = Math.floor(seconds % 60);
+        return `${mins}:${secs < 10 ? '0' : ''}${secs}`;
+    }
+
+    // Update progress bar and time
+    function updateProgress() {
+        if (!isDragging) {
+            const progress = (audio.currentTime / audio.duration) * 100;
+            progressBar.style.width = `${progress}%`;
+            currentTimeEl.textContent = formatTime(audio.currentTime);
+        }
+    }
+
+    // Set audio duration when metadata is loaded
+    audio.addEventListener('loadedmetadata', () => {
+        durationEl.textContent = formatTime(audio.duration);
+    });
+
+    // Play/Pause functionality
+    playPauseBtn.addEventListener('click', () => {
+        if (currentAudio && currentAudio !== audio) {
+            pauseCurrentAudio();
+        }
+
+        if (isPlaying) {
+            audio.pause();
+            playPauseBtn.innerHTML = '<i class="fas fa-play"></i>';
+            currentAudio = null;
+            currentPlayButton = null;
+        } else {
+            audio.play().catch(e => {
+                console.error('Play failed:', e);
+            });
+            playPauseBtn.innerHTML = '<i class="fas fa-pause"></i>';
+            currentAudio = audio;
+            currentPlayButton = playPauseBtn;
+        }
+        isPlaying = !isPlaying;
+    });
+
+    // Update progress while playing
+    audio.addEventListener('timeupdate', updateProgress);
+
+    // Seek functionality
+    progressArea.addEventListener('click', (e) => {
+        const rect = progressArea.getBoundingClientRect();
+        const percent = (e.clientX - rect.left) / rect.width;
+        audio.currentTime = percent * audio.duration;
+    });
+
+    // Hover progress preview
+    progressArea.addEventListener('mousemove', (e) => {
+        const rect = progressArea.getBoundingClientRect();
+        const percent = (e.clientX - rect.left) / rect.width;
+        progressHover.style.width = `${percent * 100}%`;
+    });
+
+    progressArea.addEventListener('mouseleave', () => {
+        progressHover.style.width = '0%';
+    });
+
+    // Volume control
+    volumeBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        isVolumeOpen = !isVolumeOpen;
+        volumeSliderWrapper.style.display = isVolumeOpen ? 'block' : 'none';
+    });
+
+    volumeSlider.addEventListener('input', () => {
+        audio.volume = volumeSlider.value / 100;
+        updateVolumeIcon();
+    });
+
+    function updateVolumeIcon() {
+        if (audio.volume === 0) {
+            volumeBtn.innerHTML = '<i class="fas fa-volume-mute"></i>';
+        } else if (audio.volume < 0.5) {
+            volumeBtn.innerHTML = '<i class="fas fa-volume-down"></i>';
+        } else {
+            volumeBtn.innerHTML = '<i class="fas fa-volume-up"></i>';
+        }
+    }
+
+    // Repeat functionality
+    repeatBtn.addEventListener('click', () => {
+        isRepeating = !isRepeating;
+        repeatBtn.classList.toggle('active', isRepeating);
+        audio.loop = isRepeating;
+    });
+
+    // Reset play button when audio ends
+    audio.addEventListener('ended', () => {
+        if (!isRepeating) {
+            playPauseBtn.innerHTML = '<i class="fas fa-play"></i>';
+            isPlaying = false;
+            currentAudio = null;
+            currentPlayButton = null;
+            progressBar.style.width = '0%';
+            currentTimeEl.textContent = '0:00';
+        }
+    });
+
+    // Hide volume slider when clicking outside
+    document.addEventListener('click', (e) => {
+        if (!player.contains(e.target)) {
+            volumeSliderWrapper.style.display = 'none';
+            isVolumeOpen = false;
+        }
+    });
+
+    // Keyboard shortcuts
+    document.addEventListener('keydown', (e) => {
+        if (e.target.tagName === 'INPUT') return;
+        
+        switch(e.code) {
+            case 'Space':
+                e.preventDefault();
+                playPauseBtn.click();
+                break;
+            case 'ArrowRight':
+                e.preventDefault();
+                audio.currentTime = Math.min(audio.currentTime + 10, audio.duration);
+                break;
+            case 'ArrowLeft':
+                e.preventDefault();
+                audio.currentTime = Math.max(audio.currentTime - 10, 0);
+                break;
+            case 'KeyM':
+                e.preventDefault();
+                audio.volume = audio.volume > 0 ? 0 : 0.5;
+                volumeSlider.value = audio.volume * 100;
+                updateVolumeIcon();
+                break;
+        }
+    });
+
+    // Automatically hide lyrics when page loads
+    const lyricsElement = document.getElementById(`lyrics-{{ song.id }}`);
+    if (lyricsElement) {
+        lyricsElement.classList.add('d-none');
+    }
+});
+
+// Security: Prevent right-click and keyboard shortcuts for audio elements
+document.addEventListener('contextmenu', function(e) {
+    if (e.target.closest('.enhanced-audio-player-wrapper')) {
+        e.preventDefault();
+        return false;
+    }
+});
+
+document.addEventListener('keydown', function(e) {
+    if ((e.ctrlKey || e.metaKey) &&
+        (e.key === 's' || e.key === 'u' || e.key === 'i' || e.key === 'p')) {
+        e.preventDefault();
+        return false;
+    }
+});
+</script>
+
+<style>
+.enhanced-audio-player-wrapper {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    border-radius: 16px;
+    padding: 2rem;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.3);
+    margin-bottom: 1.5rem;
+}
+
+.enhanced-audio-player {
+    color: white;
+}
+
+.player-main-controls {
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+    margin-bottom: 1.5rem;
+}
+
+.main-play-btn {
+    background: white;
+    border: none;
+    border-radius: 50%;
+    width: 60px;
+    height: 60px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    color: #667eea;
+    font-size: 1.5rem;
+    box-shadow: 0 4px 15px rgba(255,255,255,0.3);
+}
+
+.main-play-btn:hover {
+    transform: scale(1.1);
+    box-shadow: 0 6px 20px rgba(255,255,255,0.4);
+}
+
+.track-info {
+    flex: 1;
+}
+
+.track-title {
+    font-size: 1.4rem;
+    font-weight: 700;
+    margin-bottom: 0.25rem;
+}
+
+.track-artist {
+    font-size: 1.1rem;
+    opacity: 0.9;
+}
+
+.volume-controls {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.volume-btn {
+    background: none;
+    border: none;
+    color: white;
+    cursor: pointer;
+    font-size: 1.3rem;
+    padding: 0.5rem;
+    transition: all 0.3s ease;
+}
+
+.volume-btn:hover {
+    transform: scale(1.1);
+}
+
+.volume-slider-wrapper {
+    display: none;
+    position: absolute;
+    background: white;
+    padding: 1rem;
+    border-radius: 12px;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+    transform: translate(-50%, -120%);
+    left: 50%;
+}
+
+.volume-slider {
+    width: 100px;
+    height: 6px;
+    background: #667eea;
+    border-radius: 3px;
+    outline: none;
+    -webkit-appearance: none;
+}
+
+.volume-slider::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 16px;
+    height: 16px;
+    background: white;
+    border-radius: 50%;
+    cursor: pointer;
+    border: 2px solid #667eea;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+}
+
+.volume-slider::-moz-range-thumb {
+    width: 16px;
+    height: 16px;
+    background: white;
+    border-radius: 50%;
+    cursor: pointer;
+    border: 2px solid #667eea;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+}
+
+.player-progress-area {
+    margin-bottom: 1.5rem;
+}
+
+.progress-bar {
+    width: 100%;
+    height: 8px;
+    background: rgba(255,255,255,0.3);
+    border-radius: 4px;
+    cursor: pointer;
+    position: relative;
+    margin-bottom: 0.5rem;
+}
+
+.progress {
+    height: 100%;
+    background: white;
+    border-radius: 4px;
+    width: 0%;
+    transition: width 0.1s ease;
+    position: relative;
+    z-index: 2;
+}
+
+.progress-hover {
+    height: 100%;
+    background: rgba(255,255,255,0.5);
+    border-radius: 4px;
+    width: 0%;
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: 1;
+    pointer-events: none;
+}
+
+.timer {
+    display: flex;
+    justify-content: space-between;
+    color: white;
+    font-size: 0.9rem;
+    font-weight: 500;
+}
+
+.player-additional-controls {
+    display: flex;
+    justify-content: center;
+    gap: 1rem;
+}
+
+.control-btn {
+    background: rgba(255,255,255,0.2);
+    border: none;
+    border-radius: 8px;
+    color: white;
+    cursor: pointer;
+    font-size: 1.1rem;
+    padding: 0.75rem;
+    transition: all 0.3s ease;
+    backdrop-filter: blur(10px);
+}
+
+.control-btn:hover {
+    background: rgba(255,255,255,0.3);
+    transform: scale(1.1);
+}
+
+.control-btn.active {
+    background: rgba(255,255,255,0.4);
+    color: #ffeb3b;
+}
+
+/* Анимации */
+@keyframes pulse {
+    0% { transform: scale(1); }
+    50% { transform: scale(1.05); }
+    100% { transform: scale(1); }
+}
+
+.main-play-btn.playing {
+    animation: pulse 2s ease-in-out infinite;
+}
+
+/* Responsive design */
+@media (max-width: 768px) {
+    .enhanced-audio-player-wrapper {
+        padding: 1.5rem;
+    }
+    
+    .player-main-controls {
+        flex-direction: column;
+        gap: 1rem;
+        text-align: center;
+    }
+    
+    .track-info {
+        text-align: center;
+    }
+    
+    .main-play-btn {
+        width: 50px;
+        height: 50px;
+        font-size: 1.2rem;
+    }
+    
+    .track-title {
+        font-size: 1.2rem;
+    }
+    
+    .track-artist {
+        font-size: 1rem;
+    }
+}
+
+/* Стили для скрытой навигации */
+{% if request.args.get('o') == '0' %}
+.navbar {
+    display: none !important;
+}
+
+footer {
+    display: none !important;
+}
+
+.content-wrapper {
+    padding-top: 0 !important;
+}
+
+body {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%) !important;
+}
+
+.blurred-bg {
+    display: none !important;
+}
+{% endif %}
+</style>
+{% endblock %}

@@ -1,0 +1,245 @@
+{% extends "base.html" %}
+
+{% block title %}Тест анкеты{% endblock %}
+
+{% block content %}
+<div class="container py-4 py-lg-5">
+    <div class="row justify-content-center">
+        <div class="col-12 col-lg-10">
+            <div class="auth-card">
+                <div class="auth-header">
+                    <h2>Тестовая анкета</h2>
+                    <p>Тестовая страница для отладки интеграции с Яндекс Формами</p>
+                </div>
+                
+                <div class="auth-body">
+                    <div class="alert alert-warning">
+                        <h5><i class="fas fa-flask"></i> Тестовый режим</h5>
+                        <p>Эта страница предназначена для тестирования интеграции. Используйте кнопки ниже для симуляции отправки формы.</p>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="card mb-4">
+                                <div class="card-header">
+                                    <h5>Тест с реальной Яндекс Формой</h5>
+                                </div>
+                                <div class="card-body">
+                                    <p>Используйте реальную Яндекс Форму для тестирования:</p>
+                                    <div class="yandex-form-container">
+                                        <script src="https://forms.yandex.ru/_static/embed.js"></script>
+                                        <iframe 
+                                            src="https://forms.yandex.ru/u/68f92a4a4936393b216275e0?iframe=1" 
+                                            frameborder="0" 
+                                            name="ya-form-68f92a4a4936393b216275e0" 
+                                            width="100%" 
+                                            height="600"
+                                            id="yandexForm">
+                                        </iframe>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="col-md-6">
+                            <div class="card mb-4">
+                                <div class="card-header">
+                                    <h5>Симуляция отправки</h5>
+                                </div>
+                                <div class="card-body">
+                                    <p>Для тестирования без реальной формы используйте симуляцию:</p>
+                                    
+                                    <div class="mb-3">
+                                        <button id="simulateSuccess" class="btn btn-success w-100 mb-2">
+                                            <i class="fas fa-check"></i> Симуляция успешной отправки
+                                        </button>
+                                        <small class="text-muted">Создаст тестовые данные и пометит анкету как заполненную</small>
+                                    </div>
+                                    
+                                    <div class="mb-3">
+                                        <button id="testEndpoint" class="btn btn-info w-100 mb-2">
+                                            <i class="fas fa-vial"></i> Протестировать эндпоинт
+                                        </button>
+                                        <small class="text-muted">Отправит тестовые данные на /api/test-yandex-form</small>
+                                    </div>
+                                    
+                                    <div class="mb-3">
+                                        <a href="/api/test-yandex-form" target="_blank" class="btn btn-outline-primary w-100">
+                                            <i class="fas fa-external-link-alt"></i> Открыть тестовую страницу
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="card">
+                                <div class="card-header">
+                                    <h5>Информация для отладки</h5>
+                                </div>
+                                <div class="card-body">
+                                    <p><strong>Токен пользователя:</strong> <code>{{ token }}</code></p>
+                                    <p><strong>User ID:</strong> {{ current_user.id }}</p>
+                                    <p><strong>Username:</strong> {{ current_user.username }}</p>
+                                    <p><strong>UID:</strong> {{ current_user.uid }}</p>
+                                    
+                                    <div class="mt-3">
+                                        <button class="btn btn-sm btn-outline-secondary" onclick="copyToken()">
+                                            <i class="fas fa-copy"></i> Копировать токен
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div id="testResults" class="mt-4"></div>
+
+                    <div class="text-center mt-4">
+                        <a href="{{ url_for('profile') }}" class="btn btn-outline-secondary">
+                            <i class="fas fa-arrow-left"></i> Вернуться в профиль
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Симуляция успешной отправки
+    document.getElementById('simulateSuccess').addEventListener('click', function() {
+        this.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Симуляция...';
+        this.disabled = true;
+        
+        fetch('/api/simulate-yandex-form', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-OneTime-Token': '{{ token }}'
+            },
+            body: JSON.stringify({
+                one_time_token: '{{ token }}',
+                simulate: true
+            })
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                showTestResult('Симуляция успешна! Анкета помечена как заполненная.', 'success');
+                setTimeout(() => {
+                    window.location.href = data.redirect || '{{ url_for("profile") }}';
+                }, 2000);
+            } else {
+                showTestResult('Ошибка: ' + data.message, 'danger');
+                resetButtons();
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            showTestResult('Ошибка при симуляции: ' + error, 'danger');
+            resetButtons();
+        });
+    });
+    
+    // Тестирование эндпоинта
+    document.getElementById('testEndpoint').addEventListener('click', function() {
+        this.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Тестирование...';
+        this.disabled = true;
+        
+        fetch('/api/test-yandex-form', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-OneTime-Token': '{{ token }}'
+            },
+            body: JSON.stringify({
+                one_time_token: '{{ token }}',
+                test_field: 'тестовое значение',
+                user_data: {
+                    first_name: '{{ current_user.first_name }}',
+                    last_name: '{{ current_user.last_name }}',
+                    username: '{{ current_user.username }}'
+                },
+                form_data: {
+                    question1: 'Ответ 1',
+                    question2: 'Ответ 2',
+                    question3: ['Вариант А', 'Вариант Б']
+                }
+            })
+        })
+        .then(response => response.json())
+        .then(data => {
+            showTestResult(`
+                <h5>Тест эндпоинта завершен</h5>
+                <p><strong>Статус:</strong> ${data.success ? 'Успех' : 'Ошибка'}</p>
+                <p><strong>Сообщение:</strong> ${data.message}</p>
+                <p><strong>Лог файл:</strong> ${data.debug_info?.log_file || 'Не указан'}</p>
+                <button class="btn btn-sm btn-outline-info mt-2" onclick="console.log(${JSON.stringify(data)})">
+                    Посмотреть данные в консоли
+                </button>
+            `, data.success ? 'success' : 'warning');
+            resetButtons();
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            showTestResult('Ошибка при тестировании: ' + error, 'danger');
+            resetButtons();
+        });
+    });
+});
+
+function resetButtons() {
+    document.getElementById('simulateSuccess').innerHTML = '<i class="fas fa-check"></i> Симуляция успешной отправки';
+    document.getElementById('simulateSuccess').disabled = false;
+    document.getElementById('testEndpoint').innerHTML = '<i class="fas fa-vial"></i> Протестировать эндпоинт';
+    document.getElementById('testEndpoint').disabled = false;
+}
+
+function showTestResult(message, type) {
+    const resultsDiv = document.getElementById('testResults');
+    resultsDiv.innerHTML = `
+        <div class="alert alert-${type} alert-dismissible fade show">
+            ${message}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    `;
+}
+
+function copyToken() {
+    navigator.clipboard.writeText('{{ token }}').then(function() {
+        alert('Токен скопирован в буфер обмена: {{ token }}');
+    });
+}
+
+// Обработчик сообщений от реальной Яндекс формы
+window.addEventListener('message', function(event) {
+    if (event.origin !== 'https://forms.yandex.ru') return;
+    
+    console.log('Message from Yandex form:', event.data);
+    
+    if (event.data && event.data.type === 'yandex-form-submit') {
+        showTestResult(`
+            <h5>Получены данные от Яндекс формы!</h5>
+            <p>Тип: ${event.data.type}</p>
+            <p>Проверьте консоль браузера и серверные логи для деталей.</p>
+            <button class="btn btn-sm btn-outline-info" onclick="console.log(${JSON.stringify(event.data)})">
+                Посмотреть данные в консоли
+            </button>
+        `, 'info');
+    }
+});
+</script>
+
+<style>
+.yandex-form-container {
+    border: 1px solid #dee2e6;
+    border-radius: 8px;
+    padding: 10px;
+    background: white;
+}
+
+.yandex-form-container iframe {
+    border-radius: 4px;
+}
+</style>
+{% endblock %}

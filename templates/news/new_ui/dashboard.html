@@ -1,0 +1,136 @@
+{% extends 'new_ui/base.html' %}
+
+{% block title %}Крылья · Обзор{% endblock %}
+{% block header_title %}Добро пожаловать, {{ current_user.first_name }}!{% endblock %}
+{% block header_subtitle %}
+    Здесь вы видите состояние анкет и заданий школы волонтёра.
+{% endblock %}
+
+{% block content %}
+<div class="row g-3">
+    <div class="col-12 col-lg-8">
+        <div class="card new-ui-card h-100">
+            <div class="new-ui-card-body">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <h5 class="mb-0">Прогресс участия</h5>
+                    <span class="badge-soft">
+                        ID: {{ current_user.id }} · UID: {{ current_user.uuid or '—' }}
+                    </span>
+                </div>
+                <p class="text-muted small mb-3">
+                    Выполните шаги ниже, чтобы участвовать в школе волонтёра.
+                </p>
+
+                <div class="row g-3 mb-3">
+                    <div class="col-6 col-md-3">
+                        <div class="new-ui-stat h-100">
+                            <div class="new-ui-stat-label">Анкета</div>
+                            <div class="new-ui-stat-value">
+                                {% if current_user.anketa_completed %}
+                                    <span class="status-dot status-dot-success"></span> Готово
+                                {% else %}
+                                    <span class="status-dot status-dot-pending"></span> В процессе
+                                {% endif %}
+                            </div>
+                            <div class="mt-1">
+                                <span class="chip-small">Шаг 1</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-6 col-md-3">
+                        <div class="new-ui-stat h-100">
+                            <div class="new-ui-stat-label">Задание 2</div>
+                            <div class="new-ui-stat-value">
+                                {% if current_user.second_anketa_completed %}
+                                    <span class="status-dot status-dot-success"></span> Готово
+                                {% else %}
+                                    <span class="status-dot status-dot-pending"></span> В процессе
+                                {% endif %}
+                            </div>
+                            <div class="mt-1">
+                                <span class="chip-small">Шаг 2</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-6 col-md-3">
+                        <div class="new-ui-stat h-100">
+                            <div class="new-ui-stat-label">Задание 3</div>
+                            <div class="new-ui-stat-value">
+                                {% if current_user.third_anketa_completed %}
+                                    <span class="status-dot status-dot-success"></span> Готово
+                                {% else %}
+                                    <span class="status-dot status-dot-pending"></span> В процессе
+                                {% endif %}
+                            </div>
+                            <div class="mt-1">
+                                <span class="chip-small">Шаг 3</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-6 col-md-3">
+                        <div class="new-ui-stat h-100">
+                            <div class="new-ui-stat-label">Сочинение</div>
+                            <div class="new-ui-stat-value">
+                                {% if current_user.fourth_anketa_completed %}
+                                    <span class="status-dot status-dot-success"></span> Готово
+                                {% else %}
+                                    <span class="status-dot status-dot-pending"></span> В процессе
+                                {% endif %}
+                            </div>
+                            <div class="mt-1">
+                                <span class="chip-small">Шаг 4</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <hr class="my-3">
+
+                <div class="card-section-title">Быстрые действия</div>
+                <div class="d-flex flex-wrap gap-2 mb-2">
+                    <a href="{{ url_for('custom_anketa') }}" class="btn btn-gradient-primary btn-pill">
+                        Анкета участника
+                    </a>
+                    <a href="{{ url_for('volunteer_school') }}" class="btn btn-soft-primary btn-pill">
+                        Школа волонтёра
+                    </a>
+                    <a href="{{ url_for('support') }}" class="btn btn-soft-primary btn-pill">
+                        Поддержка
+                    </a>
+                </div>
+                <p class="text-muted small mb-0">
+                    Статус по каждой задаче можно увидеть в разделе «Школа волонтёра».
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-12 col-lg-4">
+        <div class="card new-ui-card mb-3">
+            <div class="new-ui-card-body">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <h6 class="mb-0">Аккаунт</h6>
+                    <span class="status-dot status-dot-success"></span>
+                </div>
+                <div class="small text-muted">
+                    Роль: {{ current_user.role.value if current_user.role else 'user' }}<br>
+                    Статус: {{ 'Активен' if not current_user.is_deleted else 'Удалён' }}<br>
+                    Город: {{ current_user.city or '—' }}<br>
+                </div>
+            </div>
+        </div>
+
+        <div class="card new-ui-card">
+            <div class="new-ui-card-body">
+                <h6 class="mb-2">Безопасность</h6>
+                <p class="small text-muted mb-2">
+                    В будущем здесь появится управление двухфакторной аутентификацией и активными сессиями.
+                </p>
+                <button class="btn btn-soft-primary btn-pill" disabled>
+                    2FA (скоро)
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

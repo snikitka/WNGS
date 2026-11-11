@@ -1,0 +1,140 @@
+<nav class="navbar">
+  <div class="navbar-container">
+    <a class="navbar-brand" href="{{ url_for('index') }}">
+      Школа волонтера 2026
+    </a>
+
+    <!-- Кнопка гамбургера (только на мобильных) -->
+    <button class="navbar-toggler" id="navbarToggler" aria-label="Меню" aria-expanded="false">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+
+    <!-- Мобильное меню (скрыто по умолчанию) -->
+    <div class="navbar-collapse" id="navbarNav">
+      <ul class="navbar-nav me-auto">
+        <li class="nav-item"><a class="nav-link" href="{{ url_for('index') }}">Главная</a></li>
+        <li class="nav-item"><a class="nav-link" href="{{ url_for('volunteer_school') }}">Школа волонтера</a></li>
+        <li class="nav-item"><a class="nav-link" href="{{ url_for('gallery') }}">Галерея</a></li>
+
+        <!-- Выпадающее меню "Крылья сейчас" -->
+        <li class="nav-item dropdown">
+          <button class="nav-link dropdown-toggle" id="wingsDropdownBtn" aria-haspopup="true" aria-expanded="false">
+            Крылья сейчас
+          </button>
+          <ul class="dropdown-menu" id="wingsDropdownMenu">
+            <li><a class="dropdown-item" href="{{ url_for('about') }}">Крылья меняют людей</a></li>
+            <li><a class="dropdown-item" href="{{ url_for('volunteers_page') }}">Все волонтеры</a></li>
+          </ul>
+        </li>
+
+        {% if current_user.is_authenticated %}
+        <li class="nav-item"><a class="nav-link" href="{{ url_for('profile') }}">Профиль</a></li>
+        {% endif %}
+
+        {% if current_user.is_authenticated and current_user.role in ['admin', 'root'] %}
+        <li class="nav-item dropdown">
+          <button class="nav-link dropdown-toggle" id="adminDropdownBtn" aria-haspopup="true" aria-expanded="false">
+            <i class="fas fa-cog"></i> Админка
+          </button>
+          <ul class="dropdown-menu" id="adminDropdownMenu">
+            <li><a class="dropdown-item" href="{{ url_for('admin.admin_dashboard') }}">Дашборд</a></li>
+            <li><a class="dropdown-item" href="{{ url_for('admin.user_management') }}">Пользователи</a></li>
+            <li><a class="dropdown-item" href="{{ url_for('admin.anketas_list') }}">Анкеты</a></li>
+            <li><a class="dropdown-item" href="https://help.wngs.by/admin/">Вопросы поддержки</a></li>
+            <li><a class="dropdown-item" href="https://wngs.by/admin/shifts">Управление сменами</a></li>
+            <li><a class="dropdown-item" href="https://wngs.by/approved-users">Прошедшие отбор</a></li>
+            <li><a class="dropdown-item" href="{{ url_for('admin.view_logs') }}">Логи системы</a></li>
+          </ul>
+        </li>
+        {% endif %}
+      </ul>
+
+      <ul class="navbar-nav">
+        {% if current_user.is_authenticated %}
+        <li class="nav-item">
+          <span class="navbar-text">
+            <i class="fas fa-user"></i> {{ current_user.first_name }} {{ current_user.last_name }}
+          </span>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" href="{{ url_for('auth.logout') }}">
+            <i class="fas fa-sign-out-alt"></i> Выйти
+          </a>
+        </li>
+        {% else %}
+        <li class="nav-item">
+          <a class="nav-link" href="{{ url_for('auth.login') }}">
+            <i class="fas fa-sign-in-alt"></i> Войти
+          </a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" href="{{ url_for('auth.register') }}">
+            <i class="fas fa-user-plus"></i> Регистрация
+          </a>
+        </li>
+        {% endif %}
+      </ul>
+    </div>
+  </div>
+</nav>
+
+<script>
+  (function() {
+    // Гамбургер-меню
+    const toggler = document.getElementById('navbarToggler');
+    const navbarCollapse = document.getElementById('navbarNav');
+    if (toggler && navbarCollapse) {
+      toggler.addEventListener('click', () => {
+        const expanded = toggler.getAttribute('aria-expanded') === 'true';
+        toggler.setAttribute('aria-expanded', !expanded);
+        navbarCollapse.classList.toggle('show');
+      });
+    }
+
+    // Выпадающие меню (dropdown) на hover и click для мобильных
+    function initDropdown(triggerId, menuId) {
+      const trigger = document.getElementById(triggerId);
+      const menu = document.getElementById(menuId);
+      if (!trigger || !menu) return;
+
+      let timeoutId;
+      const showMenu = () => {
+        clearTimeout(timeoutId);
+        menu.classList.add('show');
+        trigger.setAttribute('aria-expanded', 'true');
+      };
+      const hideMenu = () => {
+        timeoutId = setTimeout(() => {
+          menu.classList.remove('show');
+          trigger.setAttribute('aria-expanded', 'false');
+        }, 150);
+      };
+
+      trigger.addEventListener('mouseenter', showMenu);
+      trigger.parentElement.addEventListener('mouseleave', hideMenu);
+      trigger.addEventListener('click', (e) => {
+        e.preventDefault();
+        if (menu.classList.contains('show')) hideMenu();
+        else showMenu();
+      });
+    }
+
+    initDropdown('wingsDropdownBtn', 'wingsDropdownMenu');
+    initDropdown('adminDropdownBtn', 'adminDropdownMenu');
+
+    // Закрытие меню при клике вне
+    document.addEventListener('click', (e) => {
+      if (!e.target.closest('.dropdown') && !e.target.closest('.navbar-toggler')) {
+        document.querySelectorAll('.dropdown-menu.show').forEach(menu => {
+          menu.classList.remove('show');
+          const btn = menu.previousElementSibling;
+          if (btn) btn.setAttribute('aria-expanded', 'false');
+        });
+        if (navbarCollapse && navbarCollapse.classList.contains('show')) {
+          navbarCollapse.classList.remove('show');
+          toggler?.setAttribute('aria-expanded', 'false');
+        }
+      }
+    });
+  })();
+</script>

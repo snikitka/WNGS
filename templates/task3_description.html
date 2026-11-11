@@ -1,0 +1,271 @@
+{% extends "base.html" %}
+
+{% block title %}Работа с детьми – Школа волонтера{% endblock %}
+
+{% block content %}
+<div class="max-w-4xl mx-auto px-4 py-8">
+    <div class="neu-raised p-6 md:p-8 rounded-3xl">
+        <!-- Заголовок задания -->
+        <div class="flex flex-col md:flex-row md:items-center gap-4 mb-8 pb-6 border-b-2 border-orange-500">
+            <div class="w-14 h-14 rounded-full bg-gradient-to-br from-orange-500 to-orange-600 text-white flex items-center justify-center text-2xl font-bold shadow-lg">
+                3
+            </div>
+            <div>
+                <h1 class="text-2xl md:text-3xl font-bold">Работа с детьми</h1>
+                <div class="inline-block bg-orange-50 dark:bg-orange-900/30 px-4 py-1 rounded-xl text-sm font-medium mt-2">
+                    Сроки выполнения:
+                    <span>
+                        {% if anketa_dates.three_start and anketa_dates.three_stop %}
+                            {{ anketa_dates.three_start|string|replace('{', '')|replace('}', '')|replace("'", "") }} —
+                            {{ anketa_dates.three_stop|string|replace('{', '')|replace('}', '')|replace("'", "") }}
+                        {% else %}
+                            даты не указаны
+                        {% endif %}
+                    </span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Статус выполнения -->
+        {% if is_completed %}
+        <div class="p-4 bg-green-50 dark:bg-green-900/20 rounded-xl border-l-4 border-green-500 mb-6 flex items-center gap-3">
+            <span class="iconify text-green-500 text-2xl" data-icon="lucide:check-circle"></span>
+            <div>
+                <h5 class="font-semibold">Задание выполнено!</h5>
+                <p class="text-sm">Вы успешно завершили это задание.</p>
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Описание задания -->
+        <div class="mb-8">
+            <!-- О Зубренке -->
+            <h3 class="text-xl font-semibold border-l-4 border-orange-500 pl-3 mb-4">О «Зубренке» кратко</h3>
+            <div class="text-gray-700 dark:text-gray-300 leading-relaxed space-y-4">
+                <p>НДЦ «Зубренок» расположен на территории Национального парка «Нарочанский». Площадь центра составляет 76 гектаров.</p>
+                <p>НДЦ «Зубренок» — это современный комплекс из 61 здания и 179 сооружений. Организационно центр делится на две структурные единицы: «Лазурная» и «Звездная» и представляет собой объединение различных служб и подразделений, деятельность которых направлена на создание и обеспечение комфортных условий для оздоровления, развития и реализации потенциальных возможностей ребенка, где созданы необходимые условия для социального становления и сознательного выбора молодыми гражданами своего жизненного пути, их подготовки к ответственному участию в развитии белорусского государства и общества.</p>
+
+                <!-- Фото 1 -->
+                <div class="flex justify-center">
+                    <div class="neu-raised-sm rounded-xl overflow-hidden cursor-pointer max-w-md" onclick="openPhotoModal('https://storage-623.s3hoster.by/wngs/task3/1_new.jpg')">
+                        <img src="https://storage-623.s3hoster.by/wngs/task3/1_new.jpg" alt="Волонтеры с детьми" class="w-full h-64 object-cover">
+                        <p class="text-center text-sm text-gray-500 py-2">Волонтеры с детьми</p>
+                    </div>
+                </div>
+
+                <p>НДЦ «Зубренок» — центр разработки и реализации тематических программ воспитания, направленных на развитие лидерского и творческого потенциала детей и подростков, а также на формирование навыков здорового образа жизни. Каждая смена имеет профильную направленность.</p>
+                <p>НДЦ «Зубренок» является центром международного детского сотрудничества, он широко известен не только в Беларуси, но и за рубежом. Своей деятельностью центр укрепляет престиж страны на международной арене.</p>
+
+                <div class="p-4 bg-blue-50 dark:bg-blue-900/30 rounded-xl border-l-4 border-blue-500 text-sm text-blue-800 dark:text-blue-200">
+                    <span class="iconify inline-block mr-2" data-icon="lucide:lightbulb"></span>
+                    <strong>Важно!</strong> С историей центра и его жизнью Вам необходимо ознакомиться самостоятельно, изучив информацию на
+                    <a href="https://zubronok.by/" target="_blank" rel="noopener noreferrer" class="text-orange-500 hover:underline font-medium">официальном сайте <span class="iconify inline-block text-xs" data-icon="lucide:external-link"></span></a>
+                </div>
+            </div>
+
+            <!-- О волонтерском отряде -->
+            <h3 class="text-xl font-semibold border-l-4 border-orange-500 pl-3 mb-4 mt-8">О волонтерском отряде «Крылья»</h3>
+            <div class="text-gray-700 dark:text-gray-300 leading-relaxed space-y-4">
+                <p>Волонтерский отряд «Крылья» — профильный отряд, участники которого пробуют педагогическую профессию в теории и на практике.</p>
+
+                <!-- Фото 2 -->
+                <div class="flex justify-center">
+                    <div class="neu-raised-sm rounded-xl overflow-hidden cursor-pointer max-w-md" onclick="openPhotoModal('https://storage-623.s3hoster.by/wngs/task3/5.jpg')">
+                        <img src="https://storage-623.s3hoster.by/wngs/task3/5.jpg" alt="Волонтеры с детьми" class="w-full h-64 object-cover">
+                        <p class="text-center text-sm text-gray-500 py-2">Волонтеры с детьми</p>
+                    </div>
+                </div>
+
+                <p>Теоретический раздел образовательной программы включает курс занятий в «Академии юного волонтера», направленный на расширение объема знаний учащихся в сфере педагогики и волонтерства, и проводится с применением методов интенсивного обучения и погружения. Практическая часть предполагает помощь другим воспитанникам в быту, организацию досуга младших детей.</p>
+
+                <!-- Фото 3 -->
+                <div class="flex justify-center">
+                    <div class="neu-raised-sm rounded-xl overflow-hidden cursor-pointer max-w-md" onclick="openPhotoModal('https://storage-623.s3hoster.by/wngs/task3/2.jpg')">
+                        <img src="https://storage-623.s3hoster.by/wngs/task3/2.jpg" alt="Волонтеры с детьми" class="w-full h-64 object-cover">
+                        <p class="text-center text-sm text-gray-500 py-2">Волонтеры с детьми</p>
+                    </div>
+                </div>
+
+                <p>Учащиеся профильного волонтерского отряда «Крылья» принимают активное участие в организации общецентральных мероприятий, а также реализуют индивидуальные педагогические проекты, мероприятия, акции.</p>
+                <p>Деятельность в волонтерском отряде помогает подросткам определить возможности и желания реализовать себя в сфере педагогики.</p>
+
+                <!-- Видео -->
+                <div class="neu-raised-sm rounded-xl overflow-hidden p-2">
+                    <video controls class="w-full rounded-lg" poster="https://storage-623.s3hoster.by/index/deti.png">
+                        <source src="https://storage-623.s3hoster.by/index/%D0%94%D0%B5%D1%82%D0%B8.mp4" type="video/mp4">
+                        Ваш браузер не поддерживает видео.
+                    </video>
+                </div>
+
+                <p>Образовательная программа профильного отряда осуществляется на повышенном уровне и составляет 35 учебных часов. На протяжении смены с учащимися работают педагоги НДЦ «Зубренок», а также приглашенные эксперты. Для увеличения вовлеченности ребят в волонтерскую деятельность организовываются выездные встречи с представителями различных волонтерских организаций Беларуси.</p>
+                <p>Быть волонтером в «Зубренке» — значит жить на полную, быть в центре событий, дарить тепло и заботу детям, любить и прославлять «Зубренок».<br>«Крылья», как и все, участвуют в программе смены, купаются в Нарочи, занимаются спортом, разучивают зубрятские песни и др., но при этом с удовольствием помогают сотрудникам центра.</p>
+
+                <!-- Фото 4 -->
+                <div class="flex justify-center">
+                    <div class="neu-raised-sm rounded-xl overflow-hidden cursor-pointer max-w-md" onclick="openPhotoModal('https://storage-623.s3hoster.by/wngs/task3/3_new.jpg')">
+                        <img src="https://storage-623.s3hoster.by/wngs/task3/3_new.jpg" alt="Волонтеры с детьми" class="w-full h-64 object-cover">
+                        <p class="text-center text-sm text-gray-500 py-2">Волонтеры с детьми</p>
+                    </div>
+                </div>
+
+                <div class="p-4 bg-blue-50 dark:bg-blue-900/30 rounded-xl border-l-4 border-blue-500 text-sm text-blue-800 dark:text-blue-200">
+                    <span class="iconify inline-block mr-2" data-icon="lucide:lightbulb"></span>
+                    <strong>Важно!</strong> Вам необходимо самостоятельно ознакомиться с
+                    <a href="https://zubronok.by/document/%D0%9F%D0%BE%D0%BB%D0%BE%D0%B6%D0%B5%D0%BD%D0%B8%D0%B5%20%D0%9A%D1%80%D1%8B%D0%BB%D1%8C%D1%8F.pdf" target="_blank" rel="noopener noreferrer" class="text-orange-500 hover:underline font-medium">положением об отборе участников волонтерского отряда «Крылья» в НДЦ «Зубренок» <span class="iconify inline-block text-xs" data-icon="lucide:external-link"></span></a>
+                </div>
+            </div>
+
+            <!-- Практическая часть -->
+            <div class="mt-8 pt-6 border-t border-gray-200 dark:border-gray-700">
+                <h5 class="text-xl font-semibold text-orange-500 border-l-4 border-orange-500 pl-3 mb-4">Практическая часть</h5>
+                <p class="text-gray-700 dark:text-gray-300 italic">
+                    <strong>Ваша задача:</strong> Вам необходимо написать эссе на тему «Почему я хочу стать участником волонтерского отряда «Крылья».
+                </p>
+            </div>
+        </div>
+
+        <!-- Кнопки действий -->
+        {% if not is_completed %}
+        <div class="border-2 border-dashed border-orange-500 rounded-2xl p-6 text-center">
+            {% if not current_user.is_authenticated %}
+                <div class="mb-4 p-4 bg-yellow-50 dark:bg-yellow-900/20 rounded-xl border-l-4 border-yellow-500 text-yellow-800 dark:text-yellow-200">
+                    <span class="iconify inline-block mr-2" data-icon="lucide:alert-triangle"></span>
+                    Требуется авторизация
+                </div>
+                <div class="flex justify-center gap-3">
+                    <a href="{{ url_for('auth.login') }}" class="neu-btn px-5 py-2 rounded-xl text-white bg-gradient-to-br from-orange-500 to-orange-600">Войти</a>
+                    <a href="{{ url_for('auth.register') }}" class="neu-btn px-5 py-2 rounded-xl">Регистрация</a>
+                </div>
+            {% elif not current_user.second_anketa_completed %}
+                <div class="mb-4 p-4 bg-red-50 dark:bg-red-900/20 rounded-xl border-l-4 border-red-500 text-red-600 dark:text-red-400">
+                    <span class="iconify inline-block mr-2" data-icon="lucide:ban"></span>
+                    Сначала выполните предыдущее задание (Задание 2)
+                </div>
+                <a href="{{ url_for('volunteer_school') }}" class="neu-btn px-5 py-2 rounded-xl">Назад</a>
+            {% else %}
+                <button onclick="confirmGenerateAnketaToken(3)" class="neu-btn px-6 py-3 rounded-xl font-medium text-white bg-gradient-to-br from-orange-500 to-orange-600 shadow-lg hover:shadow-xl transition">
+                    <span class="iconify inline-block mr-2" data-icon="lucide:play-circle"></span> Начать выполнение задания
+                </button>
+            {% endif %}
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Модальное окно для фото -->
+<div id="photoModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4">
+    <div class="absolute inset-0 bg-black/70 backdrop-blur-sm" onclick="closePhotoModal()"></div>
+    <div class="relative neu-raised rounded-2xl overflow-hidden max-w-4xl w-full">
+        <div class="flex justify-between items-center p-4 border-b border-gray-200 dark:border-gray-700">
+            <h5 class="text-lg font-semibold">Фото</h5>
+            <button onclick="closePhotoModal()" class="p-1 rounded-lg hover:bg-gray-200 dark:hover:bg-gray-700 transition">
+                <span class="iconify text-xl" data-icon="lucide:x"></span>
+            </button>
+        </div>
+        <div class="p-2 flex items-center justify-center">
+            <img id="modalPhotoImage" src="" alt="Фото" class="max-w-full max-h-[80vh] object-contain rounded-lg">
+        </div>
+    </div>
+</div>
+
+<!-- Модальное окно подтверждения -->
+<div id="confirmAnketaModal" class="hidden fixed inset-0 z-50 flex items-center justify-center">
+    <div class="absolute inset-0 bg-black/50 backdrop-blur-sm"></div>
+    <div class="relative neu-raised p-6 rounded-3xl max-w-sm mx-4 w-full">
+        <h5 class="text-lg font-semibold mb-2">Подтверждение начала задания</h5>
+        <p id="confirmAnketaMessage" class="text-sm text-gray-600 dark:text-gray-300">Вы уверены, что хотите начать выполнение задания?</p>
+        <div class="mt-3 p-3 bg-yellow-50 dark:bg-yellow-900/20 rounded-xl border-l-4 border-yellow-500 text-xs text-yellow-800 dark:text-yellow-200">
+            <span class="iconify inline-block mr-1" data-icon="lucide:alert-triangle"></span>
+            Прервать выполнение и сохранить прогресс нельзя.
+        </div>
+        <div class="flex gap-3 justify-end mt-4">
+            <button onclick="closeConfirmModal()" class="py-2 px-4 rounded-xl border border-gray-300 dark:border-gray-600">Отмена</button>
+            <button id="confirmAnketaBtn" class="py-2 px-4 rounded-xl text-white bg-gradient-to-br from-orange-500 to-orange-600">Начать выполнение</button>
+        </div>
+    </div>
+</div>
+
+<script>
+let currentAnketaNumber = null;
+
+function openPhotoModal(src) {
+    document.getElementById('modalPhotoImage').src = src;
+    document.getElementById('photoModal').classList.remove('hidden');
+}
+function closePhotoModal() {
+    document.getElementById('photoModal').classList.add('hidden');
+    document.getElementById('modalPhotoImage').src = '';
+}
+
+function confirmGenerateAnketaToken(anketaNumber) {
+    currentAnketaNumber = anketaNumber;
+    const actionMap = {1:'основной анкеты',2:'второго задания',3:'третьего задания',4:'четвертого задания'};
+    document.getElementById('confirmAnketaMessage').textContent = `Вы уверены, что хотите начать выполнение ${actionMap[anketaNumber]}?`;
+    document.getElementById('confirmAnketaModal').classList.remove('hidden');
+}
+function closeConfirmModal() {
+    document.getElementById('confirmAnketaModal').classList.add('hidden');
+}
+document.getElementById('confirmAnketaBtn').addEventListener('click', function() {
+    closeConfirmModal();
+    generateAnketaToken(currentAnketaNumber);
+});
+
+async function generateAnketaToken(anketaNumber) {
+    const endpointMap = {
+        1: '/api/generate-anketa-token',
+        2: '/api/generate-second-anketa-token',
+        3: '/api/generate-third-anketa-token',
+        4: '/api/generate-fourth-anketa-token'
+    };
+    const endpoint = endpointMap[anketaNumber];
+    if (!endpoint) return;
+
+    const btn = document.querySelector('.start-task-btn') || document.querySelector('.neu-btn span[data-icon="lucide:play-circle"]')?.closest('button');
+    if (btn) {
+        const origHTML = btn.innerHTML;
+        btn.innerHTML = '<span class="iconify animate-spin" data-icon="lucide:loader-2"></span> Подготовка...';
+        btn.disabled = true;
+    }
+
+    try {
+        const response = await fetch(endpoint, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': getCSRFToken()
+            }
+        });
+        const data = await response.json();
+        if (data.success && data.anketa_url) {
+            window.location.href = data.anketa_url;
+        } else {
+            alert(data.message || 'Ошибка создания ссылки');
+            if (btn) {
+                btn.innerHTML = '<span class="iconify" data-icon="lucide:play-circle"></span> Начать выполнение задания';
+                btn.disabled = false;
+            }
+        }
+    } catch (error) {
+        console.error('Error:', error);
+        alert('Ошибка сети');
+        if (btn) {
+            btn.innerHTML = '<span class="iconify" data-icon="lucide:play-circle"></span> Начать выполнение задания';
+            btn.disabled = false;
+        }
+    }
+}
+
+function getCSRFToken() {
+    return document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
+}
+
+// Закрытие модалок по Escape
+document.addEventListener('keydown', function(e) {
+    if (e.key === 'Escape') {
+        closePhotoModal();
+        closeConfirmModal();
+    }
+});
+</script>
+{% endblock %}

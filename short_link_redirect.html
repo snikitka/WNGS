@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+
+{% block title %}Переход по ссылке{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card shadow">
+                <div class="card-header bg-primary text-white">
+                    <h4 class="mb-0">Переход по ссылке</h4>
+                </div>
+                <div class="card-body">
+                    {% if has_comment and link.comment %}
+                    <div class="alert alert-info">
+                        <i class="fas fa-info-circle"></i> {{ link.comment }}
+                    </div>
+                    {% endif %}
+
+                    <div class="alert {% if is_trusted %}alert-success{% else %}alert-warning{% endif %}">
+                        <i class="fas {% if is_trusted %}fa-shield-alt{% else %}fa-exclamation-triangle{% endif %}"></i>
+                        {{ warning_message }}
+                    </div>
+
+                    {% if has_password %}
+                    <div class="mb-4">
+                        <form method="POST" action="{{ url_for('verify_short_link_password', token=link.token) }}">
+                            <div class="mb-3">
+                                <label class="form-label">Введите пароль для доступа:</label>
+                                <input type="password" name="password" class="form-control" required>
+                            </div>
+                            <button type="submit" class="btn btn-primary">Подтвердить</button>
+                        </form>
+                    </div>
+                    {% else %}
+                        {% if auto_redirect %}
+                        <div class="text-center py-3">
+                            <p>Вы будете перенаправлены через <span id="countdown">6</span> секунд...</p>
+                            <a href="{{ link.original_url }}" class="btn btn-primary">Перейти сейчас</a>
+                        </div>
+                        <script>
+                            let seconds = 6;
+                            const timer = setInterval(() => {
+                                seconds--;
+                                document.getElementById('countdown').innerText = seconds;
+                                if (seconds <= 0) {
+                                    clearInterval(timer);
+                                    window.location.href = "{{ link.original_url }}";
+                                }
+                            }, 1000);
+                        </script>
+                        {% else %}
+                        <div class="text-center py-3">
+                            <a href="{{ link.original_url }}" class="btn btn-primary btn-lg">Перейти по ссылке</a>
+                        </div>
+                        {% endif %}
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

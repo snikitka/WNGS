@@ -1,0 +1,364 @@
+{% extends "base.html" %}
+
+{% block title %}Логи системы{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <div class="row">
+        <div class="col-12">
+            <nav aria-label="breadcrumb" class="mb-4">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a href="{{ url_for('admin.admin_dashboard') }}">Админка</a></li>
+                    <li class="breadcrumb-item active">Логи системы</li>
+                </ol>
+            </nav>
+            
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h1 class="page-title">
+                    <i class="fas fa-clipboard-list"></i> Логи системы
+                </h1>
+                <div class="admin-actions">
+                    <button class="btn btn-outline-secondary" onclick="history.back()">
+                        <i class="fas fa-arrow-left"></i> Назад
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Фильтры -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="admin-card">
+                <div class="admin-card-body">
+                    <div class="row g-3">
+                        <div class="col-md-3">
+                            <label class="form-label">Тип действия</label>
+                            <select class="form-select" id="filterActionType">
+                                <option value="">Все типы</option>
+                                <option value="REGISTRATION">Регистрация</option>
+                                <option value="LOGIN">Вход</option>
+                                <option value="LOGOUT">Выход</option>
+                                <option value="ANKETA_COMPLETED">Заполнение анкеты</option>
+                                <option value="SECOND_ANKETA_COMPLETED">Заполнение 2 анкеты</option>
+                                <option value="THIRD_ANKETA_COMPLETED">Заполнение 3 анкеты</option>
+                                <option value="FOURTH_ANKETA_COMPLETED">Заполнение 4 анкеты</option>
+                                <option value="TELEGRAM_LINKED">Привязка Telegram</option>
+                                <option value="VISIT_HOME">Посещение главной</option>
+                                <option value="VISIT_PROFILE">Посещение профиля</option>
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">Поиск по UID/имени</label>
+                            <input type="text" class="form-control" id="searchLogs" placeholder="UID или имя пользователя...">
+                        </div>
+                        <div class="col-md-2">
+                            <label class="form-label">Дата с</label>
+                            <input type="date" class="form-control" id="filterDateFrom">
+                        </div>
+                        <div class="col-md-2">
+                            <label class="form-label">Дата по</label>
+                            <input type="date" class="form-control" id="filterDateTo">
+                        </div>
+                        <div class="col-md-2">
+                            <label class="form-label">Совпадение IP</label>
+                            <select class="form-select" id="filterSameIPLogs">
+                                <option value="">Все IP</option>
+                                <option value="same_ip">Одинаковые IP</option>
+                            </select>
+                        </div>
+                        <div class="col-md-2">
+                            <label class="form-label">&nbsp;</label>
+                            <button class="btn btn-secondary w-100" id="resetFilters">
+                                <i class="fas fa-redo"></i> Сбросить
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+{% if not logs_enabled %}
+<div class="alert alert-warning">
+    Ведение логов отключено. Новые события не сохраняются.
+</div>
+{% endif %}
+    <!-- Таблица логов -->
+    <div class="row">
+        <div class="col-12">
+            <div class="admin-card">
+                <div class="admin-card-header">
+                    <h3>Записи логов ({{ logs.total }})</h3>
+                </div>
+                <div class="admin-card-body">
+                    {% if logs.items %}
+                    <div class="table-responsive">
+                        <table class="table table-hover" id="logsTable">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Дата и время</th>
+                                    <th>Пользователь</th>
+                                    <th>UID</th>
+                                    <th>Тип действия</th>
+                                    <th>Детали</th>
+                                    <th>IP адрес</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for log in logs.items %}
+                                <tr data-action-type="{{ log.action_type }}"
+                                    data-user-info="{{ log.uid or '' }} {{ log.user.first_name if log.user else '' }} {{ log.user.last_name if log.user else '' }}"
+                                    data-date="{{ log.created_at.strftime('%Y-%m-%d') }}"
+                                    data-ip="{{ log.ip_address or '' }}">
+                                    <td>{{ log.id }}</td>
+                                    <td>
+                                        <small>{{ log.created_at | minsk_time_full }}</small>
+                                    </td>
+                                    <td>
+                                        {% if log.user %}
+                                            {{ log.user.first_name }} {{ log.user.last_name }}
+                                            <br>
+                                            <small class="text-muted">@{{ log.user.username }}</small>
+                                        {% else %}
+                                            <span class="text-muted">Анонимный</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        {% if log.uid %}
+                                            <code>{{ log.uid }}</code>
+                                        {% else %}
+                                            <span class="text-muted">—</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        <span class="badge
+                                            {% if log.action_type in ['REGISTRATION', 'LOGIN', 'TELEGRAM_LINKED'] %}bg-success
+                                            {% elif log.action_type in ['LOGOUT'] %}bg-secondary
+                                            {% elif log.action_type in ['ANKETA_COMPLETED', 'SECOND_ANKETA_COMPLETED', 'THIRD_ANKETA_COMPLETED', 'FOURTH_ANKETA_COMPLETED'] %}bg-primary
+                                            {% elif 'FAILED' in log.action_type or 'BANNED' in log.action_type %}bg-danger
+                                            {% else %}bg-info{% endif %}">
+                                            {{ log.action_type }}
+                                        </span>
+                                    </td>
+                                    <td>
+                                        {% if log.action_details %}
+                                            <span class="log-details" title="{{ log.action_details }}">
+                                                {{ log.action_details[:100] }}{% if log.action_details|length > 100 %}...{% endif %}
+                                            </span>
+                                        {% else %}
+                                            <span class="text-muted">—</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        <code>{{ log.ip_address or '—' }}</code>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- Пагинация -->
+                    <nav aria-label="Page navigation" class="mt-4">
+                        <ul class="pagination justify-content-center">
+                            {% if logs.has_prev %}
+                            <li class="page-item">
+                                <a class="page-link" href="{{ url_for('admin.view_logs', page=logs.prev_num) }}">Назад</a>
+                            </li>
+                            {% else %}
+                            <li class="page-item disabled">
+                                <span class="page-link">Назад</span>
+                            </li>
+                            {% endif %}
+
+                            {% for page_num in logs.iter_pages(left_edge=2, left_current=2, right_current=2, right_edge=2) %}
+                                {% if page_num %}
+                                    {% if page_num == logs.page %}
+                                    <li class="page-item active">
+                                        <span class="page-link">{{ page_num }}</span>
+                                    </li>
+                                    {% else %}
+                                    <li class="page-item">
+                                        <a class="page-link" href="{{ url_for('admin.view_logs', page=page_num) }}">{{ page_num }}</a>
+                                    </li>
+                                    {% endif %}
+                                {% else %}
+                                    <li class="page-item disabled">
+                                        <span class="page-link">...</span>
+                                    </li>
+                                {% endif %}
+                            {% endfor %}
+
+                            {% if logs.has_next %}
+                            <li class="page-item">
+                                <a class="page-link" href="{{ url_for('admin.view_logs', page=logs.next_num) }}">Вперед</a>
+                            </li>
+                            {% else %}
+                            <li class="page-item disabled">
+                                <span class="page-link">Вперед</span>
+                            </li>
+                            {% endif %}
+                        </ul>
+                    </nav>
+                    {% else %}
+                    <div class="text-center py-5">
+                        <i class="fas fa-clipboard-list fa-3x text-muted mb-3"></i>
+                        <h4 class="text-muted">Логи не найдены</h4>
+                        <p class="text-muted">В системе пока нет записей логов.</p>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// Глобальная переменная для хранения IP с несколькими пользователями
+let sameIPAddresses = new Set();
+
+document.addEventListener('DOMContentLoaded', function() {
+    setupLogsFilters();
+    // Предзагружаем данные об одинаковых IP
+    loadSameIPLogs();
+});
+
+function setupLogsFilters() {
+    const actionTypeFilter = document.getElementById('filterActionType');
+    const searchInput = document.getElementById('searchLogs');
+    const dateFromFilter = document.getElementById('filterDateFrom');
+    const dateToFilter = document.getElementById('filterDateTo');
+    const sameIPLogsFilter = document.getElementById('filterSameIPLogs');
+    const resetBtn = document.getElementById('resetFilters');
+
+    const filters = [actionTypeFilter, searchInput, dateFromFilter, dateToFilter, sameIPLogsFilter];
+
+    filters.forEach(filter => {
+        filter.addEventListener('input', filterLogs);
+        filter.addEventListener('change', filterLogs);
+    });
+
+    resetBtn.addEventListener('click', function() {
+        actionTypeFilter.value = '';
+        searchInput.value = '';
+        dateFromFilter.value = '';
+        dateToFilter.value = '';
+        sameIPLogsFilter.value = '';
+        filterLogs();
+    });
+}
+
+function filterLogs() {
+    const actionType = document.getElementById('filterActionType').value;
+    const search = document.getElementById('searchLogs').value.toLowerCase();
+    const dateFrom = document.getElementById('filterDateFrom').value;
+    const dateTo = document.getElementById('filterDateTo').value;
+    const sameIP = document.getElementById('filterSameIPLogs').value;
+
+    const rows = document.querySelectorAll('#logsTable tbody tr');
+    let visibleCount = 0;
+
+    rows.forEach(row => {
+        const rowActionType = row.dataset.actionType;
+        const rowUserInfo = row.dataset.userInfo.toLowerCase();
+        const rowDate = row.dataset.date;
+        const rowIP = row.dataset.ip;
+
+        const matchesActionType = !actionType || rowActionType === actionType;
+        const matchesSearch = !search || rowUserInfo.includes(search);
+        const matchesDateFrom = !dateFrom || rowDate >= dateFrom;
+        const matchesDateTo = !dateTo || rowDate <= dateTo;
+
+        // Исправленная логика фильтра по IP
+        let matchesSameIP = true;
+        if (sameIP === 'same_ip') {
+            matchesSameIP = sameIPAddresses.has(rowIP) && rowIP !== '';
+        }
+
+        if (matchesActionType && matchesSearch && matchesDateFrom && matchesDateTo && matchesSameIP) {
+            row.style.display = '';
+            visibleCount++;
+
+            // Подсвечиваем строки с одинаковыми IP
+            if (sameIP === 'same_ip' && sameIPAddresses.has(rowIP)) {
+                row.classList.add('filter-highlight');
+            } else {
+                row.classList.remove('filter-highlight');
+            }
+        } else {
+            row.style.display = 'none';
+            row.classList.remove('filter-highlight');
+        }
+    });
+
+    document.querySelector('.admin-card-header h3').textContent =
+        `Записи логов (${visibleCount})`;
+}
+
+async function loadSameIPLogs() {
+    try {
+        const response = await fetch('/api/admin/same-ip-addresses');
+        const data = await response.json();
+
+        if (data.success) {
+            sameIPAddresses = new Set(data.same_ips);
+            console.log('Loaded same IP addresses for logs:', Array.from(sameIPAddresses));
+        } else {
+            console.error('Failed to load same IP addresses:', data.message);
+            sameIPAddresses = new Set();
+        }
+    } catch (error) {
+        console.error('Error loading same IP addresses:', error);
+        sameIPAddresses = new Set();
+    }
+}
+</script>
+
+<style>
+.log-details {
+    cursor: help;
+    border-bottom: 1px dotted #666;
+}
+
+.table th {
+    background: #f8f9fa;
+    border-bottom: 2px solid #dee2e6;
+}
+
+.page-link {
+    color: var(--primary-color);
+}
+
+.page-item.active .page-link {
+    background-color: var(--primary-color);
+    border-color: var(--primary-color);
+}
+
+.filter-highlight {
+    background-color: #fff3cd !important;
+    border-left: 4px solid #ffc107;
+}
+
+.filter-group {
+    display: flex;
+    gap: 1rem;
+    flex-wrap: wrap;
+}
+
+.filter-item {
+    flex: 1;
+    min-width: 200px;
+}
+
+@media (max-width: 768px) {
+    .filter-group {
+        flex-direction: column;
+    }
+
+    .filter-item {
+        min-width: 100%;
+    }
+}
+</style>
+{% endblock %}

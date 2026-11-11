@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+
+{% block title %}{{ title }} — Админ-панель{% endblock %}
+
+{% block content %}
+<div class="container py-4 py-lg-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <!-- Заголовок и навигация -->
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h1 class="page-title mb-0">{{ title }}</h1>
+                <a href="{{ url_for('admin.volunteers_list') }}" class="btn btn-outline-secondary">
+                    <i class="fas fa-arrow-left me-2"></i>Назад к списку
+                </a>
+            </div>
+
+            <!-- Форма в стиле карточки сайта -->
+            <div class="content-card p-4 p-lg-5">
+                <form method="POST" enctype="multipart/form-data">
+                    {{ form.hidden_tag() }}
+
+                    <div class="mb-3">
+                        {{ form.full_name.label(class="form-label fw-bold") }}
+                        {{ form.full_name(class="form-control" + (' is-invalid' if form.full_name.errors else '')) }}
+                        {% for error in form.full_name.errors %}
+                            <div class="invalid-feedback">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Загрузить фото</label>
+                        <input type="file" name="photo_file" accept="image/*" class="form-control">
+                        <div class="form-text">Максимальный размер 5 МБ. Допустимые форматы: jpg, jpeg, png, gif.</div>
+                    </div>
+                    <div class="mb-3">
+                        {{ form.photo_url.label(class="form-label fw-bold") }}
+                        {{ form.photo_url(class="form-control" + (' is-invalid' if form.photo_url.errors else ''), placeholder="https://...") }}
+                        {% for error in form.photo_url.errors %}
+                            <div class="invalid-feedback">{{ error }}</div>
+                        {% endfor %}
+                        <div class="form-text">Прямая ссылка на фото (оставьте пустым, если нет)</div>
+                    </div>
+
+                    <div class="mb-3">
+                        {{ form.instagram_url.label(class="form-label fw-bold") }}
+                        {{ form.instagram_url(class="form-control" + (' is-invalid' if form.instagram_url.errors else ''), placeholder="https://instagram.com/...") }}
+                        {% for error in form.instagram_url.errors %}
+                            <div class="invalid-feedback">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+
+                    <div class="mb-3">
+                        {{ form.description.label(class="form-label fw-bold") }}
+                        {{ form.description(class="form-control" + (' is-invalid' if form.description.errors else ''), rows=5, placeholder="Текст о волонтёре...") }}
+                        {% for error in form.description.errors %}
+                            <div class="invalid-feedback">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+
+                    <div class="mb-4">
+                        {{ form.shifts.label(class="form-label fw-bold") }}
+                        {{ form.shifts(class="form-control" + (' is-invalid' if form.shifts.errors else ''), placeholder="Например: 1 летняя 2025, 2 летняя 2025") }}
+                        {% for error in form.shifts.errors %}
+                            <div class="invalid-feedback">{{ error }}</div>
+                        {% endfor %}
+                        <div class="form-text">Смены через запятую</div>
+                    </div>
+
+                    <div class="d-flex justify-content-end">
+                        <a href="{{ url_for('admin.volunteers_list') }}" class="btn btn-outline-secondary me-2">Отмена</a>
+                        {{ form.submit(class="btn btn-primary") }}
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

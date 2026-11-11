@@ -1,0 +1,342 @@
+{% extends "base.html" %}
+
+{% block title %}Главная - Волонтерский отряд «Крылья»{% endblock %}
+
+{% block content %}
+<style></style>
+.btn-outline-light {
+    border: 2px solid #ffffff;
+    color: white;
+}
+<div class="hero-section">
+    <div class="container">
+        <div class="row align-items-center min-vh-80">
+            <div class="col-12 col-lg-6">
+                <h1 class="hero-title">Волонтерский отряд «Крылья»</h1>
+                <p class="hero-subtitle">Учреждение образования «Национальный детский образовательно-оздоровительный центр «Зубренок» объявляет о
+                    наборе в волонтерский отряд «Крылья».<br><br>
+Если тебе 15-17 лет, ты считаешь себя активным, позитивным человеком,
+                    хочешь поближе познакомиться с работой вожатых и стать частью большой команды,
+                    то мы будем рады увидеть тебя в составе волонтерского отряда «Крылья» летом 2026!</p>
+                <div class="hero-buttons">
+                    <a href="{{ url_for('volunteer_school') }}" class="btn btn-primary btn-lg me-2 mb-2 neu-btn neu-raised-sm">Школа волонтера</a>
+                    <a href="{{ url_for('profile') }}" class="btn btn-primary btn-lg me-2 mb-2 neu-btn neu-raised-sm">Личный кабинет</a>
+                    <a href="{{ url_for('gallery') }}" class="btn btn-outline-light btn-lg mb-2 neu-btn neu-inset">Галерея</a>
+                    <a href="{{ url_for('songs') }}" class="btn btn-outline-light btn-lg mb-2 neu-btn neu-inset">Песенник</a>
+                </div>
+
+            </div>
+            <div class="col-lg-6 text-center d-none d-lg-block">
+                <div class="hero-image">
+                    <img src="https://storage-623.s3hoster.by/index/logo.png" alt="Логотип Крылья" class="hero-logo">
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="container py-4 py-lg-5 about-content">
+    <div class="row">
+        <div class="col-12 col-lg-10 mx-auto">
+            <h1 class="page-title text-center mb-4 mb-lg-5">О Крыльях</h1>
+
+            <div class="content-card neu-raised">
+                <h2 class="section-title">Как все начиналось?</h2>
+                <p class="mb-3">Летом 2013 года по инициативе администрации центра первые 18 ребят начали историю волонтерского отряда</p>
+
+                 <div class="text-center my-4">
+<!--                    <img src="/static/images/about-1.jpg" class="content-image img-fluid rounded" alt="История отряда Крылья">-->
+                     <video controls preload="metadata" class="content-image img-fluid rounded" poster="https://storage-623.s3hoster.by/index/intro.jpg">
+                         <source src="https://storage-623.s3hoster.by/index/intro.mp4" type="video/mp4">
+                                                Ваш браузер не поддерживает видео.
+                     </video>
+                </div>
+
+                <p class="mb-0">Ребята из «Крыльев» — это практически супергерои, которые не носят плащи. Они носят оранжевые майки.
+У волонтеров много задач: организация и проведение мероприятий, квестов и экскурсий, помощь в организации подъема и отбоя у ребят младшей возрастной группы.
+Волонтеры становятся примером для детей, показывая им, как быть заботливыми и ответственными по отношению к другим людям. Приходят к ним утром, вечером и в любую свободную минуту.
+В родительский день оранжевые привидения (так ласково называют их зубрята) работают в корчме и пиццерии.
+Также «Крылья» активно помогают организовывать летнюю оздоровительную кампанию сотрудникам центра — список дел можно перечислять бесконечно. </p>
+            </div>
+
+            <div class="content-card neu-raised">
+                <h2 class="section-title">Традиции крыльев</h2>
+                <h3 class="section-subtitle">Традиция оранжевой майки</h3>
+                <p class="mb-3">Оранжевая майка — главный атрибут настоящего волонтера!
+Ее цвет — залог солнечного настроения, ведь он заряжает на позитивные эмоции и хороший настрой.
+Интересно, что ребята из «Крыльев» начинают любить оранжевый не только в «Зубренке», а дети из-за ярких маек в шутку называют волонтеров оранжевыми привидениями.</p>
+
+<div id="carouselOrangeShirt" class="carousel slide carousel-vertical my-4">
+
+    <div class="carousel-indicators">
+        <button type="button" data-bs-target="#carouselOrangeShirt" data-bs-slide-to="0" class="active" aria-current="true" aria-label="Фото 1"></button>
+        <button type="button" data-bs-target="#carouselOrangeShirt" data-bs-slide-to="1" aria-label="Фото 2"></button>
+        <button type="button" data-bs-target="#carouselOrangeShirt" data-bs-slide-to="2" aria-label="Фото 3"></button>
+    </div>
+
+    <!-- Слайды -->
+    <div class="carousel-inner">
+        <div class="carousel-item active">
+            <img src="https://storage-623.s3hoster.by/index/30-27.webp" class="d-block img-fluid rounded" alt="Мерч фото 1">
+        </div>
+        <div class="carousel-item">
+            <img src="https://storage-623.s3hoster.by/index/merch2.webp" class="d-block img-fluid rounded" alt="Мерч фото 2">
+        </div>
+        <div class="carousel-item">
+            <img src="https://storage-623.s3hoster.by/index/merch3.webp" class="d-block img-fluid rounded" alt="Мерч фото 3">
+        </div>
+    </div>
+
+    <button class="carousel-control-prev" type="button" data-bs-target="#carouselOrangeShirt" data-bs-slide="prev">
+        <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+        <span class="visually-hidden">Предыдущее</span>
+    </button>
+    <button class="carousel-control-next" type="button" data-bs-target="#carouselOrangeShirt" data-bs-slide="next">
+        <span class="carousel-control-next-icon" aria-hidden="true"></span>
+        <span class="visually-hidden">Следующее</span>
+    </button>
+</div>
+                <h3 class="section-subtitle">Традиция крылатой речевки</h3>
+                <p class="mb-0">Ответ на вопрос «Кто мы?» знает каждый волонтер.<br>Однако секрет крылатой речевки вы сможете узнать только тогда, когда станете частью этого отряда.</p>
+                <div class="text-center my-4">
+                    <img src="https://storage-623.s3hoster.by/index/photo_2025-11-11_16-03-24.webp" class="content-image img-fluid rounded" alt="Оранжевые майки">
+                </div>
+                <h3 class="section-subtitle">Традиция сентябрьских встреч</h3>
+                <p class="mb-0">Став участником волонтерского отряда, становишься им на всю жизнь.<br>В сентябре крылатые ребята собираются на зубрятскую встречу в Минске.<br>Совершенно неважно, когда ты был в Стране Детства в последний раз, «Крылья» — это огромная семья, которая рада принять каждого.</p>
+                <div class="text-center my-4">
+                    <img src="https://storage-623.s3hoster.by/index/vstr.webp" class="content-image img-fluid rounded" alt="Оранжевые майки">
+                </div>
+                <h3 class="section-subtitle">Традиция зубрятских заездов</h3>
+                <p class="mb-0">Еще одна вариация зубрятской встречи — заезды в Страну Детства. Волонтеры помогают в организации, провожают своих друзей на смену и вновь окунаются в летнюю родную атмосферу «Зубренка».</p>
+                <div class="text-center my-4">
+                    <img src="https://storage-623.s3hoster.by/index/zaezdi.webp" class="content-image img-fluid rounded" alt="Оранжевые майки">
+                </div>
+
+            </div>
+
+<div class="content-card neu-raised">
+                <h2 class="section-title">«Всегда с ребятами рядом и чуть-чуть впереди»</h2>
+                <p class="mb-3">Дети — самое ценное, что есть у «Крыльев».<br>
+                    Волонтеры прикрепляются к отрядам первой возрастной группы, приходят к ним утром: помогают заправлять кровати и заплетать косички девочкам; вечером: на вечерний огонек и отбой и в любую свободную минуту. У волонтеров очень серьезная и важная задача, ведь они подают пример подрастающему поколению.
+                    Сделать это удается на ура, ведь многие маленькие ребята-зубрята, когда немного вырастут, приезжают в Страну Детства вновь, но уже в качестве волонтеров.</p>
+
+                <div class="text-center my-4">
+                    <img src="https://storage-623.s3hoster.by/index/deti.webp" class="content-image img-fluid rounded" alt="Дети">
+                </div>
+
+
+            </div>
+
+
+        </div>
+    </div>
+    <div class="content-card text-center mt-5 neu-raised">
+                <h2 class="section-title">«Крылья» меняют людей</h2>
+                <p class="mb-4">Около 30 участников волонтерского отряда впоследствии приезжали в «Зубренок» в качестве сотрудников.<br>Это люди, которые сумели сохранить детство в душе и сердце и не потеряли свои крылья за спиной.</p>
+<!--                <div class="hero-buttons">-->
+
+                    <a href="{{ url_for('about') }}"
+                       class="btn btn-primary btn-lg faq-button neu-btn neu-raised-sm">
+
+                        Перейти
+                    </a>
+<!--                </div>-->
+            </div>
+</div>
+
+<div class="faq-section">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-12">
+                <h2 class="faq-title">Часто задаваемые вопросы</h2>
+                <div class="faq-subtitle-section text-center mb-5">
+                    <p class="faq-subtitle text-light mb-3">
+                        Не нашли ответ на свой вопрос? Мы всегда готовы помочь!
+                    </p>
+                    <a href="{{ url_for('support') if current_user.is_authenticated else url_for('auth.login') }}"
+                       target="_blank"
+                       class="btn btn-primary btn-lg faq-button neu-btn neu-raised-sm">
+                        <i class="fas fa-question-circle me-2"></i>
+                        Задать свой вопрос
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <div class="row justify-content-center">
+            <div class="faq-container">
+                <div class="faq-accordion">
+                    <div class="faq-item">
+                        <button class="faq-question active">
+                            <span>Можно ли за лето приехать волонтером 2 раза?</span>
+                            <i class="fas fa-chevron-down faq-icon"></i>
+                        </button>
+                        <div class="faq-answer-wrapper open">
+                            <div class="faq-answer">
+                                <div class="faq-answer-content">
+                                    Льготно в «Крылья» можно попасть только один раз за лето.<br>
+                                    Если вы захотите приехать еще раз, то это получится сделать только за полную стоимость.<br>
+                                    В случае успешного прохождения школы волонтера появится возможность перевести уже купленную путевку в волонтерский отряд либо приобрести непосредственно перед сменой.<br>
+                                    Путевка от работы родителей также считается полной стоимостью.<br>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="faq-item">
+                        <button class="faq-question">
+                            <span>С какого класса можно попасть в «Крылья»?</span>
+                            <i class="fas fa-chevron-down faq-icon"></i>
+                        </button>
+                        <div class="faq-answer-wrapper">
+                            <div class="faq-answer">
+                                <div class="faq-answer-content">
+                                   Учащиеся 9 — 10 классов школ, гимназий и лицеев могут пробовать поехать в волонтерский отряд. <br>После 11-го класса можно поехать только за полную стоимость(если вам еще нет 18 лет или 18 исполняется на смене)
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="faq-item">
+                        <button class="faq-question">
+                            <span>Всегда ли нужно ходить в оранжевых майках и нужно ли их приобретать самостоятельно?</span>
+                            <i class="fas fa-chevron-down faq-icon"></i>
+                        </button>
+                        <div class="faq-answer-wrapper">
+                            <div class="faq-answer">
+                                <div class="faq-answer-content">
+                                    Оранжевые майки ребята покупают сами. В них волонтеры обязаны быть на торжественных мероприятиях и по желанию в течение дня. Для «Крыльев» надевать оранжевую майку — большая гордость и очень приятно. Поэтому большую часть смены они ходят в них.
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="faq-item">
+                        <button class="faq-question">
+                            <span>Сдают ли волонтеры телефоны?</span>
+                            <i class="fas fa-chevron-down faq-icon"></i>
+                        </button>
+                        <div class="faq-answer-wrapper">
+                            <div class="faq-answer">
+                                <div class="faq-answer-content">
+                                     Да. Только в отличии от других отрядов, не пытаются взять второй и подставить своих вожатых. <br>Без связи действительно тяжело, поэтому у «Крыльев» есть аналоговые способы, например, рации.
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="faq-item">
+                        <button class="faq-question">
+                            <span>Где живут волонтеры?</span>
+                            <i class="fas fa-chevron-down faq-icon"></i>
+                        </button>
+                        <div class="faq-answer-wrapper">
+                            <div class="faq-answer">
+                                <div class="faq-answer-content">
+                                    Проживание в оборудованных комнатах в школе по 10 человек в комнате. <br>Многие ребята считают, что это самый душевный и лучший корпус «Зубренка», хоть и немного необычный.
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<style>
+
+
+.carousel-vertical .carousel-control-prev,
+.carousel-vertical .carousel-control-next {
+    width: 50px;
+    height: 50px;
+    top: 50%;
+    transform: translateY(-50%);
+    opacity: 0.9;
+    background: rgba(0, 0, 0, 0.3);
+    border-radius: 50%;
+    margin: 0 10px;
+    transition: all 0.3s ease;
+}
+
+
+.carousel-vertical .carousel-control-prev-icon,
+.carousel-vertical .carousel-control-next-icon {
+    filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.5)); /* Тень для объёма */
+}
+
+
+.carousel-vertical .carousel-control-prev:hover,
+.carousel-vertical .carousel-control-next:hover {
+    background: rgba(0, 0, 0, 0.6);
+    transform: translateY(-50%) scale(1.1);
+    opacity: 1;
+}
+
+
+@media (max-width: 768px) {
+    .carousel-vertical .carousel-control-prev,
+    .carousel-vertical .carousel-control-next {
+        width: 40px;
+        height: 40px;
+        margin: 0 5px;
+    }
+}
+.hero-logo {
+    width: 16rem;
+    height: 16rem;
+    object-fit: contain;
+    animation: float 3s ease-in-out infinite;
+    filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.1));
+    transition: transform 0.3s ease;
+}
+
+.hero-logo:hover {
+    transform: scale(1.05);
+}
+
+@media (max-width: 768px) {
+    .hero-logo {
+        width: 12rem;
+        height: 12rem;
+        margin: 2rem auto;
+        display: block;
+    }
+}
+
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const faqQuestions = document.querySelectorAll('.faq-question');
+
+    faqQuestions.forEach(question => {
+        question.addEventListener('click', function() {
+            const answerWrapper = this.nextElementSibling;
+            const isActive = this.classList.contains('active');
+
+            document.querySelectorAll('.faq-question').forEach(q => {
+                if (q !== this) {
+                    q.classList.remove('active');
+                    const otherWrapper = q.nextElementSibling;
+                    otherWrapper.classList.remove('open');
+                }
+            });
+
+            if (!isActive) {
+                this.classList.add('active');
+                setTimeout(() => {
+                    answerWrapper.classList.add('open');
+                }, 10);
+            } else {
+                this.classList.remove('active');
+                answerWrapper.classList.remove('open');
+            }
+        });
+    });
+
+    setTimeout(() => {
+        const anyOpen = document.querySelector('.faq-answer-wrapper.open');
+        if (!anyOpen && faqQuestions.length > 0) {
+            faqQuestions[0].click();
+        }
+    }, 800);
+});
+</script>
+{% endblock %}

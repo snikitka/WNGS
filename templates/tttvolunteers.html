@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Крылья сейчас — дубликаты имён</title>
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 2rem 1rem;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        .container {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.2);
+            padding: 2rem;
+            backdrop-filter: blur(10px);
+        }
+        h1 {
+            font-family: 'Bebas Neue', cursive;
+            font-size: 3rem;
+            font-weight: 700;
+            color: #2c3e50;
+            margin-bottom: 0.5rem;
+        }
+        .stats-card {
+            background: #f8f9fa;
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+            border-left: 5px solid #3498db;
+        }
+        .table th {
+            background-color: #f1f5f9;
+            font-weight: 600;
+        }
+        .duplicate-row {
+            background-color: #fff3cd !important;
+        }
+        .badge-duplicate {
+            background-color: #f39c12;
+            color: white;
+            font-size: 0.8rem;
+            padding: 0.3rem 0.6rem;
+            border-radius: 50px;
+        }
+        .btn-filter {
+            margin-right: 0.5rem;
+        }
+        #loading-spinner {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 3rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h1><i class="fas fa-users me-2" style="color: #3498db;"></i> Крылья сейчас</h1>
+            <div>
+                <span class="badge bg-primary fs-6" id="total-count">0</span>
+                <span class="text-muted">всего волонтёров</span>
+            </div>
+        </div>
+
+        <!-- Статистика -->
+        <div class="stats-card" id="stats-card" style="display: none;">
+            <div class="row text-center">
+                <div class="col-md-4">
+                    <h3 id="unique-names">0</h3>
+                    <p class="text-muted">Уникальных имён</p>
+                </div>
+                <div class="col-md-4">
+                    <h3 id="duplicate-names">0</h3>
+                    <p class="text-muted">Имён с дубликатами</p>
+                </div>
+                <div class="col-md-4">
+                    <h3 id="duplicate-entries">0</h3>
+                    <p class="text-muted">Записей-дубликатов</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Фильтры -->
+        <div class="row g-3 mb-4">
+            <div class="col-md-5">
+                <input type="text" class="form-control" id="search-input" placeholder="Поиск по имени...">
+            </div>
+            <div class="col-md-3">
+                <select class="form-select" id="filter-select">
+                    <option value="all">Все</option>
+                    <option value="duplicates">Только дубликаты</option>
+                    <option value="unique">Только уникальные</option>
+                </select>
+            </div>
+            <div class="col-md-2">
+                <button class="btn btn-primary w-100" id="apply-filter"><i class="fas fa-filter"></i> Применить</button>
+            </div>
+            <div class="col-md-2">
+                <button class="btn btn-outline-secondary w-100" id="reset-filter"><i class="fas fa-undo"></i> Сброс</button>
+            </div>
+        </div>
+
+        <!-- Таблица -->
+        <div class="table-responsive">
+            <table class="table table-hover align-middle" id="volunteers-table">
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Полное имя</th>
+                        <th>Количество дубликатов</th>
+                        <th>Действия</th>
+                    </tr>
+                </thead>
+                <tbody id="table-body">
+                    <tr id="loading-row">
+                        <td colspan="4" class="text-center py-5">
+                            <div class="spinner-border text-primary" role="status">
+                                <span class="visually-hidden">Загрузка...</span>
+                            </div>
+                            <p class="mt-2 text-muted">Загружаем список волонтёров...</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Модальное окно для просмотра всех записей с одинаковым именем -->
+    <div class="modal fade" id="details-modal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Дубликаты имени</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body" id="modal-body-content">
+                    ...
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Закрыть</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap JS (для модалки) -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        (function() {
+            // Глобальные переменные
+            let allVolunteers = [];
+            let duplicateMap = new Map(); // имя -> массив индексов
+            let nameCountMap = new Map();  // имя -> количество
+
+            const tableBody = document.getElementById('table-body');
+            const totalSpan = document.getElementById('total-count');
+            const uniqueNamesSpan = document.getElementById('unique-names');
+            const duplicateNamesSpan = document.getElementById('duplicate-names');
+            const duplicateEntriesSpan = document.getElementById('duplicate-entries');
+            const statsCard = document.getElementById('stats-card');
+            const searchInput = document.getElementById('search-input');
+            const filterSelect = document.getElementById('filter-select');
+            const applyBtn = document.getElementById('apply-filter');
+            const resetBtn = document.getElementById('reset-filter');
+            const detailsModal = new bootstrap.Modal(document.getElementById('details-modal'));
+            const modalBody = document.getElementById('modal-body-content');
+
+            // Загрузка данных
+            async function loadVolunteers() {
+                try {
+                    const response = await fetch('https://wngs.by/api/volunteers?per_page=-1');
+                    const data = await response.json();
+                    if (data.success && Array.isArray(data.volunteers)) {
+                        allVolunteers = data.volunteers;
+                        analyzeDuplicates();
+                        renderTable();
+                        updateStatistics();
+                    } else {
+                        throw new Error('Ошибка загрузки данных');
+                    }
+                } catch (error) {
+                    console.error(error);
+                    tableBody.innerHTML = `
+                        <tr><td colspan="4" class="text-center py-4 text-danger">
+                            <i class="fas fa-exclamation-triangle"></i> Не удалось загрузить данные. Попробуйте позже.
+                        </td></tr>
+                    `;
+                }
+            }
+
+            // Анализ дубликатов
+            function analyzeDuplicates() {
+                duplicateMap.clear();
+                nameCountMap.clear();
+                const tempCount = new Map();
+
+                // Подсчёт вхождений каждого имени
+                allVolunteers.forEach(v => {
+                    const name = v.full_name || (v.first_name + ' ' + v.last_name).trim();
+                    tempCount.set(name, (tempCount.get(name) || 0) + 1);
+                });
+                nameCountMap = tempCount;
+
+                // Построение duplicateMap (имя -> индексы)
+                allVolunteers.forEach((v, index) => {
+                    const name = v.full_name || (v.first_name + ' ' + v.last_name).trim();
+                    if (nameCountMap.get(name) > 1) {
+                        if (!duplicateMap.has(name)) {
+                            duplicateMap.set(name, []);
+                        }
+                        duplicateMap.get(name).push(index);
+                    }
+                });
+            }
+
+            // Обновление статистики
+            function updateStatistics() {
+                const total = allVolunteers.length;
+                totalSpan.textContent = total;
+
+                const uniqueNames = nameCountMap.size;
+                const duplicateNamesSet = new Set();
+                let duplicateEntries = 0;
+                for (let [name, count] of nameCountMap.entries()) {
+                    if (count > 1) {
+                        duplicateNamesSet.add(name);
+                        duplicateEntries += count;
+                    }
+                }
+                uniqueNamesSpan.textContent = uniqueNames;
+                duplicateNamesSpan.textContent = duplicateNamesSet.size;
+                duplicateEntriesSpan.textContent = duplicateEntries - duplicateNamesSet.size; // количество лишних записей (без первого)
+                statsCard.style.display = 'block';
+            }
+
+            // Экранирование HTML
+            function escapeHtml(unsafe) {
+                return unsafe.replace(/[&<>"]/g, function(m) {
+                    if (m === '&') return '&amp;';
+                    if (m === '<') return '&lt;';
+                    if (m === '>') return '&gt;';
+                    if (m === '"') return '&quot;';
+                    return m;
+                });
+            }
+
+            // Отрисовка таблицы с учётом фильтров
+            function renderTable() {
+                const searchTerm = searchInput.value.trim().toLowerCase();
+                const filterType = filterSelect.value;
+
+                let filteredIndices = [];
+                const displayVolunteers = [];
+
+                // Сначала подготовим массив отображаемых объектов с нужными полями
+                allVolunteers.forEach((v, index) => {
+                    const name = v.full_name || (v.first_name + ' ' + v.last_name).trim();
+                    const count = nameCountMap.get(name) || 1;
+                    const isDuplicate = count > 1;
+                    displayVolunteers.push({
+                        index,
+                        name,
+                        count,
+                        isDuplicate
+                    });
+                });
+
+                // Фильтрация
+                filteredIndices = displayVolunteers
+                    .map((item, idx) => ({ item, idx }))
+                    .filter(({ item }) => {
+                        // Поиск по имени
+                        if (searchTerm && !item.name.toLowerCase().includes(searchTerm)) return false;
+                        // Фильтр по дубликатам
+                        if (filterType === 'duplicates' && !item.isDuplicate) return false;
+                        if (filterType === 'unique' && item.isDuplicate) return false;
+                        return true;
+                    })
+                    .map(({ idx }) => idx);
+
+                if (filteredIndices.length === 0) {
+                    tableBody.innerHTML = `<tr><td colspan="4" class="text-center py-4">Ничего не найдено</td></tr>`;
+                    return;
+                }
+
+                let html = '';
+                filteredIndices.forEach((originalIndex, displayIndex) => {
+                    const v = allVolunteers[originalIndex];
+                    const name = displayVolunteers[originalIndex].name;
+                    const count = displayVolunteers[originalIndex].count;
+                    const isDuplicate = count > 1;
+
+                    const rowClass = isDuplicate ? 'duplicate-row' : '';
+                    const badge = isDuplicate ? `<span class="badge-duplicate ms-2"><i class="fas fa-copy"></i> ×${count}</span>` : '';
+
+                    html += `<tr class="${rowClass}">`;
+                    html += `<td>${displayIndex + 1}</td>`;
+                    html += `<td>${escapeHtml(name)} ${badge}</td>`;
+                    html += `<td>${isDuplicate ? count : '—'}</td>`;
+                    html += `<td>`;
+                    if (isDuplicate) {
+                        html += `<button class="btn btn-sm btn-outline-primary view-duplicates" data-name="${escapeHtml(name)}">Подробнее</button>`;
+                    } else {
+                        html += `<button class="btn btn-sm btn-outline-secondary" disabled>—</button>`;
+                    }
+                    html += `</td>`;
+                    html += `</tr>`;
+                });
+
+                tableBody.innerHTML = html;
+
+                // Обработчики для кнопок "Подробнее"
+                document.querySelectorAll('.view-duplicates').forEach(btn => {
+                    btn.addEventListener('click', (e) => {
+                        const name = e.target.dataset.name;
+                        showDuplicateDetails(name);
+                    });
+                });
+            }
+
+            // Показать детали в модальном окне
+            function showDuplicateDetails(name) {
+                const indices = duplicateMap.get(name) || [];
+                if (indices.length === 0) return;
+
+                let html = `<p><strong>Имя:</strong> ${escapeHtml(name)}</p>`;
+                html += `<p><strong>Количество записей:</strong> ${indices.length}</p>`;
+                html += `<ul class="list-group">`;
+                indices.forEach(idx => {
+                    const v = allVolunteers[idx];
+                    const fullName = v.full_name || (v.first_name + ' ' + v.last_name).trim();
+                    html += `<li class="list-group-item">${escapeHtml(fullName)} ${v.id ? '(ID: ' + v.id + ')' : ''}</li>`;
+                });
+                html += `</ul>`;
+
+                modalBody.innerHTML = html;
+                detailsModal.show();
+            }
+
+            // Сброс фильтров
+            function resetFilters() {
+                searchInput.value = '';
+                filterSelect.value = 'all';
+                renderTable();
+            }
+
+            // Инициализация
+            document.addEventListener('DOMContentLoaded', () => {
+                loadVolunteers();
+
+                applyBtn.addEventListener('click', renderTable);
+                resetBtn.addEventListener('click', resetFilters);
+
+                // Необязательно: поиск при вводе с задержкой (debounce)
+                let timer;
+                searchInput.addEventListener('input', () => {
+                    clearTimeout(timer);
+                    timer = setTimeout(renderTable, 300);
+                });
+            });
+        })();
+    </script>
+</body>
+</html>

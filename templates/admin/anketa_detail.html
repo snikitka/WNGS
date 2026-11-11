@@ -1,0 +1,680 @@
+{% extends "base.html" %}
+
+{% block title %}Анкета #{{ response.id }}{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto px-4 py-8">
+    <!-- Хлебные крошки -->
+    <nav class="mb-6 text-sm text-gray-500 dark:text-gray-400" aria-label="Breadcrumb">
+        <ol class="flex flex-wrap gap-2">
+            <li><a href="{{ url_for('admin.admin_dashboard') }}" class="hover:text-orange-500 transition-colors">Админка</a></li>
+            <li>/</li>
+            <li><a href="{{ url_for('admin.anketas_list') }}" class="hover:text-orange-500 transition-colors">Анкеты</a></li>
+            <li>/</li>
+            <li class="text-gray-800 dark:text-gray-200 font-medium">Анкета #{{ response.id }}</li>
+        </ol>
+    </nav>
+
+    <!-- Заголовок и кнопка назад -->
+    <div class="flex flex-col sm:flex-row justify-between items-center mb-8 gap-4">
+        <h1 class="text-3xl md:text-4xl font-bold flex items-center gap-3">
+            <span class="iconify" data-icon="lucide:clipboard-check"></span>
+            Анкета #{{ response.id }}
+        </h1>
+        <button onclick="history.back()" class="neu-btn px-5 py-2 rounded-xl text-sm font-medium flex items-center gap-2">
+            <span class="iconify" data-icon="lucide:arrow-left"></span>
+            Назад
+        </button>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+        <!-- ЛЕВАЯ КОЛОНКА: информация о пользователе, формы оценок (0-10), управление статусом -->
+        <div class="space-y-6">
+            <!-- Информация о пользователе -->
+            <div class="neu-raised p-6 rounded-2xl">
+                <h3 class="text-lg font-semibold mb-4 flex items-center gap-2">
+                    <span class="iconify" data-icon="lucide:user"></span>
+                    Информация о пользователе
+                </h3>
+                <div class="space-y-2 text-sm">
+                    <div class="flex justify-between"><span class="text-gray-500">Имя:</span><span class="font-medium">{{ response.user.first_name }} {{ response.user.last_name }}</span></div>
+                    <div class="flex justify-between"><span class="text-gray-500">Username:</span><span class="font-medium">@{{ response.user.username }}</span></div>
+                    <div class="flex justify-between"><span class="text-gray-500">Город:</span><span class="font-medium">{{ response.user.city }}</span></div>
+                    <div class="flex justify-between"><span class="text-gray-500">Дата регистрации:</span><span class="font-medium">{{ response.user.created_at.strftime('%d.%m.%Y %H:%M') }}</span></div>
+                    <div class="flex justify-between"><span class="text-gray-500">Дата заполнения:</span><span class="font-medium">{{ response.submitted_at.strftime('%d.%m.%Y %H:%M') }}</span></div>
+                </div>
+                <div class="mt-4 flex flex-wrap gap-1">
+                    <span class="px-2 py-1 rounded-full text-xs font-medium {{ 'bg-green-100 text-green-700 dark:bg-green-900/50 dark:text-green-300' if response.user.anketa_completed else 'bg-yellow-100 text-yellow-700 dark:bg-yellow-900/50 dark:text-yellow-300' }}">Осн. анкета</span>
+                    <span class="px-2 py-1 rounded-full text-xs font-medium {{ 'bg-green-100 text-green-700 dark:bg-green-900/50 dark:text-green-300' if response.user.second_anketa_completed else 'bg-yellow-100 text-yellow-700 dark:bg-yellow-900/50 dark:text-yellow-300' }}">2 анкета</span>
+                    <span class="px-2 py-1 rounded-full text-xs font-medium {{ 'bg-green-100 text-green-700 dark:bg-green-900/50 dark:text-green-300' if response.user.third_anketa_completed else 'bg-yellow-100 text-yellow-700 dark:bg-yellow-900/50 dark:text-yellow-300' }}">3 анкета</span>
+                    <span class="px-2 py-1 rounded-full text-xs font-medium {{ 'bg-green-100 text-green-700 dark:bg-green-900/50 dark:text-green-300' if response.user.fourth_anketa_completed else 'bg-yellow-100 text-yellow-700 dark:bg-yellow-900/50 dark:text-yellow-300' }}">4 анкета</span>
+                    <span class="px-2 py-1 rounded-full text-xs font-medium {{ 'bg-green-100 text-green-700 dark:bg-green-900/50 dark:text-green-300' if response.user.test_completed else 'bg-yellow-100 text-yellow-700 dark:bg-yellow-900/50 dark:text-yellow-300' }}">Тест</span>
+                </div>
+                <div class="mt-4 space-y-2">
+                    <a href="{{ url_for('admin.user_detail', user_id=response.user.id) }}" class="neu-btn w-full py-2 rounded-xl text-sm text-center block">Перейти к профилю</a>
+                    {% if response.user.telegram_linked %}
+                    <button onclick="sendTelegramMessage({{ response.user.id }})" class="neu-btn w-full py-2 rounded-xl text-sm">Написать в Telegram</button>
+                    {% endif %}
+                    <!-- НОВАЯ КНОПКА: Предварительный список -->
+                    <div class="relative group">
+                        <button class="neu-btn w-full py-2 rounded-xl text-sm flex items-center justify-center gap-1">
+                            <span class="iconify" data-icon="lucide:list"></span> В предв. список
+                        </button>
+                        <div class="absolute z-20 left-0 mt-1 w-full neu-raised-sm rounded-xl shadow-lg opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200">
+                            {% for shift in range(1, 6) %}
+                            <button class="block w-full text-left px-4 py-2 text-sm hover:bg-orange-50 dark:hover:bg-orange-900/30 add-preliminary-btn" data-user-id="{{ response.user.id }}" data-shift="{{ shift }}">
+                                {{ shift }} летняя
+                            </button>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Оценка основной анкеты (0-10) -->
+            <div class="neu-raised p-6 rounded-2xl">
+                <h3 class="text-lg font-semibold mb-4 flex items-center gap-2">
+                    <span class="iconify" data-icon="lucide:edit"></span>
+                    Оценка основной анкеты (0–10)
+                </h3>
+                <form id="mainAnketaBallForm" class="space-y-3">
+                    <input type="hidden" name="anketa_id" value="{{ response.id }}">
+                    <input type="number" name="ball" min="0" max="10" value="{{ response.ball }}" class="w-full px-4 py-2 rounded-xl neu-inset bg-transparent text-sm">
+                    <button type="submit" class="neu-btn w-full py-2 rounded-xl text-sm text-white bg-gradient-to-br from-green-500 to-green-600">Сохранить оценку</button>
+                </form>
+            </div>
+
+            <!-- Оценка второй анкеты (0-10) -->
+            {% set second_response = response.user.second_anketa_responses|sort(attribute='submitted_at', reverse=true)|first if response.user.second_anketa_responses else None %}
+            {% if second_response %}
+            <div class="neu-raised p-6 rounded-2xl">
+                <h3 class="text-lg font-semibold mb-4">Оценка второй анкеты (0–10)</h3>
+                <form id="secondAnketaBallForm" class="space-y-3">
+                    <input type="hidden" name="anketa_id" value="{{ second_response.id }}">
+                    <input type="number" name="ball" min="0" max="10" value="{{ second_response.ball }}" class="w-full px-4 py-2 rounded-xl neu-inset bg-transparent text-sm">
+                    <button type="submit" class="neu-btn w-full py-2 rounded-xl text-sm text-white bg-gradient-to-br from-green-500 to-green-600">Сохранить оценку</button>
+                </form>
+            </div>
+            {% endif %}
+
+            <!-- Оценка третьей анкеты (0-10) -->
+            {% set third_response = response.user.third_anketa_responses|sort(attribute='submitted_at', reverse=true)|first if response.user.third_anketa_responses else None %}
+            {% if third_response %}
+            <div class="neu-raised p-6 rounded-2xl">
+                <h3 class="text-lg font-semibold mb-4">Оценка третьей анкеты (0–10)</h3>
+                <form id="thirdAnketaBallForm" class="space-y-3">
+                    <input type="hidden" name="anketa_id" value="{{ third_response.id }}">
+                    <input type="number" name="ball" min="0" max="10" value="{{ third_response.ball }}" class="w-full px-4 py-2 rounded-xl neu-inset bg-transparent text-sm">
+                    <button type="submit" class="neu-btn w-full py-2 rounded-xl text-sm text-white bg-gradient-to-br from-green-500 to-green-600">Сохранить оценку</button>
+                </form>
+            </div>
+            {% endif %}
+
+            <!-- Оценка четвёртой анкеты (0-10) -->
+            {% set fourth_response = response.user.fourth_anketa_responses|sort(attribute='submitted_at', reverse=true)|first if response.user.fourth_anketa_responses else None %}
+            {% if fourth_response %}
+            <div class="neu-raised p-6 rounded-2xl">
+                <h3 class="text-lg font-semibold mb-4">Оценка четвёртой анкеты (0–10)</h3>
+                <form id="fourthAnketaBallForm" class="space-y-3">
+                    <input type="hidden" name="anketa_id" value="{{ fourth_response.id }}">
+                    <input type="number" name="ball" min="0" max="10" value="{{ fourth_response.ball }}" class="w-full px-4 py-2 rounded-xl neu-inset bg-transparent text-sm">
+                    <button type="submit" class="neu-btn w-full py-2 rounded-xl text-sm text-white bg-gradient-to-br from-green-500 to-green-600">Сохранить оценку</button>
+                </form>
+            </div>
+            {% endif %}
+
+            <!-- Результаты итогового теста (Задание 5) -->
+            {% set test_attempt = response.user.test_attempts|selectattr('is_finished', 'equalto', True)|sort(attribute='completed_at', reverse=True)|first if response.user.test_attempts else None %}
+            {% if test_attempt %}
+            <div class="neu-raised p-6 rounded-2xl">
+                <h3 class="text-lg font-semibold mb-4 flex items-center gap-2">
+                    <span class="iconify" data-icon="lucide:clipboard-check"></span>
+                    Итоговый тест (Задание 5)
+                </h3>
+                <div class="space-y-2 text-sm">
+                    <div class="flex justify-between"><span>Результат:</span><span class="font-bold text-lg">{{ test_attempt.score }}/10</span></div>
+                    <div class="flex justify-between"><span>Дата прохождения:</span><span>{{ test_attempt.completed_at|minsk_time }}</span></div>
+                    <div class="flex justify-between"><span>Время выполнения:</span><span>
+                        {% set duration = (test_attempt.completed_at - test_attempt.started_at).total_seconds() %}
+                        {{ (duration // 60)|int }} мин {{ (duration % 60)|int }} сек
+                    </span></div>
+                </div>
+                <a href="{{ url_for('admin.task5_user_detail', user_id=response.user.id) }}" class="neu-btn w-full py-2 rounded-xl text-sm mt-3 text-center block">Посмотреть детали теста</a>
+            </div>
+            {% elif response.user.test_completed %}
+            <div class="neu-raised p-6 rounded-2xl bg-blue-50 dark:bg-blue-900/20">
+                <p class="text-sm">Тест отмечен как пройденный, но результаты не найдены</p>
+            </div>
+            {% endif %}
+
+            <!-- Управление статусом -->
+            <div class="neu-raised p-6 rounded-2xl">
+                <h3 class="text-lg font-semibold mb-4 flex items-center gap-2">
+                    <span class="iconify" data-icon="lucide:settings"></span>
+                    Управление статусом
+                </h3>
+                <form id="statusForm" data-anketa-id="{{ response.id }}" class="space-y-3">
+                    <input type="hidden" name="anketa_id" value="{{ response.id }}">
+                    <select name="status" id="statusSelect" class="w-full px-4 py-2 rounded-xl neu-inset bg-transparent text-sm">
+                        <option value="sent" {% if response.status == 'sent' %}selected{% endif %}>Отправлена</option>
+                        <option value="approved" {% if response.status == 'approved' %}selected{% endif %}>Одобрена</option>
+                        <option value="rejected" {% if response.status == 'rejected' %}selected{% endif %}>Отказано</option>
+                    </select>
+                    <div id="rejectionReason" class="{% if response.status != 'rejected' %}hidden{% endif %}">
+                        <textarea name="rejection_reason" rows="3" class="w-full px-4 py-2 rounded-xl neu-inset bg-transparent text-sm mt-2" placeholder="Причина отказа">{{ response.rejection_reason or '' }}</textarea>
+                    </div>
+                    <button type="submit" class="neu-btn w-full py-2 rounded-xl text-sm text-white bg-gradient-to-br from-orange-500 to-orange-600">Сохранить статус</button>
+                </form>
+            </div>
+        </div>
+
+        <!-- ПРАВАЯ КОЛОНКА: оценка администратора, общий балл, данные анкет -->
+        <div class="lg:col-span-2 space-y-6">
+            <!-- Плашка оценки пользователя администратором -->
+            <div class="neu-raised p-6 rounded-2xl">
+                <h3 class="text-lg font-semibold mb-4 flex items-center gap-2">
+                    <span class="iconify" data-icon="lucide:star"></span>
+                    Оценка участника
+                </h3>
+                {% set rating = response.user.admin_rating %}
+                {% set comment = response.user.admin_comment %}
+                <div class="flex items-center justify-between">
+                    <div>
+                        {% if rating %}
+                        <span class="text-2xl font-bold">{{ rating }}/10 ★</span>
+                        {% else %}
+                        <span class="text-gray-500">Не оценено</span>
+                        {% endif %}
+                        {% if comment %}<p class="text-sm mt-1">{{ comment }}</p>{% endif %}
+                    </div>
+                    <button class="neu-btn px-3 py-1 rounded-lg text-sm" onclick="document.getElementById('editUserRatingCollapse').classList.toggle('hidden')">
+                        <span class="iconify" data-icon="lucide:edit"></span> Ред.
+                    </button>
+                </div>
+                <div id="editUserRatingCollapse" class="hidden mt-4 space-y-3">
+                    <form id="editUserRatingForm">
+                        <input type="hidden" name="user_id" value="{{ response.user.id }}">
+                        <select name="rating" class="w-full px-4 py-2 rounded-xl neu-inset bg-transparent text-sm mb-2">
+                            <option value="">Не оценено</option>
+                            {% for i in range(1,11) %}
+                            <option value="{{ i }}" {% if response.user.admin_rating == i %}selected{% endif %}>{{ i }} ★</option>
+                            {% endfor %}
+                        </select>
+                        <textarea name="comment" rows="3" class="w-full px-4 py-2 rounded-xl neu-inset bg-transparent text-sm" placeholder="Комментарий">{{ response.user.admin_comment or '' }}</textarea>
+                        <button type="submit" class="neu-btn w-full py-2 rounded-xl text-sm text-white bg-gradient-to-br from-orange-500 to-orange-600 mt-2">Сохранить</button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Общий балл (сумма новых оценок 0-10) -->
+            {# default(0, true) — подставляет 0 и при SQL NULL #}
+            {% set total_ball = response.ball|default(0, true) %}
+            {% if second_response %}{% set total_ball = total_ball + second_response.ball|default(0, true) %}{% endif %}
+            {% if third_response %}{% set total_ball = total_ball + third_response.ball|default(0, true) %}{% endif %}
+            {% if fourth_response %}{% set total_ball = total_ball + fourth_response.ball|default(0, true) %}{% endif %}
+            {% if test_attempt %}{% set total_ball = total_ball + test_attempt.score|default(0, true) %}{% endif %}
+            <div class="neu-raised p-4 rounded-2xl text-center bg-blue-50 dark:bg-blue-900/20">
+                <span class="font-semibold">Общий балл кандидата (по 10-балльной шкале):</span> <span class="text-2xl font-bold">{{ total_ball }} / 50</span>
+            </div>
+
+            <!-- Данные анкеты (основной и дополнительные) -->
+            <div class="neu-raised p-6 rounded-2xl">
+                <div class="flex justify-between items-center mb-4">
+                    <h3 class="text-lg font-semibold flex items-center gap-2">
+                        <span class="iconify" data-icon="lucide:clipboard-list"></span>
+                        Данные анкеты
+                    </h3>
+                    <button onclick="deleteAnketa({{ response.id }})" class="neu-btn px-3 py-1 rounded-lg text-sm text-red-500">Удалить анкету</button>
+                </div>
+
+                {% if response.response_data %}
+                {% set anketa_data = response.response_data|from_json %}
+                <!-- Основная анкета -->
+                <div class="space-y-4">
+                    <div class="neu-raised-sm p-4 rounded-xl">
+                        <h4 class="font-semibold text-orange-500 mb-2">Личные данные</h4>
+                        <p><strong>Имя:</strong> {{ anketa_data.first_name|default('—') }} {{ anketa_data.last_name|default('—') }}</p>
+                        <p><strong>Город/Область:</strong> {{ anketa_data.city|default('—') }}</p>
+                        <p><strong>Дата рождения:</strong> {{ anketa_data.birth_date|default('—') }} ({{ anketa_data.full_years|default('—') }} лет)</p>
+                        <p><strong>Telegram:</strong> {{ anketa_data.telegram_nick|default('—') }}</p>
+                        <p><strong>Телефон:</strong> {{ anketa_data.phone|default('—') }}</p>
+                    </div>
+
+                    <div class="neu-raised-sm p-4 rounded-xl">
+                        <h4 class="font-semibold text-orange-500 mb-2">Образование</h4>
+                        <p><strong>Место обучения:</strong> {{ anketa_data.education_place|default('—') }}</p>
+                        <p><strong>Класс (закончил):</strong> {{ anketa_data.finished_class|default('—') }}</p>
+                    </div>
+
+                    <div class="neu-raised-sm p-4 rounded-xl">
+                        <h4 class="font-semibold text-orange-500 mb-2">Родители</h4>
+                        <p><strong>ФИО родителя:</strong> {{ anketa_data.parent_name|default('—') }}</p>
+                        <p><strong>Телефон родителя:</strong> {{ anketa_data.parent_phone|default('—') }}</p>
+                    </div>
+
+                    <div class="neu-raised-sm p-4 rounded-xl">
+                        <h4 class="font-semibold text-orange-500 mb-2">Опыт в "Зубрёнке"</h4>
+                        <p><strong>Был ранее:</strong> {{ 'Да' if anketa_data.was_in_zubrenok == 'yes' else 'Нет' }}</p>
+                        {% if anketa_data.was_in_zubrenok == 'yes' %}
+                        <p><strong>Количество раз:</strong> {{ anketa_data.zubrenok_visits|default('—') }}</p>
+                        <p><strong>На каких сменах:</strong> {{ anketa_data.previous_shifts|default('—') }}</p>
+                        {% endif %}
+                    </div>
+
+                    <div class="neu-raised-sm p-4 rounded-xl">
+                        <h4 class="font-semibold text-orange-500 mb-2">Смены</h4>
+                        {% set shifts_map = {'1':'1 смена','2':'2 смена','3':'3 смена','4':'4 смена','5':'5 смена'} %}
+                        {% set available_raw = anketa_data.available_shifts %}
+                        {% if available_raw is number %}
+                            {% set avail_list = [available_raw|string] %}
+                        {% elif available_raw is string %}
+                            {% set avail_list = available_raw.split(',')|map('trim')|list %}
+                        {% elif available_raw is iterable %}
+                            {% set avail_list = available_raw|list %}
+                        {% else %}
+                            {% set avail_list = [] %}
+                        {% endif %}
+
+                        {% set desired_raw = anketa_data.desired_shifts %}
+                        {% if desired_raw is number %}
+                            {% set desired_list = [desired_raw|string] %}
+                        {% elif desired_raw is string %}
+                            {% set desired_list = desired_raw.split(',')|map('trim')|list %}
+                        {% elif desired_raw is iterable %}
+                            {% set desired_list = desired_raw|list %}
+                        {% else %}
+                            {% set desired_list = [] %}
+                        {% endif %}
+
+                        {% set second_raw = anketa_data.second_time_shifts %}
+                        {% if second_raw is number %}
+                            {% set second_list = [second_raw|string] %}
+                        {% elif second_raw is string %}
+                            {% set second_list = second_raw.split(',')|map('trim')|list %}
+                        {% elif second_raw is iterable %}
+                            {% set second_list = second_raw|list %}
+                        {% else %}
+                            {% set second_list = [] %}
+                        {% endif %}
+
+                        {% set all_shifts = (desired_list + second_list + avail_list)|unique|list %}
+
+                        <div class="flex flex-wrap gap-2">
+                            {% if all_shifts %}
+                                {% for shift in all_shifts %}
+                                    {% if shift in desired_list %}
+                                    <span class="px-2 py-1 rounded-full text-xs font-medium bg-green-100 text-green-700 dark:bg-green-900/50 dark:text-green-300">{{ shifts_map[shift] }} (основная)</span>
+                                    {% elif shift in second_list %}
+                                    <span class="px-2 py-1 rounded-full text-xs font-medium bg-blue-100 text-blue-700 dark:bg-blue-900/50 dark:text-blue-300">{{ shifts_map[shift] }} (второй раз)</span>
+                                    {% else %}
+                                    <span class="px-2 py-1 rounded-full text-xs font-medium bg-gray-100 text-gray-700 dark:bg-gray-900/50 dark:text-gray-300">{{ shifts_map[shift] }}</span>
+                                    {% endif %}
+                                {% endfor %}
+                            {% else %}
+                                <span class="text-muted">Не указаны</span>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <div class="neu-raised-sm p-4 rounded-xl">
+                        <h4 class="font-semibold text-orange-500 mb-2">Рекомендации</h4>
+                        <p>{{ anketa_data.recommenders|default('—') }}</p>
+                    </div>
+                </div>
+
+                <!-- Данные второй анкеты -->
+                {% if response.user.second_anketa_completed %}
+                    {% set second_resp_display = response.user.second_anketa_responses|sort(attribute='submitted_at', reverse=true)|first %}
+                    {% if second_resp_display %}
+                    <div class="mt-8">
+                        <h4 class="text-xl font-semibold border-b border-gray-300 dark:border-gray-600 pb-2 mb-4 flex items-center gap-2">
+                            <span class="iconify text-blue-500" data-icon="lucide:clipboard-list"></span> Данные второй анкеты
+                        </h4>
+
+                        <div class="space-y-4">
+                            {% set second_anketa_data = second_resp_display.response_data|from_json %}
+
+                            {% if second_anketa_data.characteristic_url is defined %}
+                                <!-- Новая структура -->
+                                <div class="neu-raised-sm p-4 rounded-xl">
+                                    <h5 class="font-semibold">Характеристика</h5>
+                                    <a href="{{ second_anketa_data.characteristic_url }}" target="_blank" class="neu-btn px-3 py-1 rounded-lg text-sm inline-flex items-center gap-1 mt-1">
+                                        <span class="iconify" data-icon="lucide:file-text"></span> Просмотреть файл
+                                    </a>
+                                    {% if second_resp_display.ball_1 > 0 %}
+                                    <p class="mt-1"><strong>Оценка за характеристику:</strong> <span class="px-2 py-1 rounded-full text-xs font-medium bg-blue-100 dark:bg-blue-900/50">{{ second_resp_display.ball_1 }}/5</span></p>
+                                    {% endif %}
+                                </div>
+
+                                {% if second_anketa_data.diplomas_url %}
+                                <div class="neu-raised-sm p-4 rounded-xl">
+                                    <h5 class="font-semibold">Дипломы / награды</h5>
+                                    {% if second_anketa_data.diplomas_url is iterable and second_anketa_data.diplomas_url is not string %}
+                                        {% for url in second_anketa_data.diplomas_url %}
+                                            <a href="{{ url }}" target="_blank" class="neu-btn px-3 py-1 rounded-lg text-sm inline-flex items-center gap-1 mt-1 mr-1">
+                                                <span class="iconify" data-icon="lucide:file-text"></span> Файл {{ loop.index }}
+                                            </a>
+                                        {% endfor %}
+                                    {% else %}
+                                        <a href="{{ second_anketa_data.diplomas_url }}" target="_blank" class="neu-btn px-3 py-1 rounded-lg text-sm inline-flex items-center gap-1 mt-1">
+                                            <span class="iconify" data-icon="lucide:file-text"></span> Просмотреть файл
+                                        </a>
+                                    {% endif %}
+                                    {% if second_resp_display.ball_2 > 0 %}
+                                    <p class="mt-1"><strong>Оценка за дипломы:</strong> <span class="px-2 py-1 rounded-full text-xs font-medium bg-blue-100 dark:bg-blue-900/50">{{ second_resp_display.ball_2 }}/5</span></p>
+                                    {% endif %}
+                                </div>
+                                {% endif %}
+
+                                <div class="neu-raised-sm p-4 rounded-xl">
+                                    <h5 class="font-semibold">Волонтёрская деятельность</h5>
+                                    <div class="mt-1 whitespace-pre-wrap bg-gray-50 dark:bg-gray-800 p-3 rounded-lg text-sm">{{ second_anketa_data.volunteer_activity }}</div>
+                                    {% if second_resp_display.ball_3 > 0 %}
+                                    <p class="mt-1"><strong>Оценка за деятельность:</strong> <span class="px-2 py-1 rounded-full text-xs font-medium bg-blue-100 dark:bg-blue-900/50">{{ second_resp_display.ball_3 }}/5</span></p>
+                                    {% endif %}
+                                </div>
+
+                                <div class="neu-raised-sm p-4 rounded-xl">
+                                    <h5 class="font-semibold">Фото участника</h5>
+                                    {% if second_anketa_data.photo_url %}
+                                        <a href="{{ second_anketa_data.photo_url }}" target="_blank">
+                                            <img src="{{ second_anketa_data.photo_url }}" alt="Фото участника" class="max-w-[200px] max-h-[200px] rounded-lg shadow-md">
+                                        </a>
+                                        <br>
+                                        <a href="{{ second_anketa_data.photo_url }}" target="_blank" class="neu-btn px-3 py-1 rounded-lg text-sm inline-flex items-center gap-1 mt-2">
+                                            <span class="iconify" data-icon="lucide:external-link"></span> Открыть в полном размере
+                                        </a>
+                                    {% else %}
+                                        <span class="text-gray-500">Фото не загружено</span>
+                                    {% endif %}
+                                </div>
+
+                                {% if second_resp_display.ball_4 > 0 %}
+                                <div class="neu-raised-sm p-4 rounded-xl">
+                                    <h5 class="font-semibold">Общая оценка</h5>
+                                    <span class="px-2 py-1 rounded-full text-xs font-medium bg-blue-100 dark:bg-blue-900/50">{{ second_resp_display.ball_4 }}/5</span>
+                                </div>
+                                {% endif %}
+                            {% else %}
+                                <!-- Старая структура -->
+                                <div class="neu-raised-sm p-4 rounded-xl">
+                                    <h5 class="font-semibold">Вопрос 1: Опыт волонтерской деятельности</h5>
+                                    <div class="mt-1 whitespace-pre-wrap bg-gray-50 dark:bg-gray-800 p-3 rounded-lg text-sm">{{ second_anketa_data.question_1 }}</div>
+                                    {% if second_resp_display.ball_1 > 0 %}
+                                    <p class="mt-1"><strong>Оценка:</strong> <span class="px-2 py-1 rounded-full text-xs font-medium bg-blue-100 dark:bg-blue-900/50">{{ second_resp_display.ball_1 }}/5</span></p>
+                                    {% endif %}
+                                </div>
+                                <!-- Аналогично для вопросов 2,3,4 -->
+                            {% endif %}
+
+                            <div class="neu-raised-sm p-4 rounded-xl">
+                                <h5 class="font-semibold">Информация о заполнении</h5>
+                                <div class="grid grid-cols-2 gap-2 text-sm">
+                                    <div><strong>Дата заполнения:</strong><br>{{ second_resp_display.submitted_at | minsk_time }}</div>
+                                    <div><strong>Статус оценки:</strong><br>
+                                        {% if second_resp_display.status == 'evaluated' %}
+                                        <span class="px-2 py-1 rounded-full text-xs font-medium bg-green-100 dark:bg-green-900/50 text-green-700 dark:text-green-300">Оценена</span>
+                                        {% else %}
+                                        <span class="px-2 py-1 rounded-full text-xs font-medium bg-yellow-100 dark:bg-yellow-900/50 text-yellow-700 dark:text-yellow-300">Ожидает оценки</span>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                                {% if second_resp_display.evaluated_at %}
+                                <p class="mt-2 text-sm"><strong>Дата оценки:</strong> {{ second_resp_display.evaluated_at | minsk_time }}</p>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                    {% endif %}
+                {% endif %}
+
+                <!-- Данные третьей анкеты -->
+                {% if response.user.third_anketa_completed %}
+                    {% set third_resp_display = response.user.third_anketa_responses|sort(attribute='submitted_at', reverse=true)|first %}
+                    {% if third_resp_display %}
+                    <div class="mt-8">
+                        <h4 class="text-xl font-semibold border-b border-gray-300 dark:border-gray-600 pb-2 mb-4 flex items-center gap-2">
+                            <span class="iconify text-green-500" data-icon="lucide:clipboard-list"></span> Данные третьей анкеты
+                        </h4>
+                        <div class="space-y-4">
+                            {% set third_anketa_data = third_resp_display.response_data|from_json %}
+                            <div class="neu-raised-sm p-4 rounded-xl">
+                                <h5 class="font-semibold">Игровой проект</h5>
+                                <div class="mt-1 whitespace-pre-wrap bg-gray-50 dark:bg-gray-800 p-3 rounded-lg text-sm break-words">{{ third_anketa_data.question_1.strip() }}</div>
+                                {% if third_resp_display.ball_1 > 0 %}
+                                <p class="mt-1"><strong>Оценка:</strong> <span class="px-2 py-1 rounded-full text-xs font-medium bg-blue-100 dark:bg-blue-900/50">{{ third_resp_display.ball_1 }}/5</span></p>
+                                {% endif %}
+                            </div>
+                            <div class="neu-raised-sm p-4 rounded-xl">
+                                <h5 class="font-semibold">Информация о заполнении</h5>
+                                <div class="grid grid-cols-2 gap-2 text-sm">
+                                    <div><strong>Дата заполнения:</strong><br>{{ third_resp_display.submitted_at | minsk_time }}</div>
+                                    <div><strong>Статус оценки:</strong><br>
+                                        {% if third_resp_display.status == 'evaluated' %}
+                                        <span class="px-2 py-1 rounded-full text-xs font-medium bg-green-100 dark:bg-green-900/50 text-green-700 dark:text-green-300">Оценена</span>
+                                        {% else %}
+                                        <span class="px-2 py-1 rounded-full text-xs font-medium bg-yellow-100 dark:bg-yellow-900/50 text-yellow-700 dark:text-yellow-300">Ожидает оценки</span>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                                {% if third_resp_display.evaluated_at %}
+                                <p class="mt-2 text-sm"><strong>Дата оценки:</strong> {{ third_resp_display.evaluated_at | minsk_time }}</p>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                    {% endif %}
+                {% endif %}
+
+                <!-- Данные четвертой анкеты -->
+                {% if response.user.fourth_anketa_completed %}
+                    {% set fourth_resp_display = response.user.fourth_anketa_responses|sort(attribute='submitted_at', reverse=true)|first %}
+                    {% if fourth_resp_display %}
+                    <div class="mt-8">
+                        <h4 class="text-xl font-semibold border-b border-gray-300 dark:border-gray-600 pb-2 mb-4 flex items-center gap-2">
+                            <span class="iconify text-cyan-500" data-icon="lucide:edit"></span> Данные четвертой анкеты (сочинение)
+                        </h4>
+                        <div class="space-y-4">
+                            {% set fourth_anketa_data = fourth_resp_display.response_data|from_json %}
+                            <div class="neu-raised-sm p-4 rounded-xl">
+                                <h5 class="font-semibold">Сочинение на тему: "Почему я хочу стать волонтером в отряде Крылья и что я могу дать детям?"</h5>
+                                <div class="mt-1 whitespace-pre-wrap bg-gray-50 dark:bg-gray-800 p-3 rounded-lg text-sm break-words">{{ fourth_anketa_data.essay.strip() }}</div>
+                                {% if fourth_resp_display.ball_1 > 0 or fourth_resp_display.ball_2 > 0 or fourth_resp_display.ball_3 > 0 or fourth_resp_display.ball_4 > 0 %}
+                                <div class="mt-3">
+                                    <strong>Оценки:</strong>
+                                    <div class="grid grid-cols-2 md:grid-cols-4 gap-2 mt-2">
+                                        <div><span class="px-2 py-1 rounded-full text-xs font-medium bg-blue-100 dark:bg-blue-900/50">{{ fourth_resp_display.ball_1 }}/5</span> <small class="text-gray-500">Глубина мысли</small></div>
+                                        <div><span class="px-2 py-1 rounded-full text-xs font-medium bg-blue-100 dark:bg-blue-900/50">{{ fourth_resp_display.ball_2 }}/5</span> <small class="text-gray-500">Логика и структура</small></div>
+                                        <div><span class="px-2 py-1 rounded-full text-xs font-medium bg-blue-100 dark:bg-blue-900/50">{{ fourth_resp_display.ball_3 }}/5</span> <small class="text-gray-500">Грамотность и стиль</small></div>
+                                        <div><span class="px-2 py-1 rounded-full text-xs font-medium bg-blue-100 dark:bg-blue-900/50">{{ fourth_resp_display.ball_4 }}/5</span> <small class="text-gray-500">Эмоциональность</small></div>
+                                    </div>
+                                    <p class="mt-2"><strong>Общий балл: {{ fourth_resp_display.ball_1 + fourth_resp_display.ball_2 + fourth_resp_display.ball_3 + fourth_resp_display.ball_4 }}/20</strong></p>
+                                </div>
+                                {% endif %}
+                            </div>
+                            <div class="neu-raised-sm p-4 rounded-xl">
+                                <h5 class="font-semibold">Информация о заполнении</h5>
+                                <div class="grid grid-cols-2 gap-2 text-sm">
+                                    <div><strong>Дата заполнения:</strong><br>{{ fourth_resp_display.submitted_at | minsk_time }}</div>
+                                    <div><strong>Статус оценки:</strong><br>
+                                        {% if fourth_resp_display.status == 'evaluated' %}
+                                        <span class="px-2 py-1 rounded-full text-xs font-medium bg-green-100 dark:bg-green-900/50 text-green-700 dark:text-green-300">Оценена</span>
+                                        {% else %}
+                                        <span class="px-2 py-1 rounded-full text-xs font-medium bg-yellow-100 dark:bg-yellow-900/50 text-yellow-700 dark:text-yellow-300">Ожидает оценки</span>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                                {% if fourth_resp_display.evaluated_at %}
+                                <p class="mt-2 text-sm"><strong>Дата оценки:</strong> {{ fourth_resp_display.evaluated_at | minsk_time }}</p>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                    {% endif %}
+                {% endif %}
+
+                <!-- Сырые данные (для отладки) -->
+                <div class="mt-4">
+                    <button onclick="document.getElementById('rawData').classList.toggle('hidden')" class="neu-btn px-3 py-1 rounded-lg text-sm flex items-center gap-1">
+                        <span class="iconify" data-icon="lucide:code"></span> Показать сырые данные
+                    </button>
+                    <div id="rawData" class="hidden mt-3 p-4 bg-gray-100 dark:bg-gray-800 rounded-xl overflow-x-auto">
+                        <pre class="text-xs">{{ response.response_data }}</pre>
+                    </div>
+                </div>
+                {% else %}
+                <div class="text-center py-8">
+                    <span class="iconify text-4xl text-yellow-500 mb-2" data-icon="lucide:alert-triangle"></span>
+                    <p class="text-gray-500">Данные анкеты не найдены или повреждены.</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function deleteAnketa(anketaId) {
+    if (!anketaId) return;
+    if (confirm('Вы уверены, что хотите удалить эту анкету? Это действие нельзя отменить.')) {
+        fetch('/api/admin/delete-anketa', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'X-CSRFToken': getCSRFToken() },
+            body: JSON.stringify({ user_id: {{ response.user.id }} })
+        })
+        .then(res => res.json())
+        .then(data => {
+            if (data.success) {
+                alert('Анкета успешно удалена');
+                window.location.href = "{{ url_for('admin.anketas_list') }}";
+            } else alert('Ошибка при удалении анкеты: ' + data.message);
+        })
+        .catch(err => alert('Ошибка при удалении анкеты'));
+    }
+}
+
+// Статус
+const statusSelect = document.getElementById('statusSelect');
+if (statusSelect) {
+    statusSelect.addEventListener('change', function() {
+        const reasonDiv = document.getElementById('rejectionReason');
+        if (reasonDiv) reasonDiv.classList.toggle('hidden', this.value !== 'rejected');
+    });
+}
+const statusForm = document.getElementById('statusForm');
+if (statusForm) {
+    statusForm.addEventListener('submit', function(e) {
+        e.preventDefault();
+        const formData = new FormData(this);
+        fetch('/api/admin/update-anketa-status', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'X-CSRFToken': getCSRFToken() },
+            body: JSON.stringify({
+                anketa_id: parseInt(this.dataset.anketaId),
+                status: formData.get('status'),
+                rejection_reason: formData.get('rejection_reason') || ''
+            })
+        })
+        .then(res => res.json())
+        .then(data => {
+            if (data.success) { alert('Статус обновлён'); location.reload(); }
+            else alert('Ошибка: ' + data.message);
+        })
+        .catch(err => alert('Ошибка сети'));
+    });
+}
+
+// Оценка администратора
+const editUserRatingForm = document.getElementById('editUserRatingForm');
+if (editUserRatingForm) {
+    editUserRatingForm.addEventListener('submit', function(e) {
+        e.preventDefault();
+        const fd = new FormData(this);
+        fetch('/api/admin/update-user-rating', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'X-CSRFToken': getCSRFToken() },
+            body: JSON.stringify({
+                user_id: parseInt(fd.get('user_id')),
+                rating: fd.get('rating') ? parseInt(fd.get('rating')) : null,
+                comment: fd.get('comment')
+            })
+        })
+        .then(res => res.json())
+        .then(res => {
+            if (res.success) { alert('Оценка сохранена'); location.reload(); }
+            else alert('Ошибка: ' + res.message);
+        })
+        .catch(err => alert('Ошибка сети'));
+    });
+}
+
+// Оценки анкет (0-10)
+function handleAnketaBall(formId, url) {
+    const form = document.getElementById(formId);
+    if (!form) return;
+    form.addEventListener('submit', function(e) {
+        e.preventDefault();
+        const fd = new FormData(this);
+        fetch(url, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'X-CSRFToken': getCSRFToken() },
+            body: JSON.stringify({ anketa_id: parseInt(fd.get('anketa_id')), ball: parseInt(fd.get('ball') || 0) })
+        })
+        .then(res => res.json())
+        .then(data => {
+            if (data.success) { alert('Оценка сохранена'); location.reload(); }
+            else alert('Ошибка: ' + data.message);
+        })
+        .catch(err => alert('Ошибка сети'));
+    });
+}
+
+document.addEventListener('DOMContentLoaded', function() {
+    handleAnketaBall('mainAnketaBallForm', '/api/admin/update-main-anketa-ball');
+    handleAnketaBall('secondAnketaBallForm', '/api/admin/update-second-anketa-ball');
+    handleAnketaBall('thirdAnketaBallForm', '/api/admin/update-third-anketa-ball');
+    handleAnketaBall('fourthAnketaBallForm', '/api/admin/update-fourth-anketa-ball');
+});
+
+function getCSRFToken() {
+    const meta = document.querySelector('meta[name="csrf-token"]');
+    if (meta) return meta.getAttribute('content');
+    const input = document.querySelector('input[name="csrf_token"]');
+    if (input) return input.value;
+    return document.cookie.split('; ').find(row => row.startsWith('csrf_token='))?.split('=')[1] || '';
+}
+
+function sendTelegramMessage(userId) {
+    alert('Функция отправки сообщения в Telegram будет реализована позже');
+}
+
+// ======================== НОВОЕ: Добавление в предварительный список ========================
+document.addEventListener('click', function(e) {
+    if (e.target.classList.contains('add-preliminary-btn') || e.target.closest('.add-preliminary-btn')) {
+        e.preventDefault();
+        const btn = e.target.classList.contains('add-preliminary-btn') ? e.target : e.target.closest('.add-preliminary-btn');
+        const userId = btn.dataset.userId;
+        const shift = btn.dataset.shift;
+        addToPreliminary(userId, shift);
+    }
+});
+
+function addToPreliminary(userId, shift) {
+    fetch(`/api/admin/preliminary-shifts/${shift}/add-user`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'X-CSRFToken': getCSRFToken() },
+        body: JSON.stringify({ user_id: parseInt(userId) })
+    })
+    .then(res => res.json())
+    .then(data => {
+        if (data.success) {
+            alert(data.message);
+        } else {
+            alert('Ошибка: ' + data.message);
+        }
+    })
+    .catch(err => alert('Ошибка сети'));
+}
+</script>
+
+{% endblock %}

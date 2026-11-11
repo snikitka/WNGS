@@ -1,0 +1,193 @@
+{% extends "base.html" %}
+
+{% block title %}Описание задания 1 - Школа волонтера{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="content-card neu-raised">
+        <div class="block-header">
+            <h2 class="block-title">Блок 1 - Основная информация</h2>
+            <span class="block-date">Доступно: {{ anketa_dates.one_start }} - {{ anketa_dates.one_stop }}</span>
+        </div>
+
+        <div class="block-content">
+            <div class="alert alert-info mb-4 neu-raised-sm">
+                <i class="fas fa-info-circle"></i>
+                <strong>Важно:</strong> Это задание можно выполнить только один раз. После отправки изменить данные будет невозможно.
+            </div>
+
+            <div class="task-description mb-4">
+                <h4>Описание задания:</h4>
+                <p>В этом блоке вам необходимо заполнить основную информацию о себе.</p>
+
+                <div class="mt-4">
+                    <h5>Что нужно сделать:</h5>
+                    <ul class="conditions-list">
+                        <li>Заполнить личные данные</li>
+                        <li>Указать контактную информацию</li>
+                        <li>Рассказать о своем опыте</li>
+                    </ul>
+                </div>
+            </div>
+
+            {% if current_user.is_authenticated %}
+                {% if current_user.anketa_completed %}
+                    <div class="alert alert-success neu-raised-sm">
+                        <i class="fas fa-check-circle"></i>
+                        <strong>Задание уже выполнено!</strong>
+                        <p class="mb-0">Вы успешно завершили это задание.</p>
+                    </div>
+                    <a href="{{ url_for('volunteer_school') }}" class="btn btn-primary neu-btn neu-raised-sm">
+                        <i class="fas fa-arrow-left"></i> Вернуться в школу волонтера
+                    </a>
+                {% else %}
+                    <div class="task-action text-center mt-4">
+                        <button onclick="confirmGenerateAnketaToken(1)" class="btn btn-primary btn-lg neu-btn neu-raised-sm">
+                            <i class="fas fa-clipboard-list"></i> Перейти к заполнению
+                        </button>
+                        <p class="text-muted mt-2 small">Время на выполнение: 30 минут</p>
+                    </div>
+                {% endif %}
+            {% else %}
+                <div class="alert alert-warning neu-raised-sm">
+                    <i class="fas fa-exclamation-triangle"></i>
+                    Для выполнения задания необходимо авторизоваться
+                </div>
+                <div class="auth-buttons">
+                    <a href="{{ url_for('auth.login') }}" class="btn btn-primary neu-btn neu-raised-sm">
+                        <i class="fas fa-sign-in-alt"></i> Войти
+                    </a>
+                    <a href="{{ url_for('auth.register') }}" class="btn btn-outline-primary neu-btn">
+                        <i class="fas fa-user-plus"></i> Регистрация
+                    </a>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<!-- Модальное окно подтверждения -->
+<div class="modal fade" id="confirmAnketaModal" tabindex="-1" aria-labelledby="confirmAnketaModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content neu-raised">
+            <div class="modal-header">
+                <h5 class="modal-title" id="confirmAnketaModalLabel">Подтверждение</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <p id="confirmAnketaMessage">Вы уверены, что хотите начать заполнение анкеты?</p>
+                <p class="text-muted small">У вас будет 30 минут на выполнение задания.</p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary neu-btn neu-raised-sm" data-bs-dismiss="modal">Отмена</button>
+                <button type="button" class="btn btn-primary neu-btn neu-raised-sm" id="confirmAnketaBtn">Начать</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+let currentAnketaNumber = null;
+
+function confirmGenerateAnketaToken(anketaNumber) {
+    currentAnketaNumber = anketaNumber;
+
+    const actionMap = {
+        1: 'основной анкеты',
+        2: 'второго задания',
+        3: 'третьего задания',
+        4: 'четвертого задания'
+    };
+
+    const action = actionMap[anketaNumber] || 'анкеты';
+    document.getElementById('confirmAnketaMessage').textContent =
+        `Вы уверены, что хотите начать заполнение ${action}?`;
+
+    const modal = new bootstrap.Modal(document.getElementById('confirmAnketaModal'));
+    modal.show();
+}
+
+document.getElementById('confirmAnketaBtn').addEventListener('click', function() {
+    if (currentAnketaNumber) {
+        const modal = bootstrap.Modal.getInstance(document.getElementById('confirmAnketaModal'));
+        modal.hide();
+        generateAnketaToken(currentAnketaNumber);
+    }
+});
+
+async function generateAnketaToken(anketaNumber) {
+    try {
+        let endpoint;
+        let action;
+        switch(anketaNumber) {
+            case 1:
+                endpoint = '/api/generate-anketa-token';
+                action = 'основную анкету';
+                break;
+            case 2:
+                endpoint = '/api/generate-second-anketa-token';
+                action = 'второе задание';
+                break;
+            case 3:
+                endpoint = '/api/generate-third-anketa-token';
+                action = 'третье задание';
+                break;
+            case 4:
+                endpoint = '/api/generate-fourth-anketa-token';
+                action = 'четвёртое задание';
+                break;
+            default: return;
+        }
+
+        const response = await fetch(endpoint, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': getCSRFToken()
+            }
+        });
+
+        const data = await response.json();
+
+        if (data.success && data.anketa_url) {
+            window.location.href = data.anketa_url;
+        } else {
+            alert(data.message || 'Ошибка создания ссылки');
+        }
+    } catch (error) {
+        console.error('Error generating token:', error);
+        alert('Ошибка сети');
+    }
+}
+
+function getCSRFToken() {
+    return document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') ||
+           document.querySelector('input[name="csrf_token"]')?.value;
+}
+</script>
+
+<style>
+.task-description {
+    background: #f8f9fa;
+    padding: 1.5rem;
+    border-radius: 10px;
+    border-left: 4px solid var(--primary-color);
+}
+
+.task-description h4 {
+    color: var(--dark-text);
+    margin-bottom: 1rem;
+}
+
+.task-description h5 {
+    color: var(--secondary-color);
+    margin-top: 1.5rem;
+}
+
+.task-action {
+    padding: 2rem;
+    background: linear-gradient(135deg, #f8f9fa, #e9ecef);
+    border-radius: 10px;
+}
+</style>
+{% endblock %}

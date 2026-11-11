@@ -1,0 +1,677 @@
+{% extends "base.html" %}
+
+{% block title %}Мой профиль - Волонтёрский отряд Крылья{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="profile-card mb-4">
+        <div class="profile-header">
+            <h3><i class="fas fa-user-circle me-2"></i>Мой профиль</h3>
+        </div>
+        <div class="profile-body">
+            <div class="row align-items-center">
+                <div class="col-md-3 text-center mb-4 mb-md-0">
+                    <div class="avatar-wrapper mb-3">
+                        {% if current_user.telegram_photo_url %}
+                            <img src="{{ current_user.telegram_photo_url }}"
+                                 alt="Аватар {{ current_user.username }}"
+                                 class="rounded-circle border border-4 border-primary"
+                                 style="width: 150px; height: 150px; object-fit: cover;"
+                                 onerror="this.onerror=null; this.src='https://ui-avatars.com/api/?name={{ current_user.username }}&background=random&color=fff&size=150';">
+                        {% else %}
+                            <div class="rounded-circle bg-primary text-white d-flex align-items-center justify-content-center mx-auto"
+                                 style="width: 150px; height: 150px; font-size: 3rem; font-weight: bold;">
+                                {{ (current_user.first_name[0] if current_user.first_name else '') + (current_user.last_name[0] if current_user.last_name else '') or current_user.username[:2].upper() }}
+                            </div>
+                        {% endif %}
+
+                        {% if current_user.telegram_linked %}
+                            <div class="mt-2 text-success">
+                                <i class="fab fa-telegram"></i> Telegram привязан
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+
+
+                <div class="col-md-9">
+                    <div class="d-flex align-items-center mb-2">
+                        <h2 class="mb-0 me-2">{{ current_user.first_name }} {{ current_user.last_name }}</h2>
+                        <div id="verificationBadge" class="d-none">
+                            <span class="badge bg-success ms-2">
+                                <i class="fas fa-check-circle"></i> Аккаунт верифицирован
+                            </span>
+                        </div>
+                        {% if current_user.role == 'ice' %}
+                            <span class="badge bg-info ms-2">
+                                <i class="fas fa-snowflake"></i> Аккаунт заморожен
+                            </span>
+                        {% endif %}
+                    </div>
+                    <p class="text-muted mb-3">@{{ current_user.username }}</p>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="info-item">
+                                <label><i class="fas fa-map-marker-alt"></i> Город:</label>
+                                <span>{{ current_user.city }}</span>
+                            </div>
+                            <div class="info-item">
+                                <label><i class="fas fa-calendar-alt"></i> Регистрация:</label>
+                                <span>{{ current_user.created_at.strftime('%d.%m.%Y') }}</span>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="info-item">
+                                <label><i class="fas fa-user-tag"></i> Роль:</label>
+                                <span class="badge bg-info">{{ current_user.role|upper }}</span>
+                            </div>
+
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+<div class="row mb-4">
+    <div class="col-md-3 col-sm-6 mb-3">
+        <div class="card text-center h-100">
+            <div class="card-body">
+                <h1 class="display-6 text-primary mb-2">
+                    {% if current_user.anketa_completed %}
+                        <i class="fas fa-check-circle text-success"></i>
+                    {% else %}
+                        <i class="fas fa-clock text-warning"></i>
+                    {% endif %}
+                </h1>
+                <h6 class="card-title">Основная анкета</h6>
+                <p class="card-text small">
+                    {{ anketa_dates.one_start }} - {{ anketa_dates.one_stop }}
+                </p>
+                {% if not current_user.anketa_completed and anketa_one_available %}
+                    <button onclick="confirmGenerateAnketaToken(1)" class="btn btn-primary btn-sm">
+                        Заполнить
+                    </button>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-3 col-sm-6 mb-3">
+        <div class="card text-center h-100">
+            <div class="card-body">
+                <h1 class="display-6 text-primary mb-2">
+                    {% if current_user.second_anketa_completed %}
+                        <i class="fas fa-check-circle text-success"></i>
+                    {% else %}
+                        <i class="fas fa-clock text-warning"></i>
+                    {% endif %}
+                </h1>
+                <h6 class="card-title">Второе задание</h6>
+                <p class="card-text small">
+                    {{ anketa_dates.two_start }} - {{ anketa_dates.two_stop }}
+                </p>
+                {% if not current_user.second_anketa_completed and anketa_two_available and current_user.anketa_completed %}
+                    <button onclick="redirect_to_task(2)" class="btn btn-primary btn-sm">
+                        Выполнить
+                    </button>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-3 col-sm-6 mb-3">
+        <div class="card text-center h-100">
+            <div class="card-body">
+                <h1 class="display-6 text-primary mb-2">
+                    {% if current_user.third_anketa_completed %}
+                        <i class="fas fa-check-circle text-success"></i>
+                    {% else %}
+                        <i class="fas fa-clock text-warning"></i>
+                    {% endif %}
+                </h1>
+                <h6 class="card-title">Третье задание</h6>
+                <p class="card-text small">
+                    {{ anketa_dates.three_start }} - {{ anketa_dates.three_stop }}
+                </p>
+                {% if not current_user.third_anketa_completed and anketa_three_available and current_user.anketa_completed %}
+                     <button onclick="redirect_to_task(3)" class="btn btn-primary btn-sm">
+                        Выполнить
+                    </button>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-3 col-sm-6 mb-3">
+        <div class="card text-center h-100">
+            <div class="card-body">
+                <h1 class="display-6 text-primary mb-2">
+                    {% if current_user.fourth_anketa_completed %}
+                        <i class="fas fa-check-circle text-success"></i>
+                    {% else %}
+                        <i class="fas fa-clock text-warning"></i>
+                    {% endif %}
+                </h1>
+                <h6 class="card-title">Четвёртое задание</h6>
+                <p class="card-text small">
+                    {{ anketa_dates.four_start }} - {{ anketa_dates.four_stop }}
+                </p>
+                {% if not current_user.fourth_anketa_completed and anketa_four_available and current_user.anketa_completed %}
+                    <button onclick="redirect_to_task(4)" class="btn btn-primary btn-sm">
+                        Выполнить
+                    </button>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+    <div class="profile-card mb-4">
+        <div class="profile-header">
+            <h3><i class="fas fa-info-circle me-2"></i>Информация об аккаунте</h3>
+        </div>
+        <div class="profile-body">
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <div class="d-flex align-items-center mb-3">
+                        <i class="fas fa-envelope me-3 text-primary"></i>
+                        <div>
+                            <div class="small text-muted">Email</div>
+                            <div>{{ current_user.email }}</div>
+                        </div>
+                    </div>
+
+                    <div class="d-flex align-items-center mb-3">
+                        <i class="fab fa-telegram me-3 text-primary"></i>
+                        <div>
+                            <div class="small text-muted">Telegram</div>
+                            <div>
+                                {% if current_user.telegram_username %}
+                                    <a href="https://t.me/{{ current_user.telegram_username }}" target="_blank" class="text-decoration-none">
+                                        @{{ current_user.telegram_username }}
+                                    </a>
+                                {% elif current_user.telegram_linked %}
+                                    <span class="text-muted">USERNAME не установлен</span>
+                                {% else %}
+                                    Не привязан
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-6 mb-3">
+                    <div class="d-flex align-items-center mb-3">
+                        <i class="fas fa-shield-alt me-3 text-primary"></i>
+                        <div>
+                            <div class="small text-muted">Статус аккаунта</div>
+                            <div>
+                                {% if current_user.is_banned %}
+                                    <span class="text-danger">Заблокирован</span>
+                                {% else %}
+                                    <span class="text-success">Активен</span>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="d-flex align-items-center mb-3">
+                        <i class="fas fa-network-wired me-3 text-primary"></i>
+                        <div>
+                            <div class="small text-muted">IP адрес</div>
+                            <div>{{ request.remote_addr }}</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <hr class="my-3">
+            <div class="d-flex flex-wrap gap-2">
+                <a href="{{ url_for('auth.change_password') }}" class="btn btn-primary">
+                    <i class="fas fa-key me-2"></i>Сменить пароль
+                </a>
+
+                {% if current_user.telegram_linked %}
+                    <button class="btn btn-outline-danger" onclick="unlinkTelegram()">
+                        <i class="fas fa-unlink me-2"></i>Отвязать Telegram
+                    </button>
+                {% else %}
+                    <script async src="https://telegram.org/js/telegram-widget.js?22"
+                data-telegram-login="{{ config.get('TELEGRAM_BOT_USERNAME', 'your_bot_username') }}"
+                data-size="large"
+                data-request-access="write"
+                data-onauth="onTelegramAuth(user)"
+                data-auth-url="{{ url_for('auth.telegram_callback', _external=True) }}">
+        </script>
+                {% endif %}
+
+                <a href="{{ url_for('volunteer_school') }}" class="btn btn-outline-primary">
+                    <i class="fas fa-graduation-cap me-2"></i>Школа волонтёра
+                </a>
+                <a href="{{ url_for('songs') }}" class="btn btn-outline-primary">
+                    <i class="fas fa-music me-2"></i>Песни отряда
+                </a>
+                <a href="{{ url_for('support') }}" class="btn btn-outline-primary">
+                    <i class="fas fa-headset me-2"></i>Поддержка
+                </a>
+
+
+                {% if current_user.is_admin() %}
+                <a href="{{ url_for('admin.admin_dashboard') }}" class="btn btn-outline-warning">
+                    <i class="fas fa-cogs me-2"></i>Админ-панель
+                </a>
+                {% endif %}
+                <a href="{{ url_for('auth.logout') }}" class="btn btn-outline-danger ms-auto">
+                    <i class="fas fa-sign-out-alt me-2"></i>Выйти
+                </a>
+            </div>
+        </div>
+    </div>
+
+
+
+
+
+<style>
+    @media (max-width: 768px) {
+        .profile-body {
+            padding: 1rem;
+        }
+
+        .info-item {
+            flex-direction: column;
+            align-items: flex-start;
+        }
+
+        .info-item span {
+            margin-top: 0.25rem;
+            word-break: break-all;
+        }
+
+        .btn {
+            padding: 0.5rem 0.75rem;
+            font-size: 0.9rem;
+        }
+
+
+        .card-body {
+            padding: 1rem;
+        }
+
+        .card-title {
+            font-size: 0.95rem;
+        }
+
+
+        .mobile-toast {
+            position: fixed !important;
+            top: 20px !important;
+            bottom: auto !important;
+            left: 10px !important;
+            right: 10px !important;
+            width: calc(100% - 20px) !important;
+            max-width: none !important;
+            margin: 0 auto !important;
+            z-index: 9999 !important;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.3) !important;
+            border-radius: 12px !important;
+            overflow: hidden !important;
+        }
+
+
+        .compact-display {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
+
+
+        .mobile-padding {
+            padding-left: 10px;
+            padding-right: 10px;
+        }
+    }
+
+
+    @media (max-width: 480px) {
+        .profile-card {
+            margin-left: -10px;
+            margin-right: -10px;
+            border-radius: 0;
+        }
+
+        .container {
+            padding-left: 10px;
+            padding-right: 10px;
+        }
+
+        h2 {
+            font-size: 1.5rem;
+        }
+
+        .btn {
+            width: 100%;
+            margin-bottom: 0.5rem;
+        }
+
+
+        .btn-group-mobile {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0.5rem;
+        }
+    }
+</style>
+<div class="modal fade" id="confirmAnketaModal" tabindex="-1" aria-labelledby="confirmAnketaModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="confirmAnketaModalLabel">Подтверждение</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <p id="confirmAnketaMessage">Вы уверены, что хотите создать ссылку для заполнения анкеты?</p>
+                <p class="text-muted small">Ссылка будет действительна в течение 5 минут.</p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Отмена</button>
+                <button type="button" class="btn btn-primary" id="confirmAnketaBtn">Создать ссылку</button>
+            </div>
+        </div>
+    </div>
+</div>
+<script>
+
+let currentAnketaNumber = null;
+function redirect_to_task(taskNumber) {
+    currentAnketaNumber = taskNumber;
+    window.location.replace(`/task/${taskNumber}`);
+}
+function confirmGenerateAnketaToken(anketaNumber) {
+    currentAnketaNumber = anketaNumber;
+    const actionMap = {
+        1: 'основной анкеты',
+        2: 'второго задания',
+        3: 'третьего задания',
+        4: 'четвертого задания'
+    };
+
+    const action = actionMap[anketaNumber] || 'анкеты';
+    document.getElementById('confirmAnketaMessage').textContent =
+        `Вы уверены, что хотите создать ссылку для заполнения ${action}?`;
+
+    const modal = new bootstrap.Modal(document.getElementById('confirmAnketaModal'));
+    modal.show();
+}
+
+document.getElementById('confirmAnketaBtn').addEventListener('click', function() {
+    if (currentAnketaNumber) {
+        const modal = bootstrap.Modal.getInstance(document.getElementById('confirmAnketaModal'));
+        modal.hide();
+        generateAnketaToken(currentAnketaNumber);
+    }
+});
+
+
+</script>
+<script>
+    async function unlinkTelegram() {
+        if (!confirm('Вы уверены, что хотите отвязать Telegram? Это действие нельзя отменить.')) {
+            return;
+        }
+
+        try {
+            const response = await fetch('/api/unlink-telegram', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': getCSRFToken()
+                }
+            });
+
+            const data = await response.json();
+
+            if (data.success) {
+                showToast('Telegram успешно отвязан', 'success');
+                setTimeout(() => {
+                    window.location.reload();
+                }, 1500);
+            } else {
+                showToast(data.message || 'Ошибка при отвязке Telegram', 'error');
+            }
+        } catch (error) {
+            console.error('Error unlinking Telegram:', error);
+            showToast('Ошибка сети', 'error');
+        }
+    }
+
+    async function refreshAvatar() {
+        try {
+            showToast('Обновление аватара...', 'info');
+
+            const response = await fetch('/api/user/refresh-avatar', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': getCSRFToken()
+                }
+            });
+
+            const data = await response.json();
+
+            if (data.success) {
+                showToast('Аватар обновлён', 'success');
+                const avatarImg = document.querySelector('.avatar-wrapper img');
+                if (avatarImg && data.avatar_url) {
+                    avatarImg.src = data.avatar_url + '?t=' + new Date().getTime();
+                }
+            } else {
+                showToast(data.message || 'Не удалось обновить аватар', 'error');
+            }
+        } catch (error) {
+            console.error('Error refreshing avatar:', error);
+            showToast('Ошибка сети', 'error');
+        }
+    }
+
+    async function generateAnketaToken(anketaNumber) {
+        try {
+            let endpoint;
+            let action;
+            switch(anketaNumber) {
+                case 1:
+                    endpoint = '/api/generate-anketa-token';
+                    action = 'основную анкету';
+                    break;
+                case 2:
+                    endpoint = '/api/generate-second-anketa-token';
+                    action = 'второе задание';
+                    break;
+                case 3:
+                    endpoint = '/api/generate-third-anketa-token';
+                    action = 'третье задание';
+                    break;
+                case 4:
+                    endpoint = '/api/generate-fourth-anketa-token';
+                    action = 'четвёртое задание';
+                    break;
+                default: return;
+            }
+
+            showToast(`Создание ссылки для ${action}...`, 'info');
+
+            const response = await fetch(endpoint, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': getCSRFToken()
+                }
+            });
+
+            const data = await response.json();
+
+            if (data.success && data.anketa_url) {
+                showToast('Ссылка создана, перенаправляем...', 'success');
+                setTimeout(() => {
+                    window.location.href = data.anketa_url;
+                }, 1000);
+            } else {
+                showToast(data.message || 'Ошибка создания ссылки', 'error');
+            }
+        } catch (error) {
+            console.error('Error generating token:', error);
+            showToast('Ошибка сети', 'error');
+        }
+    }
+
+    async function checkVerificationStatus() {
+        try {
+            const response = await fetch('/api/user/verification-status');
+            const data = await response.json();
+
+            if (data.success && data.profile_completed) {
+                const badge = document.getElementById('verificationBadge');
+                if (badge) {
+                    badge.classList.remove('d-none');
+                    badge.classList.add('d-inline-block');
+                }
+            }
+        } catch (error) {
+            console.error('Error checking verification status:', error);
+        }
+    }
+
+    function showToast(message, type = 'info') {
+        const oldToasts = document.querySelectorAll('.custom-toast');
+        oldToasts.forEach(toast => toast.remove());
+        const toast = document.createElement('div');
+        const isMobile = window.innerWidth <= 768;
+        const toastClass = isMobile ? 'mobile-toast' : 'custom-toast';
+        toast.className = `${toastClass} toast show align-items-center text-white bg-${type === 'success' ? 'success' : type === 'error' ? 'danger' : type === 'warning' ? 'warning' : 'info'} border-0`;
+        if (!isMobile) {
+            toast.style.cssText = `
+                position: fixed;
+                bottom: 20px;
+                right: 20px;
+                z-index: 9999;
+                min-width: 250px;
+                max-width: 350px;
+                box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+                border-radius: 10px;
+                overflow: hidden;
+            `;
+        }
+
+        toast.innerHTML = `
+            <div class="d-flex align-items-center p-3">
+                <div class="toast-icon me-3" style="font-size: 1.5rem;">
+                    <i class="fas fa-${type === 'success' ? 'check-circle' : type === 'error' ? 'exclamation-circle' : type === 'warning' ? 'exclamation-triangle' : 'info-circle'}"></i>
+                </div>
+                <div class="toast-message flex-grow-1" style="font-size: ${isMobile ? '0.95rem' : '1rem'};">
+                    ${message}
+                </div>
+                <button type="button" class="btn-close btn-close-white ms-2" onclick="this.parentElement.parentElement.remove()"></button>
+            </div>
+        `;
+        toast.style.opacity = '0';
+        toast.style.transform = isMobile ? 'translateY(-20px)' : 'translateX(20px)';
+
+        document.body.appendChild(toast);
+
+        setTimeout(() => {
+            toast.style.transition = 'all 0.3s ease';
+            toast.style.opacity = '1';
+            toast.style.transform = 'translate(0)';
+        }, 10);
+
+        setTimeout(() => {
+            if (toast.parentNode) {
+                toast.style.opacity = '0';
+                toast.style.transform = isMobile ? 'translateY(-20px)' : 'translateX(20px)';
+                setTimeout(() => {
+                    if (toast.parentNode) {
+                        toast.remove();
+                    }
+                }, 300);
+            }
+        }, 3000);
+    }
+
+    function getCSRFToken() {
+        return document.querySelector('meta[name="csrf-token"]')?.content ||
+               document.querySelector('input[name="csrf_token"]')?.value ||
+               document.cookie.split('; ').find(row => row.startsWith('csrf_token='))?.split('=')[1];
+    }
+
+    function adjustCards() {
+        const cards = document.querySelectorAll('.card');
+        const isMobile = window.innerWidth < 768;
+
+        cards.forEach(card => {
+            if (isMobile) {
+                card.style.minHeight = 'auto';
+                card.style.marginBottom = '0.75rem';
+            } else {
+                card.style.minHeight = '180px';
+                card.style.marginBottom = '1rem';
+            }
+        });
+    }
+
+    document.addEventListener('DOMContentLoaded', function() {
+        adjustCards();
+        window.addEventListener('resize', adjustCards);
+
+        checkVerificationStatus();
+
+        if ("{{ current_user.role }}" === "ice") {
+            const buttons = document.querySelectorAll('button:not([onclick*="logout"]), a:not([href*="logout"])');
+            buttons.forEach(btn => {
+                if (!btn.href?.includes('logout') && !btn.onclick?.toString().includes('logout')) {
+                    btn.disabled = true;
+                    btn.classList.add('disabled');
+                    btn.style.opacity = '0.6';
+                    btn.style.cursor = 'not-allowed';
+                }
+            });
+
+            showToast('Ваш аккаунт заморожен. Доступ к функциям ограничен.', 'warning');
+        }
+    });
+function onTelegramAuth(user) {
+    fetch('/api/link-telegram', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'X-CSRFToken': getCSRFToken()
+        },
+        body: JSON.stringify({
+            telegram_username: user.username,
+            telegram_id: user.id,
+            first_name: user.first_name,
+            last_name: user.last_name || '',
+            photo_url: user.photo_url || '',
+            auth_date: user.auth_date,
+            hash: user.hash
+        })
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            alert('Telegram успешно привязан!');
+            location.reload();
+        } else {
+            alert('Ошибка: ' + data.message);
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        alert('Ошибка при привязке Telegram');
+    });
+}
+
+
+
+
+
+</script>
+{% endblock %}

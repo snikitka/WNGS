@@ -1,0 +1,18 @@
+/* Bebas Neue Regular */
+@font-face {
+    font-family: 'Bebas Neue';
+    src: url('https://storage-623.s3hoster.by/index/fonts/BebasNeue-Regular.woff2') format('woff2'),
+         url('https://storage-623.s3hoster.by/index/fonts/BebasNeue-Regular.woff') format('woff'),
+         url('https://storage-623.s3hoster.by/index/fonts/BebasNeue-Regular.ttf') format('truetype');
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap; /* Для лучшей производительности */
+}
+@font-face {
+    font-family: 'SignPainter';
+    src: url('https://storage-623.s3hoster.by/index/fonts/SignPainter-HouseScript.woff') format('woff'),
+         url('https://storage-623.s3hoster.by/index/fonts/SignPainter-HouseScript.ttf') format('truetype');
+    font-weight: normal;
+    font-style: normal;
+    font-display: swap;
+}

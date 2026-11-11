@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+
+{% block title %}Анкета недоступна{% endblock %}
+
+{% block content %}
+<div class="container py-4 py-lg-5">
+    <div class="row justify-content-center">
+        <div class="col-12 col-lg-8">
+            <div class="auth-card">
+                <div class="auth-header">
+                    <h2>Анкета №{{ anketa_number }} временно недоступна</h2>
+                </div>
+                <div class="auth-body text-center py-5">
+                    <div class="mb-4">
+                        <i class="fas fa-calendar-times text-warning" style="font-size: 4rem;"></i>
+                    </div>
+                    <h4 class="text-warning mb-3">{{ message }}</h4>
+                    <p class="mb-4">
+                        Сроки заполнения анкет строго регламентированы. Пожалуйста, дождитесь открытия 
+                        доступа к анкете в установленные даты.
+                    </p>
+                    <div class="alert alert-info">
+                        <h5>График доступности анкет:</h5>
+                        <ul class="list-unstyled">
+                            <li><strong>Анкета 1:</strong> с {{ config.ANKETA_ONE_START }} по {{ config.ANKETA_ONE_STOP }}</li>
+                            <li><strong>Анкета 2:</strong> с {{ config.ANKETA_TWO_START }} по {{ config.ANKETA_TWO_STOP }}</li>
+                            <li><strong>Анкета 3:</strong> с {{ config.ANKETA_THREE_START }} по {{ config.ANKETA_THREE_STOP }}</li>
+                        </ul>
+                    </div>
+                    <a href="{{ url_for('profile') }}" class="btn btn-primary">
+                        <i class="fas fa-arrow-left"></i> Вернуться в профиль
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

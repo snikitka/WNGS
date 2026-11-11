@@ -1,0 +1,401 @@
+/* Входной файл для сборки Tailwind (v3).
+   Собирается командой: npm run build:css
+   Результат — static/css/tailwind.build.css, подключается вместо CDN. */
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ===== БАЗОВЫЕ ПЕРЕМЕННЫЕ ===== */
+:root {
+  --neu-bg-primary: #e6e9ef;
+  --neu-bg-secondary: #d1d5db;
+  --neu-shadow-dark: #b8bcc2;
+  --neu-shadow-light: #ffffff;
+  --neu-text: #1f2937;
+  --neu-text-secondary: #4b5563;
+}
+
+.dark {
+  --neu-bg-primary: #374151;
+  --neu-bg-secondary: #1f2937;
+  --neu-shadow-dark: #111827;
+  --neu-shadow-light: #4b5563;
+  --neu-text: #f9fafb;
+  --neu-text-secondary: #d1d5db;
+}
+
+/* ===== ОБЩИЕ СТИЛИ ===== */
+body {
+  font-family: 'Inter', system-ui, sans-serif;
+  background: linear-gradient(145deg, var(--neu-bg-primary), var(--neu-bg-secondary));
+  min-height: 100vh;
+  transition: background 0.3s;
+  color: var(--neu-text);
+}
+
+/* Принудительно задаём цвет текста для элементов внутри нейроморфных блоков */
+.neu-raised,
+.neu-raised *,
+.neu-raised-sm,
+.neu-raised-sm *,
+.neu-inset,
+.neu-inset *,
+.neu-flat,
+.neu-flat * {
+  color: var(--neu-text) !important;
+}
+
+/* Исключение: элементы с явным белым текстом */
+.neu-btn.text-white,
+.neu-btn .text-white,
+.bg-gradient-to-br .text-white,
+.neu-raised .bg-gradient-to-br,
+.neu-raised-sm .bg-gradient-to-br {
+  color: white !important;
+}
+
+/* Поля ввода и селекты */
+input:not([type="checkbox"]):not([type="radio"]),
+textarea,
+select {
+  color: var(--neu-text) !important;
+  background: transparent;
+}
+
+a {
+  color: inherit;
+}
+
+/* ===== НЕЙРОМОРФНЫЕ ПОВЕРХНОСТИ ===== */
+.neu-raised {
+  background: linear-gradient(145deg, var(--neu-bg-primary), var(--neu-bg-secondary));
+  box-shadow: 8px 8px 16px var(--neu-shadow-dark), -8px -8px 16px var(--neu-shadow-light);
+}
+
+.neu-raised-sm {
+  box-shadow: 4px 4px 8px var(--neu-shadow-dark), -4px -4px 8px var(--neu-shadow-light);
+}
+
+.neu-inset {
+  background: linear-gradient(145deg, var(--neu-bg-secondary), var(--neu-bg-primary));
+  box-shadow: inset 4px 4px 8px var(--neu-shadow-dark), inset -4px -4px 8px var(--neu-shadow-light);
+}
+
+.neu-flat {
+  background: linear-gradient(145deg, var(--neu-bg-primary), var(--neu-bg-secondary));
+}
+
+/* ===== КНОПКИ ===== */
+/* Фон — через :where() (специфичность 0), чтобы утилиты Tailwind
+   (bg-gradient-to-br from-orange-500 и т.п.) могли его перебить. */
+:where(.neu-btn) {
+  background: linear-gradient(145deg, var(--neu-bg-primary), var(--neu-bg-secondary));
+}
+
+.neu-btn {
+  transition: transform 0.15s, box-shadow 0.15s;
+  box-shadow: 4px 4px 8px var(--neu-shadow-dark), -4px -4px 8px var(--neu-shadow-light);
+  border: none;
+  cursor: pointer;
+}
+
+.neu-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 6px 6px 12px var(--neu-shadow-dark), -6px -6px 12px var(--neu-shadow-light);
+}
+
+.neu-btn:active {
+  transform: translateY(1px);
+  box-shadow: inset 2px 2px 4px var(--neu-shadow-dark), inset -2px -2px 4px var(--neu-shadow-light);
+}
+
+.neu-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* ===== ФОКУС ===== */
+.neu-focus:focus-visible {
+  outline: 3px solid #f97316;
+  outline-offset: 2px;
+}
+
+/* ===== МОБИЛЬНОЕ МЕНЮ ===== */
+.mobile-menu {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: min(320px, 88vw);
+  height: 100dvh;
+  background: var(--neu-bg-primary);
+  box-shadow: 4px 0 20px rgba(0, 0, 0, 0.25);
+  z-index: 100;
+  transform: translateX(-105%);
+  transition: transform 0.3s ease;
+  padding: 1.25rem 1rem 2rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  color: var(--neu-text);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.mobile-menu.open {
+  transform: translateX(0);
+}
+
+.mobile-menu-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.45);
+  z-index: 90;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.3s ease, visibility 0.3s ease;
+}
+
+.mobile-menu-overlay.open {
+  opacity: 1;
+  visibility: visible;
+}
+
+/* ===== ПУНКТЫ МОБИЛЬНОГО МЕНЮ ===== */
+.mobile-link {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    padding: 0.6rem 0.85rem;
+    border-radius: 0.75rem;
+    font-size: 0.95rem;
+    color: var(--neu-text);
+    transition: background-color 0.15s ease, color 0.15s ease;
+}
+.mobile-link:hover,
+.mobile-link:focus-visible {
+    background: rgba(249, 115, 22, 0.12);
+    color: #ea580c;
+}
+.mobile-link-sub {
+    font-size: 0.9rem;
+    padding: 0.45rem 0.75rem;
+}
+details.group > summary::-webkit-details-marker {
+    display: none;
+}
+
+/* ===== КОМПОНЕНТЫ АДМИНКИ И СТАРЫХ ШАБЛОНОВ =====
+   Раньше жили в neuromorphic.css/custom.css, которые не подключались
+   в base.html — страницы админки рендерились без стилей. */
+.admin-card,
+.stat-card,
+.auth-card,
+.content-card,
+.filter-section {
+    background: linear-gradient(145deg, var(--neu-bg-primary), var(--neu-bg-secondary));
+    box-shadow: 8px 8px 16px var(--neu-shadow-dark), -8px -8px 16px var(--neu-shadow-light);
+    border: none;
+    border-radius: 1rem;
+    transition: 0.2s ease;
+    color: var(--neu-text);
+}
+
+.admin-card-header {
+    padding: 1rem 1.25rem;
+    border-bottom: 1px solid rgba(148, 163, 184, 0.25);
+}
+
+.admin-card-body {
+    padding: 1.25rem;
+}
+
+.admin-actions {
+    display: flex;
+    gap: 0.5rem;
+    align-items: center;
+}
+
+/* Заголовки страниц (Bebas Neue, как на оригинальном сайте) */
+.page-title,
+.section-title {
+    font-family: 'Bebas Neue', 'Inter', sans-serif;
+    letter-spacing: 1px;
+    line-height: 1.2;
+    color: var(--neu-text);
+}
+
+.page-title {
+    font-size: 2.25rem;
+    margin-bottom: 1.5rem;
+}
+
+.section-title {
+    font-size: 1.5rem;
+    font-weight: 700;
+    margin-bottom: 1rem;
+}
+
+/* Группы фильтров */
+.filter-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+    align-items: flex-end;
+}
+
+.filter-item {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    min-width: 12rem;
+    flex: 1;
+}
+
+/* Хлебные крошки (Bootstrap-шаблоны) */
+.breadcrumb {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    font-size: 0.9rem;
+}
+
+.breadcrumb-item a {
+    color: var(--neu-text-secondary);
+    text-decoration: none;
+}
+
+.breadcrumb-item a:hover {
+    color: #f97316;
+}
+
+.breadcrumb-item.active {
+    color: #f97316;
+}
+
+/* Формы Bootstrap — под тёмную тему (иначе белый фон полей) */
+.form-control,
+.form-select {
+    background-color: var(--neu-bg-secondary);
+    border-color: rgba(148, 163, 184, 0.35);
+    color: var(--neu-text);
+}
+
+.form-control:focus,
+.form-select:focus {
+    background-color: var(--neu-bg-secondary);
+    color: var(--neu-text);
+    border-color: #f97316;
+    box-shadow: 0 0 0 0.2rem rgba(249, 115, 22, 0.25);
+}
+
+.form-control::placeholder {
+    color: var(--neu-text-secondary);
+    opacity: 0.75;
+}
+
+.form-label {
+    color: var(--neu-text);
+    margin-bottom: 0.35rem;
+    font-size: 0.9rem;
+}
+
+.text-muted {
+    color: var(--neu-text-secondary) !important;
+}
+
+/* Таблицы в тёмной теме: фон шапки и границы строк */
+.table {
+    --bs-table-bg: transparent;
+    --bs-table-color: var(--neu-text);
+    color: var(--neu-text);
+    margin-bottom: 0;
+}
+
+.table > thead > tr > th {
+    color: var(--neu-text-secondary);
+    border-bottom-color: rgba(148, 163, 184, 0.35);
+    white-space: nowrap;
+}
+
+.table > tbody > tr > td {
+    border-bottom-color: rgba(148, 163, 184, 0.2);
+    vertical-align: middle;
+}
+
+.table-hover > tbody > tr:hover > td {
+    background-color: rgba(249, 115, 22, 0.08);
+    color: var(--neu-text);
+}
+
+/* Bootstrap-модификаторы строк/шапки — под тёмную тему.
+   Селектор повторяет специфичность Bootstrap (.table > :not(caption) > * > *),
+   иначе его фон не перебивается. */
+.table > :not(caption) > * > * {
+    background-color: transparent;
+    color: var(--neu-text);
+    border-bottom-color: rgba(148, 163, 184, 0.2);
+}
+
+.table > thead {
+    background-color: var(--neu-bg-secondary);
+}
+
+.table > thead > tr > * {
+    background-color: var(--neu-bg-secondary);
+    color: var(--neu-text-secondary);
+    border-bottom-color: rgba(148, 163, 184, 0.35);
+}
+
+.table-primary,
+.table-primary > th,
+.table-primary > td {
+    background-color: rgba(249, 115, 22, 0.12) !important;
+    color: var(--neu-text);
+}
+
+.table > tbody tr.table-primary:hover > td {
+    background-color: rgba(249, 115, 22, 0.18) !important;
+}
+
+/* ===== СКРОЛЛБАР ===== */
+.custom-scrollbar::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+.custom-scrollbar::-webkit-scrollbar-track {
+  background: var(--neu-bg-secondary);
+  border-radius: 4px;
+}
+
+.custom-scrollbar::-webkit-scrollbar-thumb {
+  background: linear-gradient(145deg, var(--neu-shadow-dark), #9ca0a6);
+  border-radius: 4px;
+}
+
+/* ===== ВЫПАДАЮЩЕЕ МЕНЮ ===== */
+.dropdown-menu-content {
+  background: var(--neu-bg-primary);
+  box-shadow: 8px 8px 16px var(--neu-shadow-dark), -8px -8px 16px var(--neu-shadow-light);
+  border-radius: 1rem;
+  padding: 0.5rem 0;
+  color: var(--neu-text);
+}
+
+.dark .dropdown-menu-content {
+  background: var(--neu-bg-secondary);
+}
+
+/* ===== SELECT OPTIONS ===== */
+select option {
+  background: var(--neu-bg-primary);
+  color: var(--neu-text);
+}
+
+.dark select option {
+  background: var(--neu-bg-secondary);
+  color: var(--neu-text);
+}

@@ -1,0 +1,1409 @@
+{% extends "base.html" %}
+
+{% block title %}Анкета в стиле Air - Волонтёрский отряд "Крылья"{% endblock %}
+
+{% block content %}
+<style>
+    :root {
+        --air-primary: #667eea;
+        --air-secondary: #764ba2;
+        --air-accent: #f093fb;
+        --air-light: #f8f9fa;
+        --air-dark: #2d3748;
+        --air-success: #48bb78;
+        --air-warning: #ed8936;
+        --air-danger: #f56565;
+    }
+    
+    .air-container {
+        max-width: 800px;
+        margin: 0 auto;
+        padding: 2rem 1rem;
+    }
+    
+    .air-header {
+        text-align: center;
+        margin-bottom: 3rem;
+        position: relative;
+    }
+    
+    .air-header::after {
+        content: '';
+        position: absolute;
+        bottom: -15px;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 100px;
+        height: 4px;
+        background: linear-gradient(135deg, var(--air-primary), var(--air-secondary));
+        border-radius: 2px;
+    }
+    
+    .air-title {
+        font-family: 'Bebas Neue', sans-serif;
+        font-size: 3.5rem;
+        font-weight: 800;
+        background: linear-gradient(135deg, var(--air-primary), var(--air-secondary));
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        margin-bottom: 1rem;
+        letter-spacing: 2px;
+    }
+    
+    .air-subtitle {
+        font-size: 1.2rem;
+        color: var(--air-dark);
+        opacity: 0.8;
+        margin-bottom: 2rem;
+    }
+    
+    .air-progress {
+        height: 6px;
+    background: rgba(255, 255, 255, 0.3);
+    backdrop-filter: blur(10px);
+        border-radius: 3px;
+        margin-bottom: 3rem;
+        position: relative;
+        overflow: hidden;
+    }
+    
+    .air-progress-bar {
+        position: absolute;
+        height: 100%;
+        background: linear-gradient(135deg, var(--air-primary), var(--air-secondary));
+        border-radius: 3px;
+        transition: width 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    
+    .air-form-section {
+        background: white;
+        border-radius: 20px;
+        padding: 2.5rem;
+        margin-bottom: 2rem;
+        box-shadow: 0 10px 40px rgba(0, 0, 0, 0.08);
+        border: 1px solid rgba(0, 0, 0, 0.05);
+        transition: all 0.3s ease;
+    }
+    
+    .air-form-section:hover {
+        box-shadow: 0 15px 50px rgba(0, 0, 0, 0.12);
+        transform: translateY(-2px);
+    }
+    
+    .air-section-title {
+        font-size: 1.4rem;
+        font-weight: 700;
+        color: var(--air-dark);
+        margin-bottom: 1.5rem;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+    
+    .air-section-title i {
+        color: var(--air-primary);
+        font-size: 1.2em;
+    }
+    
+    .air-form-group {
+        margin-bottom: 1.8rem;
+        position: relative;
+    }
+    
+    .air-label {
+        display: block;
+        font-weight: 600;
+        color: var(--air-dark);
+        margin-bottom: 0.5rem;
+        font-size: 1rem;
+    }
+    
+    .air-required::after {
+        content: '*';
+        color: var(--air-danger);
+        margin-left: 4px;
+    }
+    
+    .air-input, .air-select, .air-textarea {
+        width: 100%;
+        padding: 1rem 1.2rem;
+        border: 2px solid #e2e8f0;
+        border-radius: 12px;
+        font-size: 1rem;
+        transition: all 0.3s ease;
+        background: #f8fafc;
+    }
+    
+    .air-input:focus, .air-select:focus, .air-textarea:focus {
+        outline: none;
+        border-color: var(--air-primary);
+        box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        background: white;
+    }
+    
+    .air-radio-group {
+        display: flex;
+        gap: 2rem;
+        flex-wrap: wrap;
+    }
+    
+    .air-radio-label {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        cursor: pointer;
+        padding: 10px 20px;
+        border-radius: 10px;
+        transition: all 0.3s ease;
+        background: #f8fafc;
+        border: 2px solid transparent;
+    }
+    
+    .air-radio-label:hover {
+        background: #edf2f7;
+        border-color: #cbd5e0;
+    }
+    
+    .air-radio-label.selected {
+        background: linear-gradient(135deg, rgba(102, 126, 234, 0.1), rgba(118, 75, 162, 0.1));
+        border-color: var(--air-primary);
+        color: var(--air-primary);
+    }
+    
+    .air-radio-input {
+        display: none;
+    }
+    
+    .air-radio-custom {
+        width: 20px;
+        height: 20px;
+        border: 2px solid #cbd5e0;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: all 0.3s ease;
+    }
+    
+    .air-radio-label.selected .air-radio-custom {
+        border-color: var(--air-primary);
+    }
+    
+    .air-radio-label.selected .air-radio-custom::after {
+        content: '';
+        width: 10px;
+        height: 10px;
+        background: var(--air-primary);
+        border-radius: 50%;
+    }
+    
+    .air-info-card {
+        background: linear-gradient(135deg, #f6f9fc, #f0f4f8);
+        border-left: 4px solid var(--air-primary);
+        padding: 1.5rem;
+        border-radius: 12px;
+        margin-bottom: 2rem;
+    }
+    
+    .air-info-card i {
+        color: var(--air-primary);
+        margin-right: 10px;
+    }
+    
+    .air-button {
+        background: linear-gradient(135deg, var(--air-primary), var(--air-secondary));
+        color: white;
+        border: none;
+        padding: 1.2rem 3rem;
+        border-radius: 15px;
+        font-size: 1.1rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        display: block;
+        margin: 3rem auto;
+        min-width: 250px;
+        position: relative;
+        overflow: hidden;
+    }
+    
+    .air-button::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: -100%;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+        transition: left 0.7s ease;
+    }
+    
+    .air-button:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 10px 30px rgba(102, 126, 234, 0.3);
+    }
+    
+    .air-button:hover::before {
+        left: 100%;
+    }
+    
+    .air-button:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+        transform: none !important;
+    }
+    
+    .air-steps {
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 3rem;
+        position: relative;
+    }
+    
+    .air-steps::before {
+        content: '';
+        position: absolute;
+        top: 50%;
+        left: 0;
+        right: 0;
+        height: 2px;
+        background: #e2e8f0;
+        transform: translateY(-50%);
+        z-index: 1;
+    }
+    
+    .air-step {
+        position: relative;
+        z-index: 2;
+        text-align: center;
+        width: 60px;
+    }
+    
+    .air-step-circle {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        background: white;
+        border: 3px solid #e2e8f0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 10px;
+        font-weight: 600;
+        color: #a0aec0;
+        transition: all 0.3s ease;
+    }
+    
+    .air-step.active .air-step-circle {
+        border-color: var(--air-primary);
+        background: var(--air-primary);
+        color: white;
+        transform: scale(1.1);
+    }
+    
+    .air-step.completed .air-step-circle {
+        border-color: var(--air-success);
+        background: var(--air-success);
+        color: white;
+    }
+    
+    .air-step-label {
+        font-size: 0.9rem;
+        color: #a0aec0;
+        font-weight: 500;
+    }
+    
+    .air-step.active .air-step-label {
+        color: var(--air-primary);
+        font-weight: 600;
+    }
+    
+    .air-success-screen {
+        text-align: center;
+        padding: 4rem 2rem;
+    }
+    
+    .air-success-icon {
+        font-size: 5rem;
+        color: var(--air-success);
+        margin-bottom: 2rem;
+        animation: successPulse 2s ease-in-out infinite;
+    }
+    
+    @keyframes successPulse {
+        0% { transform: scale(1); }
+        50% { transform: scale(1.1); }
+        100% { transform: scale(1); }
+    }
+    
+    .air-success-title {
+        font-size: 2.5rem;
+        color: var(--air-success);
+        margin-bottom: 1rem;
+        font-weight: 700;
+    }
+    
+    .air-success-message {
+        font-size: 1.2rem;
+        color: var(--air-dark);
+        margin-bottom: 3rem;
+        max-width: 500px;
+        margin-left: auto;
+        margin-right: auto;
+    }
+    
+/* Мобильная оптимизация */
+@media (max-width: 768px) {
+    .air-container {
+        padding: 1rem 0.5rem;
+    }
+
+    .air-title {
+        font-size: 2.2rem;
+    }
+
+    .air-form-section {
+        padding: 1.5rem 1rem;
+        margin-bottom: 1.5rem;
+    }
+
+    .air-steps {
+        margin-bottom: 2rem;
+        overflow-x: auto;
+        padding-bottom: 10px;
+    }
+
+    .air-step {
+        min-width: 50px;
+        flex-shrink: 0;
+    }
+
+    .air-step-circle {
+        width: 35px;
+        height: 35px;
+        font-size: 0.9rem;
+    }
+
+    .air-button {
+        min-width: auto;
+        width: 100%;
+        padding: 1rem 1.5rem;
+        margin: 2rem 0;
+    }
+
+    .air-radio-group {
+        gap: 0.75rem;
+    }
+
+    .air-radio-label {
+        padding: 8px 16px;
+        font-size: 0.9rem;
+        flex: 1;
+        min-width: 120px;
+        justify-content: center;
+    }
+
+    .air-section-title {
+        font-size: 1.2rem;
+    }
+
+    .d-flex.justify-content-between {
+        flex-direction: column;
+        gap: 1rem;
+    }
+
+    .d-flex.justify-content-between button {
+        width: 100%;
+        margin-bottom: 0.5rem;
+    }
+}
+
+/* Еще более маленькие экраны */
+@media (max-width: 480px) {
+    .air-title {
+        font-size: 1.8rem;
+    }
+
+    .air-step-circle {
+        width: 30px;
+        height: 30px;
+        font-size: 0.8rem;
+    }
+
+    .air-step-label {
+        font-size: 0.75rem;
+    }
+
+    .air-radio-label {
+        min-width: 100px;
+        padding: 6px 12px;
+    }
+
+    .air-input, .air-select, .air-textarea {
+        padding: 0.8rem 1rem;
+    }
+
+    .row.g-3 {
+        --bs-gutter-x: 0.75rem;
+    }
+}
+</style>
+
+<div class="air-container">
+    <div class="air-header">
+        <h1 class="air-title">АНКЕТА ВОЛОНТЁРА</h1>
+        <p class="air-subtitle">Заполните анкету для участия в отряде "Крылья"</p>
+        
+        <!-- Прогресс бар -->
+        <div class="air-progress">
+            <div class="air-progress-bar" id="progressBar" style="width: 0%"></div>
+        </div>
+        
+        <!-- Шаги -->
+        <div class="air-steps">
+            <div class="air-step active" id="step1">
+                <div class="air-step-circle">1</div>
+                <div class="air-step-label">Личные данные</div>
+            </div>
+            <div class="air-step" id="step2">
+                <div class="air-step-circle">2</div>
+                <div class="air-step-label">Образование</div>
+            </div>
+            <div class="air-step" id="step3">
+                <div class="air-step-circle">3</div>
+                <div class="air-step-label">Контакты</div>
+            </div>
+            <div class="air-step" id="step4">
+                <div class="air-step-circle">4</div>
+                <div class="air-step-label">Смены</div>
+            </div>
+            <div class="air-step" id="step5">
+                <div class="air-step-circle">5</div>
+                <div class="air-step-label">Завершение</div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Информационная карточка -->
+    <div class="air-info-card">
+        <i class="fas fa-info-circle"></i>
+        <strong>Важная информация:</strong> Заполнить анкету можно только один раз. После отправки изменить данные будет невозможно. Поля, отмеченные *, обязательны для заполнения.
+    </div>
+    
+    <!-- Форма -->
+    <form id="airAnketaForm">
+        <input type="hidden" name="token" value="{{ token }}">
+        
+        <!-- Секция 1: Личные данные -->
+        <div class="air-form-section" id="section1">
+            <h3 class="air-section-title">
+                <i class="fas fa-user"></i>
+                Личные данные
+            </h3>
+            
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <div class="air-form-group">
+                        <label class="air-label air-required">Имя</label>
+                        <input type="text" class="air-input" value="{{ current_user.first_name }}" readonly>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="air-form-group">
+                        <label class="air-label air-required">Фамилия</label>
+                        <input type="text" class="air-input" value="{{ current_user.last_name }}" readonly>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="air-form-group">
+                <label class="air-label air-required">Город/Область</label>
+                <input type="text" class="air-input" value="{{ current_user.city }}" readonly>
+            </div>
+            
+            <div class="air-form-group">
+                <label class="air-label air-required">Были ли Вы в "Зубрёнке" ранее?</label>
+                <div class="air-radio-group">
+                    <label class="air-radio-label" for="was_in_zubrenok_yes">
+                        <input type="radio" class="air-radio-input" name="was_in_zubrenok" id="was_in_zubrenok_yes" value="yes" required>
+                        <div class="air-radio-custom"></div>
+                        Да
+                    </label>
+                    <label class="air-radio-label" for="was_in_zubrenok_no">
+                        <input type="radio" class="air-radio-input" name="was_in_zubrenok" id="was_in_zubrenok_no" value="no" required>
+                        <div class="air-radio-custom"></div>
+                        Нет
+                    </label>
+                </div>
+            </div>
+            
+            <div class="air-form-group" id="visitsContainer" style="display: none;">
+                <label class="air-label air-required">Сколько раз Вы были в "Зубрёнке"?</label>
+                <select class="air-select" name="zubrenok_visits">
+                    <option value="">Выберите количество</option>
+                    <option value="1">1 раз</option>
+                    <option value="2">2 раза</option>
+                    <option value="3">3 раза</option>
+                    <option value="4">4 раза</option>
+                    <option value="5">5 раз</option>
+                    <option value="6">6 раз</option>
+                    <option value="7">7 и более</option>
+                </select>
+            </div>
+        </div>
+        
+        <!-- Секция 2: Образование -->
+        <div class="air-form-section" id="section2" style="display: none;">
+            <h3 class="air-section-title">
+                <i class="fas fa-graduation-cap"></i>
+                Образование
+            </h3>
+            
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <div class="air-form-group">
+                        <label class="air-label air-required">Класс (который закончили)</label>
+                        <input type="text" class="air-input" name="finished_class" placeholder="Например: 10 класс" required>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="air-form-group">
+                        <label class="air-label air-required">Место обучения</label>
+                        <input type="text" class="air-input" name="education_place" placeholder="" required>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Секция 3: Контакты -->
+        <div class="air-form-section" id="section3" style="display: none;">
+            <h3 class="air-section-title">
+                <i class="fas fa-address-book"></i>
+                Контактная информация
+            </h3>
+            
+            <div class="air-form-group">
+                <label class="air-label air-required">Ник в Telegram</label>
+                <input type="text" class="air-input" name="telegram_nick" placeholder="@username" required>
+            </div>
+            
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <div class="air-form-group">
+                        <label class="air-label air-required">Ваш номер телефона</label>
+                        <input type="tel" class="air-input" name="phone" required>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="air-form-group">
+                        <label class="air-label air-required">Номер телефона родителя</label>
+                        <input type="tel" class="air-input" name="parent_phone" required>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="air-form-group">
+                <label class="air-label air-required">ФИО родителя</label>
+                <input type="text" class="air-input" name="parent_name" required>
+            </div>
+        </div>
+        
+        <!-- Секция 4: Смены -->
+        <div class="air-form-section" id="section4" style="display: none;">
+            <h3 class="air-section-title">
+                <i class="fas fa-calendar-alt"></i>
+                Выбор смен
+            </h3>
+            
+            <div class="air-form-group">
+                <label class="air-label air-required">На какую смену хотите?</label>
+                <div class="air-info-card">
+                    <i class="fas fa-lightbulb"></i>
+                    <strong>Помните:</strong> выше шанс попасть на 1 и 2 летнюю смену
+                </div>
+                <div class="air-radio-group">
+                    {% for shift in ['1', '2', '3', '4', '5'] %}
+                    <label class="air-radio-label" for="shift{{ shift }}">
+                        <input type="radio" class="air-radio-input" name="desired_shifts" value="{{ shift }}" id="shift{{ shift }}" required>
+                        <div class="air-radio-custom"></div>
+                        {{ shift }} смена
+                    </label>
+                    {% endfor %}
+                </div>
+            </div>
+            
+            <div class="air-form-group">
+                <label class="air-label">Если вы хотите второй раз, то на какую смену:</label>
+                <div class="air-radio-group">
+                    <label class="air-radio-label" for="second_none">
+                        <input type="radio" class="air-radio-input" name="second_time_shifts" value="" id="second_none" checked>
+                        <div class="air-radio-custom"></div>
+                        -
+                    </label>
+                    {% for shift in ['1', '2', '3', '4', '5'] %}
+                    <label class="air-radio-label" for="second_shift{{ shift }}">
+                        <input type="radio" class="air-radio-input" name="second_time_shifts" value="{{ shift }}" id="second_shift{{ shift }}">
+                        <div class="air-radio-custom"></div>
+                        {{ shift }} смена
+                    </label>
+                    {% endfor %}
+                </div>
+            </div>
+            
+            <div class="air-info-card">
+                <i class="fas fa-exclamation-circle"></i>
+                <strong>Второй раз за лето</strong> можно поехать только за полную стоимость.
+                Путевку можно приобрести перед сменой, либо перевести уже купленную в волонтерский отряд.
+                Путевка от работы родителей считается полной стоимостью.
+            </div>
+        </div>
+        
+        <!-- Секция 5: Дополнительно -->
+        <div class="air-form-section" id="section5" style="display: none;">
+            <h3 class="air-section-title">
+                <i class="fas fa-star"></i>
+                Дополнительная информация
+            </h3>
+            
+            <div class="air-form-group">
+                <label class="air-label">Рекомендации</label>
+                <textarea class="air-textarea" name="recommenders" rows="3" placeholder="Если есть, укажите фамилию и имя сотрудников центра, которые могут вас порекомендовать (можно также указать фамилию и имя волонтеров вместе с ником в TG)"></textarea>
+            </div>
+            
+            <div class="air-form-group">
+                <label class="air-label">Предыдущие смены</label>
+                <input type="text" class="air-input" name="previous_shifts" placeholder="Пример: 5 летняя 2023, 3 летняя 2025">
+            </div>
+        </div>
+        
+        <!-- Кнопки навигации -->
+        <div class="d-flex justify-content-between mt-4">
+            <button type="button" class="btn btn-outline-primary" id="prevBtn" style="display: none;">
+                <i class="fas fa-arrow-left"></i> Назад
+            </button>
+            <button type="button" class="btn btn-primary" id="nextBtn">
+                Далее <i class="fas fa-arrow-right"></i>
+            </button>
+            <button type="submit" class="btn btn-success" id="submitBtn" style="display: none;">
+                <i class="fas fa-paper-plane"></i> Отправить анкету
+            </button>
+        </div>
+    </form>
+    
+    <!-- Успешный экран -->
+    <div id="successScreen" class="air-success-screen" style="display: none;">
+        <div class="air-success-icon">
+            <i class="fas fa-check-circle"></i>
+        </div>
+        <h2 class="air-success-title">Анкета отправлена!</h2>
+        <p class="air-success-message">
+            Спасибо за заполнение анкеты. Ваши данные успешно сохранены. 
+            В ближайшее время мы свяжемся с вами.
+        </p>
+        <a href="{{ url_for('profile') }}" class="air-button">
+            <i class="fas fa-user"></i> Перейти в профиль
+        </a>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const token = '{{ token }}';
+    let currentStep = 1;
+    const totalSteps = 5;
+    let isProcessing = false;
+
+    // Элементы
+    const sections = document.querySelectorAll('.air-form-section');
+    const steps = document.querySelectorAll('.air-step');
+    const progressBar = document.getElementById('progressBar');
+    const prevBtn = document.getElementById('prevBtn');
+    const nextBtn = document.getElementById('nextBtn');
+    const submitBtn = document.getElementById('submitBtn');
+    const form = document.getElementById('airAnketaForm');
+    const successScreen = document.getElementById('successScreen');
+
+    // ====================
+    // ИНИЦИАЛИЗАЦИЯ
+    // ====================
+
+    function init() {
+        updateProgress();
+        initRadioButtons();
+        initPhoneMasks();
+        initDateMask();
+        setupNavigation();
+    }
+
+    // ====================
+    // УПРАВЛЕНИЕ ШАГАМИ
+    // ====================
+
+    function updateProgress() {
+        const progress = ((currentStep - 1) / (totalSteps - 1)) * 100;
+        progressBar.style.width = progress + '%';
+
+        // Обновление шагов
+        steps.forEach((step, index) => {
+            step.classList.remove('active', 'completed');
+            if (index + 1 < currentStep) {
+                step.classList.add('completed');
+            } else if (index + 1 === currentStep) {
+                step.classList.add('active');
+            }
+        });
+
+        // Показать/скрыть кнопки
+        prevBtn.style.display = currentStep > 1 ? 'block' : 'none';
+        nextBtn.style.display = currentStep < totalSteps ? 'block' : 'none';
+        submitBtn.style.display = currentStep === totalSteps ? 'block' : 'none';
+
+        // Показать текущую секцию
+        sections.forEach((section, index) => {
+            section.style.display = index + 1 === currentStep ? 'block' : 'none';
+        });
+
+        // Прокрутка наверх
+        if (currentStep > 1) {
+            setTimeout(() => {
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }, 100);
+        }
+    }
+
+    // ====================
+    // РАДИО-КНОПКИ
+    // ====================
+
+    function initRadioButtons() {
+        document.querySelectorAll('.air-radio-label').forEach(label => {
+            label.addEventListener('click', function(e) {
+                e.stopPropagation();
+                const radioInput = this.querySelector('.air-radio-input');
+                if (radioInput) {
+                    // Снимаем выделение со всех
+                    document.querySelectorAll('.air-radio-label').forEach(l => {
+                        l.classList.remove('selected');
+                    });
+
+                    // Выделяем текущую
+                    this.classList.add('selected');
+                    radioInput.checked = true;
+
+                    // Триггерим событие change
+                    const event = new Event('change', { bubbles: true });
+                    radioInput.dispatchEvent(event);
+
+                    // Специальная обработка для "Были ли в Зубренке"
+                    if (radioInput.name === 'was_in_zubrenok') {
+                        setTimeout(() => toggleVisitsSection(), 10);
+                    }
+                }
+            });
+
+            // Также обрабатываем клик по самому input
+            const radioInput = label.querySelector('.air-radio-input');
+            if (radioInput) {
+                radioInput.addEventListener('change', function() {
+                    document.querySelectorAll('.air-radio-label').forEach(l => {
+                        l.classList.remove('selected');
+                    });
+                    if (this.checked) {
+                        label.classList.add('selected');
+                    }
+
+                    if (this.name === 'was_in_zubrenok') {
+                        toggleVisitsSection();
+                    }
+                });
+            }
+        });
+    }
+
+    function toggleVisitsSection() {
+        const wasInZubrenok = document.querySelector('input[name="was_in_zubrenok"]:checked');
+        const visitsContainer = document.getElementById('visitsContainer');
+        const visitsSelect = document.querySelector('select[name="zubrenok_visits"]');
+        const previousShiftsInput = document.querySelector('input[name="previous_shifts"]');
+
+        if (wasInZubrenok && wasInZubrenok.value === 'yes') {
+            if (visitsContainer) visitsContainer.style.display = 'block';
+            if (visitsSelect) visitsSelect.required = true;
+        } else {
+            if (visitsContainer) visitsContainer.style.display = 'none';
+            if (visitsSelect) {
+                visitsSelect.required = false;
+                visitsSelect.value = '';
+            }
+            if (previousShiftsInput) previousShiftsInput.value = '';
+        }
+    }
+
+    // ====================
+    // МАСКИ ТЕЛЕФОНА
+    // ====================
+
+    function initPhoneMasks() {
+        createPhoneMask('phoneInput', 'phoneCountry');
+        createPhoneMask('parentPhoneInput', 'parentPhoneCountry');
+    }
+
+    function createPhoneMask(inputId, countrySelectId) {
+        const input = document.getElementById(inputId);
+        const countrySelect = document.getElementById(countrySelectId);
+
+        if (!input || !countrySelect) return;
+
+        function formatPhoneNumber(value, countryCode) {
+            let numbers = value.replace(/\D/g, '');
+            let formatted = '';
+
+            if (countryCode === '+375') { // Беларусь
+                if (numbers.length > 0) formatted = '(' + numbers.substring(0, 2);
+                if (numbers.length > 2) formatted += ') ' + numbers.substring(2, 5);
+                if (numbers.length > 5) formatted += '-' + numbers.substring(5, 7);
+                if (numbers.length > 7) formatted += '-' + numbers.substring(7, 9);
+            } else if (countryCode === '+7') { // Россия
+                if (numbers.length > 0) formatted = '(' + numbers.substring(0, 3);
+                if (numbers.length > 3) formatted += ') ' + numbers.substring(3, 6);
+                if (numbers.length > 6) formatted += '-' + numbers.substring(6, 8);
+                if (numbers.length > 8) formatted += '-' + numbers.substring(8, 10);
+            } else if (countryCode === '+380') { // Украина
+                if (numbers.length > 0) formatted = '(' + numbers.substring(0, 2);
+                if (numbers.length > 2) formatted += ') ' + numbers.substring(2, 5);
+                if (numbers.length > 5) formatted += '-' + numbers.substring(5, 7);
+                if (numbers.length > 7) formatted += '-' + numbers.substring(7, 9);
+            }
+
+            return formatted;
+        }
+
+        function updateMask() {
+            const countryCode = countrySelect.value;
+            const currentValue = input.value.replace(/\D/g, '');
+            input.value = formatPhoneNumber(currentValue, countryCode);
+            validatePhoneInput(input, countryCode, currentValue);
+        }
+
+        input.addEventListener('input', function(e) {
+            const countryCode = countrySelect.value;
+            let numbers = this.value.replace(/\D/g, '');
+
+            // Ограничение длины
+            let maxLength = 9;
+            if (countryCode === '+7') maxLength = 10;
+            if (countryCode === '+380') maxLength = 9;
+
+            if (numbers.length > maxLength) {
+                numbers = numbers.substring(0, maxLength);
+            }
+
+            this.value = formatPhoneNumber(numbers, countryCode);
+            validatePhoneInput(this, countryCode, numbers);
+        });
+
+        countrySelect.addEventListener('change', function() {
+            updateMask();
+            setTimeout(() => input.focus(), 50);
+        });
+
+        input.addEventListener('blur', function() {
+            const countryCode = countrySelect.value;
+            const numbers = this.value.replace(/\D/g, '');
+            validatePhoneInput(this, countryCode, numbers);
+        });
+
+        // Инициализация
+        updateMask();
+    }
+
+    function validatePhoneInput(input, countryCode, numbers) {
+        const errorElement = document.getElementById(input.id + 'Error');
+        if (!errorElement) return false;
+
+        let isValid = false;
+        let message = '';
+
+        if (!numbers || numbers.length === 0) {
+            message = '<span class="text-danger">⚠ Введите номер телефона</span>';
+        } else if (countryCode === '+375' && numbers.length === 9) {
+            isValid = true;
+            message = '<span class="text-success">✓ Корректный номер Беларуси</span>';
+        } else if (countryCode === '+7' && numbers.length === 10) {
+            isValid = true;
+            message = '<span class="text-success">✓ Корректный номер России</span>';
+        } else if (countryCode === '+380' && numbers.length === 9) {
+            isValid = true;
+            message = '<span class="text-success">✓ Корректный номер Украины</span>';
+        } else {
+            const expectedLength = countryCode === '+7' ? 10 : 9;
+            message = `<span class="text-danger">⚠ Неполный номер (нужно ${expectedLength} цифр)</span>`;
+        }
+
+        errorElement.innerHTML = message;
+        return isValid;
+    }
+
+    // ====================
+    // МАСКА ДАТЫ
+    // ====================
+
+    function initDateMask() {
+        const birthDateInput = document.querySelector('input[name="birth_date"]');
+        if (!birthDateInput) return;
+
+        birthDateInput.addEventListener('input', function(e) {
+            let value = this.value.replace(/\D/g, '');
+
+            // Автоматическое добавление точек
+            if (value.length > 2 && value.length <= 4) {
+                value = value.substring(0, 2) + '.' + value.substring(2);
+            } else if (value.length > 4) {
+                value = value.substring(0, 2) + '.' + value.substring(2, 4) + '.' + value.substring(4, 8);
+            }
+
+            this.value = value;
+            validateDate(this);
+        });
+
+        birthDateInput.addEventListener('blur', function() {
+            validateDate(this);
+        });
+    }
+
+    function validateDate(input) {
+        const errorElement = document.getElementById('birthDateError');
+        if (!errorElement) return false;
+
+        const value = input.value.trim();
+
+        if (!value) {
+            errorElement.innerHTML = '<span class="text-danger">⚠ Введите дату рождения</span>';
+            return false;
+        }
+
+        const regex = /^(\d{2})\.(\d{2})\.(\d{4})$/;
+        if (!regex.test(value)) {
+            errorElement.innerHTML = '<span class="text-danger">⚠ Формат: ДД.ММ.ГГГГ</span>';
+            return false;
+        }
+
+        const parts = value.split('.');
+        const day = parseInt(parts[0], 10);
+        const month = parseInt(parts[1], 10);
+        const year = parseInt(parts[2], 10);
+
+        // Проверка корректности даты
+        const date = new Date(year, month - 1, day);
+        if (date.getFullYear() !== year || date.getMonth() + 1 !== month || date.getDate() !== day) {
+            errorElement.innerHTML = '<span class="text-danger">⚠ Неверная дата</span>';
+            return false;
+        }
+
+        // Проверка возраста (14-21 год)
+        const today = new Date();
+        const age = today.getFullYear() - year;
+
+        if (age < 14 || age > 21) {
+            errorElement.innerHTML = '<span class="text-danger">⚠ Возраст должен быть 14-21 год</span>';
+            return false;
+        }
+
+        errorElement.innerHTML = '<span class="text-success">✓ Корректная дата</span>';
+        return true;
+    }
+
+    // ====================
+    // НАВИГАЦИЯ
+    // ====================
+
+    function setupNavigation() {
+        // Следующий шаг
+        nextBtn.addEventListener('click', async function() {
+            if (isProcessing) return;
+
+            isProcessing = true;
+            nextBtn.disabled = true;
+
+            // Минимальная задержка для визуальной обратной связи
+            await new Promise(resolve => setTimeout(resolve, 300));
+
+            if (validateStep(currentStep)) {
+                currentStep++;
+                updateProgress();
+            }
+
+            isProcessing = false;
+            nextBtn.disabled = false;
+        });
+
+        // Предыдущий шаг
+        prevBtn.addEventListener('click', async function() {
+            if (isProcessing) return;
+
+            isProcessing = true;
+            prevBtn.disabled = true;
+
+            await new Promise(resolve => setTimeout(resolve, 200));
+
+            currentStep--;
+            updateProgress();
+
+            isProcessing = false;
+            prevBtn.disabled = false;
+        });
+
+        // Отправка формы
+        form.addEventListener('submit', async function(e) {
+            e.preventDefault();
+
+            if (isProcessing) return;
+            isProcessing = true;
+
+            submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Отправка...';
+            submitBtn.disabled = true;
+
+            // Проверяем все шаги перед отправкой
+            let allValid = true;
+            for (let i = 1; i <= totalSteps; i++) {
+                if (!validateStep(i, true)) {
+                    if (allValid) {
+                        currentStep = i;
+                        updateProgress();
+                        showError('Пожалуйста, заполните все обязательные поля правильно');
+                    }
+                    allValid = false;
+                }
+            }
+
+            if (!allValid) {
+                submitBtn.innerHTML = '<i class="fas fa-paper-plane"></i> Отправить анкету';
+                submitBtn.disabled = false;
+                isProcessing = false;
+                return;
+            }
+
+            // Даем небольшую задержку для анимации
+            await new Promise(resolve => setTimeout(resolve, 500));
+
+            try {
+                await submitForm();
+            } catch (error) {
+                console.error('Form submission error:', error);
+                showError(error.message || 'Ошибка при отправке анкеты');
+                submitBtn.innerHTML = '<i class="fas fa-paper-plane"></i> Отправить анкету';
+                submitBtn.disabled = false;
+                isProcessing = false;
+            }
+        });
+    }
+
+    // ====================
+    // ВАЛИДАЦИЯ ШАГОВ
+    // ====================
+
+    function validateStep(step, silent = false) {
+        let isValid = true;
+        let message = '';
+
+        switch(step) {
+            case 1:
+                isValid = validateStep1();
+                message = 'Пожалуйста, заполните личные данные';
+                break;
+            case 2:
+                isValid = validateStep2();
+                message = 'Пожалуйста, заполните данные об образовании';
+                break;
+            case 3:
+                isValid = validateStep3();
+                message = 'Пожалуйста, заполните контактные данные правильно';
+                break;
+            case 4:
+                isValid = validateStep4();
+                message = 'Пожалуйста, выберите смену';
+                break;
+            case 5:
+                isValid = validateStep5();
+                message = 'Пожалуйста, проверьте дополнительные данные';
+                break;
+        }
+
+        if (!isValid && !silent) {
+            showError(message);
+        }
+
+        return isValid;
+    }
+
+    function validateStep1() {
+        // Проверка: был ли в Зубренке
+        const wasInZubrenok = document.querySelector('input[name="was_in_zubrenok"]:checked');
+        if (!wasInZubrenok) {
+            highlightElement('was_in_zubrenok_yes');
+            return false;
+        }
+
+        // Если был, проверяем количество посещений
+        if (wasInZubrenok.value === 'yes') {
+            const visitsSelect = document.querySelector('select[name="zubrenok_visits"]');
+            if (!visitsSelect || !visitsSelect.value) {
+                highlightElement(visitsSelect);
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    function validateStep2() {
+        const finishedClass = document.querySelector('input[name="finished_class"]');
+        const educationPlace = document.querySelector('input[name="education_place"]');
+
+        if (!finishedClass || !finishedClass.value.trim()) {
+            highlightElement(finishedClass);
+            return false;
+        }
+
+        if (!educationPlace || !educationPlace.value.trim()) {
+            highlightElement(educationPlace);
+            return false;
+        }
+
+        return true;
+    }
+
+    function validateStep3() {
+        // Telegram ник
+        const telegramNick = document.querySelector('input[name="telegram_nick"]');
+        if (!telegramNick || !telegramNick.value.trim()) {
+            highlightElement(telegramNick);
+            return false;
+        }
+
+        // Телефоны
+        const phoneCountry = document.getElementById('phoneCountry').value;
+        const phoneNumbers = document.getElementById('phoneInput').value.replace(/\D/g, '');
+        const parentPhoneCountry = document.getElementById('parentPhoneCountry').value;
+        const parentPhoneNumbers = document.getElementById('parentPhoneInput').value.replace(/\D/g, '');
+
+        if (!validatePhoneInput(document.getElementById('phoneInput'), phoneCountry, phoneNumbers)) {
+            highlightElement(document.getElementById('phoneInput'));
+            return false;
+        }
+
+        if (!validatePhoneInput(document.getElementById('parentPhoneInput'), parentPhoneCountry, parentPhoneNumbers)) {
+            highlightElement(document.getElementById('parentPhoneInput'));
+            return false;
+        }
+
+        // ФИО родителя
+        const parentName = document.querySelector('input[name="parent_name"]');
+        if (!parentName || !parentName.value.trim()) {
+            highlightElement(parentName);
+            return false;
+        }
+
+        // Дата рождения
+        const birthDate = document.querySelector('input[name="birth_date"]');
+        if (!validateDate(birthDate)) {
+            highlightElement(birthDate);
+            return false;
+        }
+
+        // Полных лет
+        const fullYears = document.querySelector('input[name="full_years"]');
+        const age = parseInt(fullYears.value);
+        if (isNaN(age) || age < 14 || age > 21) {
+            highlightElement(fullYears);
+            return false;
+        }
+
+        return true;
+    }
+
+    function validateStep4() {
+        const desiredShift = document.querySelector('input[name="desired_shifts"]:checked');
+        if (!desiredShift) {
+            const firstShift = document.querySelector('input[name="desired_shifts"]');
+            highlightElement(firstShift);
+            return false;
+        }
+
+        return true;
+    }
+
+    function validateStep5() {
+        // Нет обязательных полей в 5 шаге
+        return true;
+    }
+
+    function highlightElement(element) {
+        if (!element) return;
+
+        element.style.borderColor = '#e74c3c';
+        element.style.boxShadow = '0 0 0 3px rgba(231, 76, 60, 0.2)';
+
+        element.scrollIntoView({ behavior: 'smooth', block: 'center' });
+
+        setTimeout(() => {
+            element.style.borderColor = '';
+            element.style.boxShadow = '';
+        }, 3000);
+    }
+
+    // ====================
+    // ОТПРАВКА ФОРМЫ
+    // ====================
+
+    async function submitForm() {
+        // Собираем все данные
+        const formData = {
+            first_name: '{{ current_user.first_name }}',
+            last_name: '{{ current_user.last_name }}',
+            city: '{{ current_user.city }}',
+            one_time_token: token
+        };
+
+        // Основные данные
+        formData.was_in_zubrenok = document.querySelector('input[name="was_in_zubrenok"]:checked')?.value || '';
+        formData.zubrenok_visits = document.querySelector('select[name="zubrenok_visits"]')?.value || '';
+        formData.telegram_nick = document.querySelector('input[name="telegram_nick"]')?.value.trim() || '';
+
+        // Телефоны
+        const phoneCountry = document.getElementById('phoneCountry').value;
+        const phoneNumbers = document.getElementById('phoneInput').value.replace(/\D/g, '');
+        formData.phone = phoneCountry + phoneNumbers;
+
+        const parentPhoneCountry = document.getElementById('parentPhoneCountry').value;
+        const parentPhoneNumbers = document.getElementById('parentPhoneInput').value.replace(/\D/g, '');
+        formData.parent_phone = parentPhoneCountry + parentPhoneNumbers;
+
+        // Остальные данные
+        formData.birth_date = document.querySelector('input[name="birth_date"]')?.value || '';
+        formData.full_years = document.querySelector('input[name="full_years"]')?.value || '';
+        formData.finished_class = document.querySelector('input[name="finished_class"]')?.value.trim() || '';
+        formData.education_place = document.querySelector('input[name="education_place"]')?.value.trim() || '';
+        formData.parent_name = document.querySelector('input[name="parent_name"]')?.value.trim() || '';
+        formData.desired_shifts = document.querySelector('input[name="desired_shifts"]:checked')?.value || '';
+        formData.second_time_shifts = document.querySelector('input[name="second_time_shifts"]:checked')?.value || '';
+        formData.recommenders = document.querySelector('textarea[name="recommenders"]')?.value.trim() || '';
+        formData.previous_shifts = document.querySelector('input[name="previous_shifts"]')?.value.trim() || '';
+
+        console.log('Отправляемые данные:', formData);
+
+        // Проверка обязательных полей
+        const requiredFields = [
+            'was_in_zubrenok', 'telegram_nick', 'phone', 'birth_date', 'full_years',
+            'finished_class', 'education_place', 'parent_name', 'parent_phone', 'desired_shifts'
+        ];
+
+        for (const field of requiredFields) {
+            if (!formData[field]) {
+                throw new Error(`Заполните обязательное поле: ${field}`);
+            }
+        }
+
+        if (formData.was_in_zubrenok === 'yes' && !formData.zubrenok_visits) {
+            throw new Error('Укажите количество посещений Зубренка');
+        }
+
+        // Отправка запроса
+        const response = await fetch('/api/custom-anketa?token=' + encodeURIComponent(token), {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': getCSRFToken()
+            },
+            body: JSON.stringify(formData)
+        });
+
+        const result = await response.json();
+
+        if (!response.ok) {
+            throw new Error(result.message || `Ошибка сервера: ${response.status}`);
+        }
+
+        if (result.success) {
+            // Показываем успешный экран
+            form.style.display = 'none';
+            successScreen.style.display = 'block';
+
+            // Перенаправляем через 3 секунды
+            setTimeout(() => {
+                window.location.href = result.redirect || '/profile';
+            }, 3000);
+        } else {
+            throw new Error(result.message || 'Неизвестная ошибка при отправке');
+        }
+    }
+
+    // ====================
+    // ВСПОМОГАТЕЛЬНЫЕ ФУНКЦИИ
+    // ====================
+
+    function getCSRFToken() {
+        const metaTag = document.querySelector('meta[name="csrf-token"]');
+        return metaTag ? metaTag.getAttribute('content') : '';
+    }
+
+    function showError(message) {
+        const existingAlerts = document.querySelectorAll('.alert-danger');
+        existingAlerts.forEach(alert => alert.remove());
+
+        const alertDiv = document.createElement('div');
+        alertDiv.className = 'alert alert-danger alert-dismissible fade show';
+        alertDiv.innerHTML = `
+            <div class="d-flex align-items-center">
+                <i class="fas fa-exclamation-circle me-2"></i>
+                <div class="flex-grow-1">${message}</div>
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        `;
+
+        const airContainer = document.querySelector('.air-container');
+        if (airContainer) {
+            airContainer.insertBefore(alertDiv, airContainer.firstChild);
+
+            // Плавная прокрутка к ошибке
+            setTimeout(() => {
+                alertDiv.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }, 100);
+
+            // Автоматическое скрытие через 7 секунд
+            setTimeout(() => {
+                if (alertDiv.parentNode) {
+                    alertDiv.classList.remove('show');
+                    setTimeout(() => alertDiv.remove(), 300);
+                }
+            }, 7000);
+        }
+    }
+
+    // ====================
+    // ЗАПУСК
+    // ====================
+
+    init();
+
+    // Предотвращение случайного закрытия с несохраненными данными
+    let formChanged = false;
+    form.querySelectorAll('input, select, textarea').forEach(input => {
+        input.addEventListener('input', () => formChanged = true);
+        input.addEventListener('change', () => formChanged = true);
+    });
+
+    window.addEventListener('beforeunload', (e) => {
+        if (formChanged && !isProcessing) {
+            e.preventDefault();
+            e.returnValue = 'Вы не завершили заполнение анкеты. Все данные будут потеряны.';
+        }
+    });
+
+    // Обработка успешной отправки
+    form.addEventListener('submit', () => {
+        formChanged = false;
+    });
+});
+</script>
+{% endblock %}

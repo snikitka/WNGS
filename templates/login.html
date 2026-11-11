@@ -1,0 +1,138 @@
+{% extends "base.html" %}
+
+{% block title %}Вход в систему – Волонтерский отряд «Крылья»{% endblock %}
+
+{% block content %}
+<div class="max-w-lg mx-auto mt-12 px-4">
+    <div class="neu-raised p-6 md:p-8 rounded-3xl">
+        <div class="text-center mb-6">
+            <h2 class="text-2xl font-semibold">Вход в систему</h2>
+            <p class="text-gray-500 dark:text-gray-400 mt-1">Войдите в свой аккаунт</p>
+        </div>
+
+        {% if not config.AUTH_SERVER_AVAILABLE %}
+        <div class="p-4 bg-yellow-50 dark:bg-yellow-900/30 rounded-xl text-yellow-800 dark:text-yellow-200 text-center">
+            <h4 class="font-semibold flex justify-center items-center gap-2">
+                <span class="iconify" data-icon="lucide:alert-triangle"></span>
+                Сервер авторизации временно недоступен
+            </h4>
+            <p class="mt-2 text-sm">Вход в систему временно приостановлен. Пожалуйста, попробуйте позже.</p>
+        </div>
+        {% else %}
+
+        <form method="POST" action="{{ url_for('auth.login') }}" id="loginForm" class="space-y-5">
+            {{ form.hidden_tag() }}
+
+            <div>
+                <label for="username" class="block text-sm font-medium text-gray-600 dark:text-gray-300 mb-2">
+                    {{ form.username.label.text }}
+                </label>
+                {{ form.username(class="w-full px-4 py-3 rounded-xl text-sm text-gray-700 dark:text-gray-200 placeholder-gray-400 neu-inset bg-transparent focus:outline-none focus:ring-2 focus:ring-orange-500", placeholder="Введите имя пользователя") }}
+                {% for error in form.username.errors %}
+                <p class="text-red-500 text-xs mt-1">{{ error }}</p>
+                {% endfor %}
+            </div>
+
+            <div>
+                <label for="password" class="block text-sm font-medium text-gray-600 dark:text-gray-300 mb-2">
+                    {{ form.password.label.text }}
+                </label>
+                {{ form.password(class="w-full px-4 py-3 rounded-xl text-sm text-gray-700 dark:text-gray-200 placeholder-gray-400 neu-inset bg-transparent focus:outline-none focus:ring-2 focus:ring-orange-500", placeholder="Введите пароль") }}
+                {% for error in form.password.errors %}
+                <p class="text-red-500 text-xs mt-1">{{ error }}</p>
+                {% endfor %}
+            </div>
+
+            <div class="flex items-center gap-2">
+                <input type="checkbox" id="remember" name="remember" checked
+                       class="w-4 h-4 rounded border-gray-300 dark:border-gray-600 text-orange-500 focus:ring-orange-500">
+                <label for="remember" class="text-sm text-gray-600 dark:text-gray-300">Запомнить меня</label>
+            </div>
+
+            <button type="submit" class="w-full py-3 px-6 rounded-xl text-sm font-medium text-white bg-gradient-to-br from-orange-500 to-orange-600 shadow-lg hover:shadow-xl transition neu-btn">
+                <span class="iconify inline-block mr-2" data-icon="lucide:log-in"></span> Войти
+            </button>
+        </form>
+
+        <div class="relative my-6">
+            <div class="absolute inset-0 flex items-center">
+                <div class="w-full border-t border-gray-300 dark:border-gray-600"></div>
+            </div>
+            <div class="relative flex justify-center text-sm">
+                <span class="px-4 bg-[var(--neu-bg-primary)] dark:bg-[var(--neu-bg-primary)] text-gray-500">или войдите через</span>
+            </div>
+        </div>
+
+        <!-- Telegram Widget (оставлен как есть, он сам себя рендерит) -->
+        <div class="flex justify-center mb-3">
+            <script async
+                    src="https://telegram.org/js/telegram-widget.js?22"
+                    data-telegram-login="zubrtog_bot"
+                    data-size="large"
+                    data-onauth="onTelegramAuth(user)"
+                    data-request-access="write">
+            </script>
+        </div>
+
+        <p class="text-center text-xs text-gray-500 dark:text-gray-400">
+            Вход через Telegram доступен только для привязанных аккаунтов
+        </p>
+
+        <p class="text-center mt-6 text-sm">
+            Нет аккаунта?
+            <a href="{{ url_for('auth.register') }}" class="text-orange-500 hover:underline font-medium">Зарегистрируйтесь</a>
+        </p>
+
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+{{ super() }}
+<script>
+function onTelegramAuth(user) {
+    console.log('Telegram auth data:', user);
+
+    const telegramBtn = document.querySelector('.telegram-widget button');
+    if (telegramBtn) {
+        telegramBtn.disabled = true;
+        telegramBtn.innerHTML = '<span class="iconify animate-spin inline-block mr-1" data-icon="lucide:loader-2"></span> Вход...';
+    }
+
+    fetch('/api/telegram/widget-auth', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'X-CSRFToken': getCSRFToken()
+        },
+        body: JSON.stringify(user)
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            window.location.href = data.redirect || '/profile';
+        } else {
+            alert('Ошибка: ' + data.message);
+            if (telegramBtn) {
+                telegramBtn.disabled = false;
+                telegramBtn.innerHTML = 'Войти через Telegram';
+            }
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        alert('Ошибка при авторизации через Telegram');
+        if (telegramBtn) {
+            telegramBtn.disabled = false;
+            telegramBtn.innerHTML = 'Войти через Telegram';
+        }
+    });
+}
+
+function getCSRFToken() {
+    return document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') ||
+           document.querySelector('input[name="csrf_token"]')?.value;
+}
+</script>
+{% endblock %}

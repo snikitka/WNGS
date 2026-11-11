@@ -1,0 +1,28 @@
+
+{% extends "base.html" %}
+
+{% block title %}Ошибка доступа{% endblock %}
+
+{% block content %}
+<div class="container py-4 py-lg-5">
+    <div class="row justify-content-center">
+        <div class="col-12 col-lg-6">
+            <div class="auth-card text-center">
+                <div class="auth-header">
+                    <h2>Ошибка доступа</h2>
+                </div>
+                <div class="auth-body">
+                    <div class="alert alert-warning">
+                        <i class="fas fa-exclamation-triangle fa-2x mb-3"></i>
+                        <h4>Сначала заполните основную анкету</h4>
+                        <p class="mb-3">Дополнительная анкета доступна только после заполнения основной анкеты.</p>
+                        <a href="{{ url_for('profile') }}" class="btn btn-primary">
+                            <i class="fas fa-arrow-left"></i> Вернуться в профиль
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,333 @@
+{% extends "base.html" %}
+{% block title %}Предварительный список – Смена {{ shift_number }}{% endblock %}
+{% block content %}
+<div class="max-w-7xl mx-auto px-4 py-8">
+    <div class="flex flex-col sm:flex-row justify-between items-center mb-6 gap-4">
+        <h1 class="text-3xl md:text-4xl font-bold">{{ shift_number }} летняя смена (предварительный список)</h1>
+        <div class="flex flex-wrap gap-2">
+            <a href="{{ url_for('shifts_list') }}" class="neu-btn px-4 py-2 rounded-xl text-sm font-medium flex items-center gap-2">
+                <span class="iconify" data-icon="lucide:arrow-left"></span> Все смены
+            </a>
+            <a href="{{ url_for('shift_detail', shift_number=shift_number) }}" class="neu-btn px-4 py-2 rounded-xl text-sm font-medium flex items-center gap-2 border border-orange-500 text-orange-500">
+                Основной список
+            </a>
+            <button id="manualAddBtn" class="neu-btn px-4 py-2 rounded-xl text-sm font-medium flex items-center gap-2 text-green-500 border border-green-500">
+                <span class="iconify" data-icon="lucide:user-plus"></span> Добавить вручную
+            </button>
+        </div>
+    </div>
+
+    <div class="neu-raised rounded-2xl overflow-hidden">
+        <div class="p-4 border-b border-gray-200 dark:border-gray-700">
+            <h3 class="text-lg font-semibold">Участники предварительного списка</h3>
+        </div>
+        <div class="overflow-x-auto">
+            <table class="w-full text-sm">
+                <thead class="border-b border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800/50">
+                    <tr>
+                        <th class="py-3 px-4 text-left font-medium text-gray-600 dark:text-gray-300">ФИО</th>
+                        <th class="py-3 px-4 text-left font-medium text-gray-600 dark:text-gray-300">Username</th>
+                        <th class="py-3 px-4 text-left font-medium text-gray-600 dark:text-gray-300">Дата добавления</th>
+                        <th class="py-3 px-4 text-left font-medium text-gray-600 dark:text-gray-300">Добавил</th>
+                        <th class="py-3 px-4 text-left font-medium text-gray-600 dark:text-gray-300" width="200">Действия</th>
+                    </tr>
+                </thead>
+                <tbody id="participantsBody" class="divide-y divide-gray-200 dark:divide-gray-700">
+                    <tr><td colspan="5" class="py-8 text-center text-gray-500">Загрузка...</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- Модальное окно подтверждения переноса -->
+<div id="confirmMoveModal" class="hidden fixed inset-0 z-50 flex items-center justify-center">
+    <div class="absolute inset-0 bg-black/50 backdrop-blur-sm"></div>
+    <div class="relative neu-raised p-6 rounded-3xl max-w-md mx-4 w-full">
+        <h5 class="text-lg font-semibold mb-2">Подтверждение переноса</h5>
+        <p id="confirmMoveMessage" class="text-sm text-gray-600 dark:text-gray-300 mb-6"></p>
+        <div class="flex gap-3 justify-end">
+            <button onclick="document.getElementById('confirmMoveModal').classList.add('hidden')" class="py-2 px-4 rounded-xl border border-gray-300 dark:border-gray-600">Отмена</button>
+            <button id="confirmMoveBtn" class="py-2 px-4 rounded-xl text-white bg-gradient-to-br from-orange-500 to-orange-600">Перенести</button>
+        </div>
+    </div>
+</div>
+
+<!-- Модальное окно ПРЕДУПРЕЖДЕНИЯ root -->
+<div id="rootWarningModal" class="hidden fixed inset-0 z-50 flex items-center justify-center">
+    <div class="absolute inset-0 bg-black/50 backdrop-blur-sm"></div>
+    <div class="relative neu-raised p-6 rounded-3xl max-w-md mx-4 w-full border-2 border-red-500">
+        <h5 class="text-lg font-semibold text-red-500 flex items-center gap-2 mb-4">
+            <span class="iconify" data-icon="lucide:alert-triangle"></span> Действие над root-пользователем
+        </h5>
+        <p class="text-sm text-gray-600 dark:text-gray-300 mb-2">Вы собираетесь выполнить действие над root-пользователем.</p>
+        <p class="text-sm text-gray-600 dark:text-gray-300 mb-4">Пожалуйста, подтвердите, что вы осознаёте последствия.</p>
+        <div class="flex items-center gap-2 mb-4">
+            <input type="checkbox" id="rootConfirmCheck" class="w-4 h-4 rounded border-gray-300 dark:border-gray-600 text-red-500 focus:ring-red-500">
+            <label for="rootConfirmCheck" class="text-sm">Я понимаю, что делаю</label>
+        </div>
+        <div class="flex gap-3 justify-end">
+            <button onclick="document.getElementById('rootWarningModal').classList.add('hidden')" class="py-2 px-4 rounded-xl border border-gray-300 dark:border-gray-600">Отмена</button>
+            <button id="rootConfirmBtn" disabled class="py-2 px-4 rounded-xl text-white bg-red-500 disabled:opacity-50">Подтвердить</button>
+        </div>
+    </div>
+</div>
+
+<!-- Модальное окно ручного добавления -->
+<div id="manualAddModal" class="hidden fixed inset-0 z-50 flex items-center justify-center">
+    <div class="absolute inset-0 bg-black/50 backdrop-blur-sm"></div>
+    <div class="relative neu-raised p-6 rounded-3xl max-w-md mx-4 w-full">
+        <h5 class="text-lg font-semibold mb-4">Ручное добавление участника</h5>
+        <div class="mb-4">
+            <label class="block text-sm font-medium text-gray-600 dark:text-gray-300 mb-2">Введите имя или фамилию</label>
+            <input type="text" id="searchUserInput" placeholder="Иванов Иван" class="w-full px-4 py-3 rounded-xl neu-inset bg-transparent text-sm focus:outline-none focus:ring-2 focus:ring-orange-500">
+            <div id="searchResults" class="mt-2 max-h-48 overflow-y-auto space-y-1"></div>
+        </div>
+        <div id="selectedUserInfo" class="hidden p-3 bg-green-50 dark:bg-green-900/20 rounded-xl border-l-4 border-green-500 text-green-800 dark:text-green-200 mb-4">
+            Выбран: <strong id="selectedUserName"></strong>
+        </div>
+        <div class="flex gap-3 justify-end">
+            <button onclick="document.getElementById('manualAddModal').classList.add('hidden')" class="py-2 px-4 rounded-xl border border-gray-300 dark:border-gray-600">Отмена</button>
+            <button id="confirmManualAddBtn" disabled class="py-2 px-4 rounded-xl text-white bg-gradient-to-br from-green-500 to-green-600 disabled:opacity-50">Добавить</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    const shiftNumber = {{ shift_number }};
+    let selectedUserId = null;
+
+    function getCsrfToken() {
+        return document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
+    }
+
+    function loadParticipants() {
+        fetch(`/api/admin/preliminary-shifts/${shiftNumber}/participants`)
+            .then(r => r.json())
+            .then(data => {
+                if (data.success) renderTable(data.participants);
+                else document.getElementById('participantsBody').innerHTML = '<tr><td colspan="5" class="py-8 text-center text-red-500">Ошибка загрузки</td></tr>';
+            });
+    }
+
+    function renderTable(participants) {
+        const tbody = document.getElementById('participantsBody');
+        if (!participants.length) {
+            tbody.innerHTML = '<tr><td colspan="5" class="py-8 text-center text-gray-500">Нет участников в предварительном списке</td></tr>';
+            return;
+        }
+        let html = '';
+        participants.forEach(p => {
+            const isRoot = p.role === 'root';
+            const rowClass = isRoot ? 'bg-red-50 dark:bg-red-900/10' : '';
+            const rootBadge = isRoot ? ' <span class="inline-block px-2 py-0.5 rounded-full text-xs font-medium bg-red-100 dark:bg-red-900/50 text-red-700 dark:text-red-300 ml-1">root</span>' : '';
+            const viewLink = p.anketa_id
+                ? `<a href="/admin/anketa/${p.anketa_id}" target="_blank" class="neu-btn p-2 rounded-lg" title="Просмотр анкет"><span class="iconify" data-icon="lucide:eye"></span></a>`
+                : `<button class="neu-btn p-2 rounded-lg opacity-50 cursor-not-allowed" disabled title="Нет анкет"><span class="iconify" data-icon="lucide:eye-off"></span></button>`;
+
+            html += `<tr class="${rowClass} hover:bg-orange-50 dark:hover:bg-orange-900/10 transition-colors">
+                <td class="py-3 px-4">${escapeHtml(p.full_name)}${rootBadge}</td>
+                <td class="py-3 px-4 text-gray-500 dark:text-gray-400">@${escapeHtml(p.username)}</td>
+                <td class="py-3 px-4">${new Date(p.added_at).toLocaleString()}</td>
+                <td class="py-3 px-4">${escapeHtml(p.added_by || '—')}</td>
+                <td class="py-3 px-4">
+                    <div class="flex flex-wrap gap-2">
+                        ${viewLink}
+                        <button class="neu-btn p-2 rounded-lg text-blue-500 move-to-main-btn" data-user-id="${p.id}" title="В основной список">
+                            <span class="iconify" data-icon="lucide:arrow-right-circle"></span>
+                        </button>
+                        <button class="neu-btn p-2 rounded-lg text-red-500 remove-btn" data-user-id="${p.id}" title="Удалить">
+                            <span class="iconify" data-icon="lucide:trash-2"></span>
+                        </button>
+                    </div>
+                </td>
+            </tr>`;
+        });
+        tbody.innerHTML = html;
+
+        document.querySelectorAll('.move-to-main-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                const userId = this.dataset.userId;
+                const row = this.closest('tr');
+                const fullName = row.querySelector('td').textContent.trim();
+                document.getElementById('confirmMoveMessage').innerHTML =
+                    `Вы уверены, что хотите перенести пользователя <strong>${escapeHtml(fullName)}</strong> в основной список смены ${shiftNumber}?`;
+                document.getElementById('confirmMoveBtn').onclick = () => {
+                    document.getElementById('confirmMoveModal').classList.add('hidden');
+                    moveToMain(userId);
+                };
+                document.getElementById('confirmMoveModal').classList.remove('hidden');
+            });
+        });
+
+        document.querySelectorAll('.remove-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                const userId = this.dataset.userId;
+                if (confirm('Удалить пользователя из предварительного списка?')) {
+                    removeUser(userId);
+                }
+            });
+        });
+    }
+
+    function moveToMain(userId) {
+        fetch(`/api/admin/preliminary-shifts/${shiftNumber}/move-to-main`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'X-CSRFToken': getCsrfToken() },
+            body: JSON.stringify({ user_id: userId })
+        })
+        .then(r => r.json())
+        .then(data => {
+            if (data.success) {
+                showToast('Успех', data.message, 'success');
+                loadParticipants();
+            } else {
+                showToast('Ошибка', data.message, 'error');
+            }
+        })
+        .catch(() => showToast('Ошибка', 'Ошибка сети', 'error'));
+    }
+
+    function removeUser(userId) {
+        fetch(`/api/admin/preliminary-shifts/${shiftNumber}/remove-user`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'X-CSRFToken': getCsrfToken() },
+            body: JSON.stringify({ user_id: userId })
+        })
+        .then(r => r.json())
+        .then(data => {
+            if (data.success) {
+                showToast('Успех', data.message, 'success');
+                loadParticipants();
+            } else {
+                showToast('Ошибка', data.message, 'error');
+            }
+        })
+        .catch(() => showToast('Ошибка', 'Ошибка сети', 'error'));
+    }
+
+    const searchInput = document.getElementById('searchUserInput');
+    const searchResults = document.getElementById('searchResults');
+    const confirmManualAddBtn = document.getElementById('confirmManualAddBtn');
+    const selectedUserInfo = document.getElementById('selectedUserInfo');
+    const selectedUserName = document.getElementById('selectedUserName');
+
+    let searchTimeout;
+    searchInput.addEventListener('input', function() {
+        clearTimeout(searchTimeout);
+        const query = this.value.trim();
+        if (query.length < 2) {
+            searchResults.innerHTML = '';
+            clearSelection();
+            return;
+        }
+        searchTimeout = setTimeout(() => searchUsers(query), 400);
+    });
+
+    function searchUsers(query) {
+        fetch(`/api/admin/search-users?q=${encodeURIComponent(query)}`)
+            .then(r => r.json())
+            .then(data => {
+                if (data.success && data.users.length) {
+                    searchResults.innerHTML = data.users.map(u => {
+                        const isRoot = u.role === 'root';
+                        const itemClass = isRoot ? 'bg-red-50 dark:bg-red-900/20 border-l-4 border-red-500' : 'hover:bg-orange-50 dark:hover:bg-orange-900/20';
+                        const rootBadge = isRoot ? ' <span class="inline-block px-2 py-0.5 rounded-full text-xs font-medium bg-red-100 dark:bg-red-900/50 text-red-700 dark:text-red-300 ml-1">root</span>' : '';
+                        const fullInfo = `${escapeHtml(u.full_name)} (г. ${escapeHtml(u.city)}) @${escapeHtml(u.username)}${rootBadge}`;
+                        return `<button class="block w-full text-left px-4 py-2 rounded-lg text-sm ${itemClass} transition-colors" data-user-id="${u.id}" data-full-name="${escapeHtml(u.full_name)}" data-city="${escapeHtml(u.city)}" data-role="${u.role}">
+                            ${fullInfo}
+                        </button>`;
+                    }).join('');
+
+                    searchResults.querySelectorAll('button').forEach(item => {
+                        item.addEventListener('click', function() {
+                            const role = this.dataset.role;
+                            const fullName = this.dataset.fullName;
+                            const city = this.dataset.city;
+                            selectUser(this.dataset.userId, fullName, city, role);
+                        });
+                    });
+                } else {
+                    searchResults.innerHTML = '<div class="px-4 py-2 text-sm text-gray-500">Никого не найдено</div>';
+                    clearSelection();
+                }
+            });
+    }
+
+    function selectUser(userId, fullName, city, role) {
+        selectedUserId = userId;
+        let info = `${fullName} (г. ${city})`;
+        if (role === 'root') {
+            info += ' <span class="inline-block px-2 py-0.5 rounded-full text-xs font-medium bg-red-100 dark:bg-red-900/50 text-red-700 dark:text-red-300 ml-1">root</span>';
+        }
+        selectedUserName.innerHTML = info;
+        selectedUserInfo.classList.remove('hidden');
+        confirmManualAddBtn.disabled = false;
+        searchResults.innerHTML = '';
+    }
+
+    function clearSelection() {
+        selectedUserId = null;
+        selectedUserInfo.classList.add('hidden');
+        confirmManualAddBtn.disabled = true;
+    }
+
+    document.getElementById('manualAddBtn').addEventListener('click', () => {
+        searchInput.value = '';
+        searchResults.innerHTML = '';
+        clearSelection();
+        document.getElementById('manualAddModal').classList.remove('hidden');
+    });
+
+    confirmManualAddBtn.addEventListener('click', function() {
+        if (!selectedUserId) return;
+        fetch(`/api/admin/preliminary-shifts/${shiftNumber}/add-user`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'X-CSRFToken': getCsrfToken() },
+            body: JSON.stringify({ user_id: parseInt(selectedUserId) })
+        })
+        .then(r => r.json())
+        .then(data => {
+            if (data.success) {
+                document.getElementById('manualAddModal').classList.add('hidden');
+                showToast('Успех', data.message, 'success');
+                loadParticipants();
+            } else {
+                alert('Ошибка: ' + data.message);
+            }
+        })
+        .catch(() => alert('Ошибка сети'));
+    });
+
+    // Закрытие модалок по клику на фон
+    document.querySelectorAll('[id$="Modal"]').forEach(modal => {
+        modal.querySelector('.absolute.inset-0').addEventListener('click', () => modal.classList.add('hidden'));
+    });
+
+    function escapeHtml(str) { return str ? str.replace(/[&<>]/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;'}[m])) : ''; }
+
+    function showToast(title, msg, type) {
+        const container = document.getElementById('toast-container') || (() => {
+            const d = document.createElement('div');
+            d.id = 'toast-container';
+            d.style.cssText = 'position:fixed;bottom:20px;right:20px;z-index:9999';
+            document.body.appendChild(d);
+            return d;
+        })();
+        const toast = document.createElement('div');
+        const colors = {
+            success: 'bg-green-500',
+            error: 'bg-red-500',
+            danger: 'bg-red-500',
+            warning: 'bg-yellow-500',
+            info: 'bg-blue-500'
+        };
+        toast.className = `${colors[type] || 'bg-gray-500'} text-white px-4 py-3 rounded-xl shadow-lg mb-2 flex items-center justify-between`;
+        toast.innerHTML = `<span>${title}: ${msg}</span><button onclick="this.parentElement.remove()" class="ml-4 text-white/80 hover:text-white"><span class="iconify" data-icon="lucide:x"></span></button>`;
+        container.appendChild(toast);
+        setTimeout(() => toast.remove(), 3000);
+    }
+
+    loadParticipants();
+</script>
+{% endblock %}

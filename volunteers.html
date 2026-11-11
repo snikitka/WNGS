@@ -1,0 +1,354 @@
+{% extends "base.html" %}
+
+{% block title %}Все волонтёры — Волонтёрский отряд «Крылья»{% endblock %}
+
+{% block content %}
+<div class="container py-4 py-lg-5">
+    <div class="row">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h1 class="page-title mb-0">Крылья</h1>
+                <a href="{{ url_for('about') }}" class="btn btn-outline-light">
+                    <i class="fas fa-arrow-left me-2"></i>Крылья сейчас
+                </a>
+            </div>
+
+            <div class="content-card p-4 mb-4">
+                <div class="row g-3 align-items-end">
+                    <div class="col-md-4">
+                        <label for="searchInput" class="form-label fw-bold">
+                            <i class="fas fa-search me-1"></i>Поиск по имени
+                        </label>
+                        <input type="text" class="form-control" id="searchInput" placeholder="Например, Варя">
+                    </div>
+                    <div class="col-md-3">
+                        <label for="sortSelect" class="form-label fw-bold">
+                            <i class="fas fa-sort-alpha-down me-1"></i>Сортировка
+                        </label>
+                        <select class="form-select" id="sortSelect">
+                            <option value="name_asc">А–Я</option>
+                            <option value="name_desc">Я–А</option>
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <label for="perPageSelect" class="form-label fw-bold">
+                            <i class="fas fa-list me-1"></i>На странице
+                        </label>
+                        <select class="form-select" id="perPageSelect">
+                            <option value="20">20</option>
+                            <option value="50">50</option>
+                            <option value="100">100</option>
+                            <option value="500">500</option>
+                            <option value="-1">Все</option>
+                        </select>
+                    </div>
+                    <div class="col-md-2">
+                        <button class="btn btn-outline-secondary w-100" id="resetBtn">
+                            <i class="fas fa-undo-alt me-2"></i>Сброс
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div id="infoContainer" class="mb-2 text-white-50 small">
+
+            </div>
+
+            <div id="volunteersList" class="content-card p-0">
+
+            </div>
+
+            <nav id="paginationContainer" class="mt-4 d-none" aria-label="Навигация по страницам">
+                <ul class="pagination justify-content-center flex-wrap">
+
+                </ul>
+            </nav>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const searchInput = document.getElementById('searchInput');
+    const sortSelect = document.getElementById('sortSelect');
+    const perPageSelect = document.getElementById('perPageSelect');
+    const resetBtn = document.getElementById('resetBtn');
+    const listContainer = document.getElementById('volunteersList');
+    const infoContainer = document.getElementById('infoContainer');
+    const paginationContainer = document.getElementById('paginationContainer');
+
+    let currentSearch = '';
+    let currentSort = 'name_asc';
+    let currentPerPage = 20;
+    let currentPage = 1;
+    let totalPages = 1;
+    let totalItems = 0;
+
+    async function loadVolunteers(showWarning = false) {
+        if (currentPerPage === -1 && !showWarning) {
+            if (!confirm('Вы действительно хотите загрузить всех волонтёров? Это может занять некоторое время и создать нагрузку на браузер.')) {
+                perPageSelect.value = '20';
+                currentPerPage = 20;
+                loadVolunteers(true);
+                return;
+            }
+        }
+
+        listContainer.innerHTML = '<div class="text-center py-5"><div class="spinner-border text-primary" role="status"><span class="visually-hidden">Загрузка...</span></div></div>';
+        paginationContainer.classList.add('d-none');
+
+        try {
+            const params = new URLSearchParams({
+                search: currentSearch,
+                sort: currentSort,
+                page: currentPage,
+                per_page: currentPerPage
+            });
+            const response = await fetch(`/api/volunteers?${params}`);
+            const data = await response.json();
+
+            if (data.success) {
+                totalPages = data.total_pages;
+                totalItems = data.total;
+                renderVolunteers(data.volunteers);
+                renderPagination();
+                updateInfo();
+            } else {
+                listContainer.innerHTML = '<div class="alert alert-danger m-3">Ошибка загрузки данных</div>';
+            }
+        } catch (error) {
+            listContainer.innerHTML = '<div class="alert alert-danger m-3">Ошибка соединения</div>';
+        }
+    }
+
+    function renderVolunteers(volunteers) {
+    if (!volunteers.length) {
+        listContainer.innerHTML = `
+            <div class="text-center py-5">
+                <i class="fas fa-users-slash fa-3x text-muted mb-3"></i>
+                <p class="text-muted">Ничего не найдено</p>
+            </div>
+        `;
+        return;
+    }
+
+    let html = '<div class="list-group list-group-flush">';
+    volunteers.forEach(v => {
+        const hasAll = v.photo_url && v.description && v.shifts;
+        const hasInstagram = v.instagram_url;
+
+        // Собираем иконки
+        let icons = '';
+        if (hasAll) {
+            icons += '<i class="fas fa-check-circle text-success ms-2" title="Полный профиль"></i>';
+        }
+        if (hasInstagram) {
+            icons += '<i class="fab fa-instagram text-warning ms-2" title="Есть Instagram"></i>';
+        }
+
+        html += `
+            <a href="/volunteer/${v.id}" class="list-group-item list-group-item-action py-3 px-4 d-flex align-items-center">
+                <span class="fw-medium fs-5">${escapeHtml(v.full_name)}</span>
+                ${icons}
+            </a>
+        `;
+    });
+    html += '</div>';
+    listContainer.innerHTML = html;
+}
+
+    function renderPagination() {
+        if (totalPages <= 1) {
+            paginationContainer.classList.add('d-none');
+            return;
+        }
+
+        paginationContainer.classList.remove('d-none');
+        let ul = paginationContainer.querySelector('ul');
+        if (!ul) {
+            ul = document.createElement('ul');
+            ul.className = 'pagination justify-content-center flex-wrap';
+            paginationContainer.appendChild(ul);
+        }
+        ul.innerHTML = '';
+
+        const prevLi = document.createElement('li');
+        prevLi.className = `page-item ${currentPage === 1 ? 'disabled' : ''}`;
+        prevLi.innerHTML = `<a class="page-link" href="#" aria-label="Предыдущая" data-page="${currentPage - 1}"><span aria-hidden="true">&laquo;</span></a>`;
+        ul.appendChild(prevLi);
+
+        let start = Math.max(1, currentPage - 2);
+        let end = Math.min(totalPages, currentPage + 2);
+        if (end - start < 4) {
+            if (start === 1) {
+                end = Math.min(totalPages, start + 4);
+            } else if (end === totalPages) {
+                start = Math.max(1, end - 4);
+            }
+        }
+        for (let i = start; i <= end; i++) {
+            const li = document.createElement('li');
+            li.className = `page-item ${i === currentPage ? 'active' : ''}`;
+            li.innerHTML = `<a class="page-link" href="#" data-page="${i}">${i}</a>`;
+            ul.appendChild(li);
+        }
+
+        const nextLi = document.createElement('li');
+        nextLi.className = `page-item ${currentPage === totalPages ? 'disabled' : ''}`;
+        nextLi.innerHTML = `<a class="page-link" href="#" aria-label="Следующая" data-page="${currentPage + 1}"><span aria-hidden="true">&raquo;</span></a>`;
+        ul.appendChild(nextLi);
+
+        ul.querySelectorAll('.page-link').forEach(link => {
+            link.addEventListener('click', function(e) {
+                e.preventDefault();
+                const page = parseInt(this.dataset.page);
+                if (!isNaN(page) && page !== currentPage) {
+                    currentPage = page;
+                    loadVolunteers();
+                    // Прокрутка вверх
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                }
+            });
+        });
+    }
+
+    function updateInfo() {
+        if (totalItems === 0) {
+            infoContainer.innerHTML = '';
+            return;
+        }
+        let start = (currentPage - 1) * currentPerPage + 1;
+        let end = Math.min(currentPage * currentPerPage, totalItems);
+        if (currentPerPage === -1) {
+            start = 1;
+            end = totalItems;
+        }
+        infoContainer.innerHTML = `Показано ${start}–${end} из ${totalItems} волонтёров`;
+    }
+
+    function escapeHtml(text) {
+        if (!text) return '';
+        const div = document.createElement('div');
+        div.textContent = text;
+        return div.innerHTML;
+    }
+
+    function resetPageAndLoad() {
+        currentPage = 1;
+        loadVolunteers();
+    }
+
+    searchInput.addEventListener('input', function(e) {
+        currentSearch = e.target.value.trim();
+        resetPageAndLoad();
+    });
+
+    sortSelect.addEventListener('change', function(e) {
+        currentSort = e.target.value;
+        resetPageAndLoad();
+    });
+
+    perPageSelect.addEventListener('change', function(e) {
+        const newPerPage = parseInt(e.target.value);
+        currentPerPage = newPerPage;
+        resetPageAndLoad();
+    });
+
+    resetBtn.addEventListener('click', function() {
+        searchInput.value = '';
+        sortSelect.value = 'name_asc';
+        perPageSelect.value = '20';
+        currentSearch = '';
+        currentSort = 'name_asc';
+        currentPerPage = 20;
+        currentPage = 1;
+        loadVolunteers();
+    });
+
+
+    loadVolunteers();
+});
+</script>
+
+<style>
+/* Стили для элементов списка */
+.list-group-item {
+    display: flex;
+    align-items: center;
+    border: none;
+    border-bottom: 1px solid rgba(0,0,0,0.05);
+    color: #2c3e50;
+    transition: all 0.2s;
+    background-color: transparent;
+}
+.list-group-item:hover {
+    background-color: rgba(52,152,219,0.05);
+    color: #2980b9;
+    padding-left: 2rem !important;
+}
+.list-group-item:last-child {
+    border-bottom: none;
+}
+
+/* Иконки: размер и дополнительный отступ */
+.fa-check-circle.text-success,
+.fa-instagram.text-warning {
+    font-size: 1.2rem;
+    vertical-align: middle;
+    filter: drop-shadow(0 2px 2px rgba(0,0,0,0.1));
+}
+
+/* Цвет для оранжевой иконки Instagram (можно настроить ярче) */
+.text-warning {
+    color: #f39c12 !important;
+}
+#volunteersList .list-group-item {
+    border: none;
+    border-bottom: 1px solid rgba(0,0,0,0.05);
+    color: #2c3e50;
+    transition: all 0.2s;
+    background-color: transparent;
+}
+#volunteersList .list-group-item:hover {
+    background-color: rgba(52,152,219,0.05);
+    color: #2980b9;
+    padding-left: 2rem !important;
+}
+#volunteersList .list-group-item:last-child {
+    border-bottom: none;
+}
+
+.content-card.p-0 {
+    overflow: hidden;
+}
+
+
+.pagination {
+    gap: 5px;
+}
+.page-link {
+    border-radius: 8px;
+    color: var(--primary-color);
+    border: none;
+    background: rgba(255,255,255,0.9);
+    padding: 0.5rem 1rem;
+    transition: all 0.2s;
+}
+.page-link:hover {
+    background: white;
+    color: #2980b9;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+}
+.page-item.active .page-link {
+    background: var(--primary-color);
+    border-color: var(--primary-color);
+    color: white;
+}
+.page-item.disabled .page-link {
+    background: rgba(255,255,255,0.5);
+    color: #6c757d;
+    pointer-events: none;
+}
+</style>
+{% endblock %}

@@ -1,0 +1,238 @@
+{% extends "base.html" %}
+
+{% block title %}Смена {{ shift_number }} летняя{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto px-4 py-8">
+    <!-- Заголовок и кнопки действий -->
+    <div class="flex flex-col sm:flex-row justify-between items-center mb-8 gap-4">
+        <h1 class="text-3xl md:text-4xl font-bold">{{ shift_number }} летняя смена</h1>
+        <div class="flex flex-wrap gap-2">
+            <a href="{{ url_for('shifts_list') }}" class="neu-btn px-4 py-2 rounded-xl text-sm font-medium">
+                <span class="iconify mr-1" data-icon="lucide:arrow-left"></span> К списку смен
+            </a>
+            <a href="{{ url_for('export_shift_table', shift_number=shift_number) }}" target="_blank" class="neu-btn px-4 py-2 rounded-xl text-sm font-medium text-white bg-gradient-to-br from-orange-500 to-orange-600">
+                <span class="iconify mr-1" data-icon="lucide:table"></span> Сформировать таблицу
+            </a>
+            <button onclick="generateShareLink()" class="neu-btn px-4 py-2 rounded-xl text-sm font-medium text-blue-500 border border-blue-500 hover:bg-blue-50 dark:hover:bg-blue-900/30">
+                <span class="iconify mr-1" data-icon="lucide:link"></span> Получить ссылку
+            </button>
+        </div>
+    </div>
+
+    <!-- Таблица участников -->
+    <div class="neu-raised rounded-2xl overflow-hidden">
+        <div class="overflow-x-auto">
+            <table class="w-full text-sm">
+                <thead class="border-b border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800/50">
+                    <tr>
+                        <th class="py-3 px-4 text-left font-medium text-gray-600 dark:text-gray-300">ФИО</th>
+                        <th class="py-3 px-4 text-left font-medium text-gray-600 dark:text-gray-300">Дата добавления</th>
+                        <th class="py-3 px-4 text-left font-medium text-gray-600 dark:text-gray-300">Добавил</th>
+                        <th class="py-3 px-4 text-left font-medium text-gray-600 dark:text-gray-300">Действия</th>
+                    </tr>
+                </thead>
+                <tbody id="participantsBody" class="divide-y divide-gray-200 dark:divide-gray-700">
+                    <tr><td colspan="4" class="text-center py-8 text-gray-500">Загрузка...</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- Модальное окно просмотра информации -->
+<div id="userInfoModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4">
+    <div class="absolute inset-0 bg-black/50 backdrop-blur-sm" onclick="closeModal('userInfoModal')"></div>
+    <div class="relative neu-raised rounded-2xl overflow-hidden max-w-2xl w-full max-h-[90vh] flex flex-col">
+        <div class="flex justify-between items-center p-4 border-b border-gray-200 dark:border-gray-700">
+            <h5 class="text-lg font-semibold">Информация о пользователе</h5>
+            <button onclick="closeModal('userInfoModal')" class="p-1 rounded-lg hover:bg-gray-200 dark:hover:bg-gray-700 transition">
+                <span class="iconify text-xl" data-icon="lucide:x"></span>
+            </button>
+        </div>
+        <div class="p-4 overflow-y-auto flex-1" id="userInfoModalBody">Загрузка...</div>
+        <div class="p-4 border-t border-gray-200 dark:border-gray-700">
+            <button onclick="closeModal('userInfoModal')" class="neu-btn px-4 py-2 rounded-xl text-sm w-full">Закрыть</button>
+        </div>
+    </div>
+</div>
+
+<!-- Модальное окно для отображения сгенерированной ссылки -->
+<div id="shareLinkModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4">
+    <div class="absolute inset-0 bg-black/50 backdrop-blur-sm" onclick="closeModal('shareLinkModal')"></div>
+    <div class="relative neu-raised rounded-2xl p-6 max-w-md w-full">
+        <h5 class="text-lg font-semibold mb-2">Одноразовая ссылка</h5>
+        <p class="text-sm text-gray-500 dark:text-gray-400 mb-4">Ссылка действительна <strong>7 дней</strong> и может быть использована только <strong>один раз</strong>.</p>
+        <div class="flex gap-2">
+            <input type="text" id="shareLinkInput" class="flex-1 px-4 py-2 rounded-xl neu-inset bg-transparent text-sm" readonly>
+            <button onclick="copyShareLink()" class="neu-btn px-4 py-2 rounded-xl text-sm text-white bg-gradient-to-br from-orange-500 to-orange-600">Копировать</button>
+        </div>
+        <button onclick="closeModal('shareLinkModal')" class="neu-btn px-4 py-2 rounded-xl text-sm w-full mt-4">Закрыть</button>
+    </div>
+</div>
+
+<script>
+    const shiftNumber = {{ shift_number }};
+    function getCsrfToken() { return document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || ''; }
+
+    function closeModal(id) {
+        document.getElementById(id).classList.add('hidden');
+    }
+
+    function loadParticipants() {
+        fetch(`/api/shifts/${shiftNumber}/participants`)
+            .then(r => r.json())
+            .then(data => {
+                if (data.success) renderTable(data.participants);
+                else document.getElementById('participantsBody').innerHTML = '<tr><td colspan="4" class="text-center py-8 text-red-500">Ошибка загрузки</td></tr>';
+            });
+    }
+
+    function renderTable(participants) {
+        const tbody = document.getElementById('participantsBody');
+        if (!participants.length) {
+            tbody.innerHTML = '<tr><td colspan="4" class="text-center py-8 text-gray-500">Нет участников</td></tr>';
+            return;
+        }
+        let html = '';
+        participants.forEach(p => {
+            html += `<tr class="hover:bg-orange-50 dark:hover:bg-orange-900/10 transition-colors">
+                <td class="py-3 px-4">${escapeHtml(p.full_name)}</td>
+                <td class="py-3 px-4">${new Date(p.added_at).toLocaleString()}</td>
+                <td class="py-3 px-4">${escapeHtml(p.added_by || '—')}</td>
+                <td class="py-3 px-4">
+                    <button onclick="showUserInfo(${p.id})" class="neu-btn px-3 py-1 rounded-lg text-sm mr-2">
+                        <span class="iconify" data-icon="lucide:eye"></span> Просмотр
+                    </button>
+                    <button onclick="removeParticipant(${p.id})" class="neu-btn px-3 py-1 rounded-lg text-sm text-red-500">
+                        <span class="iconify" data-icon="lucide:trash-2"></span> Удалить
+                    </button>
+                </td>
+            </tr>`;
+        });
+        tbody.innerHTML = html;
+    }
+
+    function showUserInfo(userId) {
+        const modalBody = document.getElementById('userInfoModalBody');
+        modalBody.innerHTML = '<div class="flex justify-center py-8"><span class="iconify animate-spin text-2xl text-gray-400" data-icon="lucide:loader-2"></span></div>';
+        document.getElementById('userInfoModal').classList.remove('hidden');
+        fetch(`/api/approved-users/${userId}`)
+            .then(r => r.json())
+            .then(data => {
+                if (data.success) renderUserInfoModal(data.user);
+                else modalBody.innerHTML = '<div class="p-4 bg-red-50 dark:bg-red-900/20 rounded-xl border-l-4 border-red-500 text-red-600">Ошибка загрузки данных</div>';
+            });
+    }
+
+    function renderUserInfoModal(user) {
+        const main = user.main_anketa || {};
+        const files = user.second_files || {};
+        const third = user.third_anketa || {};
+        const fourth = user.fourth_anketa || {};
+        const scores = user.scores || {};
+
+        const renderFiles = (urls, icon, label) => {
+            if (!urls || !urls.length) return '';
+            return urls.map(url => `<a href="${escapeHtml(url)}" target="_blank" class="inline-block mr-2 mb-2 text-sm text-orange-500 hover:underline"><span class="iconify mr-1" data-icon="${icon}"></span>${label}</a>`).join('');
+        };
+
+        let html = `
+            <div class="space-y-4">
+                <div class="pb-4 border-b border-gray-200 dark:border-gray-700">
+                    <h6 class="font-semibold text-orange-500 mb-2">Основная информация</h6>
+                    <p><strong>ФИО:</strong> ${escapeHtml(user.full_name)}</p>
+                    <p><strong>Город:</strong> ${escapeHtml(user.city || '—')}</p>
+                    <p><strong>UID:</strong> ${escapeHtml(user.uid)}</p>
+                    <p><strong>Дата анкеты:</strong> ${new Date(user.submitted_at).toLocaleString()}</p>
+                </div>
+                <div class="pb-4 border-b border-gray-200 dark:border-gray-700">
+                    <h6 class="font-semibold text-orange-500 mb-2">Основная анкета</h6>
+                    <p><strong>Был в Зубренке:</strong> ${main.was_in_zubrenok === 'yes' ? 'Да' : 'Нет'}</p>
+                    ${main.was_in_zubrenok === 'yes' ? `<p><strong>Кол-во посещений:</strong> ${escapeHtml(main.zubrenok_visits || '')}</p>` : ''}
+                    <p><strong>Место учебы:</strong> ${escapeHtml(main.education_place || '')}</p>
+                    <p><strong>Класс:</strong> ${escapeHtml(main.finished_class || '')}</p>
+                    <p><strong>Telegram:</strong> ${escapeHtml(main.telegram_nick || '')}</p>
+                    <p><strong>Телефон:</strong> ${escapeHtml(main.phone || '')}</p>
+                    <p><strong>Дата рождения:</strong> ${escapeHtml(main.birth_date || '')}</p>
+                    <p><strong>Полных лет:</strong> ${escapeHtml(main.full_years || '')}</p>
+                    <p><strong>ФИО родителя:</strong> ${escapeHtml(main.parent_name || '')}</p>
+                    <p><strong>Телефон родителя:</strong> ${escapeHtml(main.parent_phone || '')}</p>
+                    <p><strong>Желаемая смена:</strong> ${escapeHtml(main.desired_shifts || '')}</p>
+                    <p><strong>Смена для второго раза:</strong> ${escapeHtml(main.second_time_shifts || '')}</p>
+                    <p><strong>Рекомендатели:</strong> ${escapeHtml(main.recommenders || '')}</p>
+                    <p><strong>Доп. информация:</strong> ${escapeHtml(main.additional_info || '')}</p>
+                </div>
+                <div class="pb-4 border-b border-gray-200 dark:border-gray-700">
+                    <h6 class="font-semibold text-orange-500 mb-2">Анкета 2 (характеристика, дипломы, фото)</h6>
+                    ${files.characteristic_url ? `<p><strong>Характеристика:</strong> <a href="${escapeHtml(files.characteristic_url)}" target="_blank" class="text-orange-500 hover:underline"><span class="iconify mr-1" data-icon="lucide:file-text"></span> Скачать</a></p>` : '<p><em>Не загружена</em></p>'}
+                    <p><strong>Дипломы/грамоты:</strong> ${renderFiles(files.diplomas_urls, 'lucide:award', 'Диплом') || '<em>нет</em>'}</p>
+                    <p><strong>Фото:</strong> ${renderFiles(files.photo_urls, 'lucide:image', 'Фото') || '<em>нет</em>'}</p>
+                    <div><strong>Оценки:</strong> <span class="px-2 py-1 rounded bg-gray-100 dark:bg-gray-700 text-xs">Б1: ${scores.second?.ball_1 ?? '—'}</span> <span class="px-2 py-1 rounded bg-gray-100 dark:bg-gray-700 text-xs">Б2: ${scores.second?.ball_2 ?? '—'}</span> <span class="px-2 py-1 rounded bg-gray-100 dark:bg-gray-700 text-xs">Б3: ${scores.second?.ball_3 ?? '—'}</span></div>
+                </div>
+                <div class="pb-4 border-b border-gray-200 dark:border-gray-700">
+                    <h6 class="font-semibold text-orange-500 mb-2">Анкета 3 (задание)</h6>
+                    <div class="p-2 rounded bg-gray-100 dark:bg-gray-700">${escapeHtml(third.question_1 || 'Не заполнено')}</div>
+                    <div class="mt-2"><strong>Оценка:</strong> <span class="px-2 py-1 rounded bg-gray-100 dark:bg-gray-700 text-xs">${scores.third?.ball_1 ?? '—'}</span></div>
+                </div>
+                <div class="pb-4 border-b border-gray-200 dark:border-gray-700">
+                    <h6 class="font-semibold text-orange-500 mb-2">Анкета 4 (сочинение)</h6>
+                    <div class="p-2 rounded bg-gray-100 dark:bg-gray-700 whitespace-pre-wrap">${escapeHtml(fourth.essay || 'Не заполнено')}</div>
+                    <div class="mt-2"><strong>Оценки:</strong> <span class="px-2 py-1 rounded bg-gray-100 dark:bg-gray-700 text-xs">Б1: ${scores.fourth?.ball_1 ?? '—'}</span> <span class="px-2 py-1 rounded bg-gray-100 dark:bg-gray-700 text-xs">Б2: ${scores.fourth?.ball_2 ?? '—'}</span> <span class="px-2 py-1 rounded bg-gray-100 dark:bg-gray-700 text-xs">Б3: ${scores.fourth?.ball_3 ?? '—'}</span> <span class="px-2 py-1 rounded bg-gray-100 dark:bg-gray-700 text-xs">Б4: ${scores.fourth?.ball_4 ?? '—'}</span></div>
+                </div>
+            </div>
+        `;
+        document.getElementById('userInfoModalBody').innerHTML = html;
+    }
+
+    function removeParticipant(userId) {
+        if (!confirm('Удалить участника из смены?')) return;
+        fetch(`/api/shifts/${shiftNumber}/participants/${userId}`, { method: 'DELETE', headers: { 'X-CSRFToken': getCsrfToken() } })
+            .then(r => r.json())
+            .then(data => { if (data.success) { loadParticipants(); showToast('Успех', data.message, 'success'); } else showToast('Ошибка', data.message, 'danger'); });
+    }
+
+    function escapeHtml(str) { if (!str) return ''; return str.replace(/[&<>]/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;'}[m])); }
+
+    function showToast(title, msg, type) {
+        const colors = { success: 'from-green-500 to-green-600', danger: 'from-red-500 to-red-600', info: 'from-blue-500 to-blue-600' };
+        const container = document.getElementById('toast-container') || (() => {
+            const d = document.createElement('div'); d.id = 'toast-container'; d.style.cssText = 'position:fixed;bottom:20px;right:20px;z-index:9999'; document.body.appendChild(d); return d;
+        })();
+        const toast = document.createElement('div');
+        toast.className = `bg-gradient-to-br ${colors[type] || colors.info} text-white px-4 py-3 rounded-xl shadow-lg mb-2 flex items-center justify-between`;
+        toast.innerHTML = `<span>${title}: ${msg}</span><button class="ml-3 text-white/70 hover:text-white" onclick="this.parentElement.remove()"><span class="iconify" data-icon="lucide:x"></span></button>`;
+        container.appendChild(toast);
+        setTimeout(() => toast.remove(), 5000);
+    }
+
+    loadParticipants();
+
+    function generateShareLink() {
+        fetch(`/api/admin/shifts/${shiftNumber}/generate-link`, {
+            method: 'POST',
+            headers: { 'X-CSRFToken': getCsrfToken() }
+        })
+        .then(r => r.json())
+        .then(data => {
+            if (data.success) {
+                document.getElementById('shareLinkInput').value = data.link;
+                document.getElementById('shareLinkModal').classList.remove('hidden');
+            } else {
+                showToast('Ошибка', data.message, 'danger');
+            }
+        })
+        .catch(err => {
+            console.error(err);
+            showToast('Ошибка', 'Не удалось сгенерировать ссылку', 'danger');
+        });
+    }
+
+    function copyShareLink() {
+        const input = document.getElementById('shareLinkInput');
+        input.select();
+        document.execCommand('copy');
+        showToast('Успех', 'Ссылка скопирована в буфер обмена', 'success');
+    }
+</script>
+{% endblock %}

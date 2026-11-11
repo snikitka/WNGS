@@ -1,0 +1,501 @@
+{% extends "base.html" %}
+
+{% block title %}Мой профиль – Волонтерский отряд «Крылья»{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto px-4 py-8">
+    <!-- Профиль -->
+    <div class="neu-raised p-6 md:p-8 rounded-3xl mb-8">
+        <h3 class="text-2xl font-semibold mb-6 flex items-center gap-2">
+            <span class="iconify" data-icon="lucide:user-circle"></span>
+            Мой профиль
+        </h3>
+        <div class="flex flex-col md:flex-row items-center gap-6">
+            <!-- Аватар (всегда по центру) -->
+            <div class="flex-shrink-0 text-center w-full md:w-auto flex flex-col items-center">
+                {% if current_user.telegram_photo_url %}
+                <img src="{{ current_user.telegram_photo_url }}" alt="Аватар"
+                     class="w-24 h-24 md:w-32 md:h-32 rounded-full object-cover border-4 border-orange-500 shadow-lg"
+                     onerror="this.onerror=null; this.src='https://ui-avatars.com/api/?name={{ current_user.username }}&background=random&color=fff&size=150';">
+                {% else %}
+                <div class="w-24 h-24 md:w-32 md:h-32 rounded-full bg-gradient-to-br from-orange-500 to-orange-600 text-white flex items-center justify-center text-3xl font-bold shadow-lg">
+                    {{ (current_user.first_name[0] if current_user.first_name else '') + (current_user.last_name[0] if current_user.last_name else '') or current_user.username[:2].upper() }}
+                </div>
+                {% endif %}
+                {% if current_user.telegram_linked %}
+                <p class="text-green-500 text-sm mt-2 flex items-center justify-center gap-1">
+                    <span class="iconify" data-icon="lucide:check-circle"></span> Telegram привязан
+                </p>
+                {% endif %}
+            </div>
+
+            <!-- Информация -->
+            <div class="flex-1 text-center md:text-left">
+                <div class="flex flex-col sm:flex-row sm:items-center gap-2 mb-2 justify-center md:justify-start">
+                    <h2 class="text-2xl font-bold">{{ current_user.first_name }} {{ current_user.last_name }}</h2>
+                    <span id="verificationBadge" class="hidden">
+                        <span class="px-2 py-1 rounded-full text-xs font-medium bg-green-100 dark:bg-green-900/50 text-green-700 dark:text-green-300">Аккаунт верифицирован</span>
+                    </span>
+                    {% if current_user.role == 'ice' %}
+                    <span class="px-2 py-1 rounded-full text-xs font-medium bg-blue-100 dark:bg-blue-900/50 text-blue-700 dark:text-blue-300">Аккаунт заморожен</span>
+                    {% endif %}
+                </div>
+                <p class="text-gray-500 dark:text-gray-400">@{{ current_user.username }}</p>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-4">
+                    <div>
+                        <span class="text-sm text-gray-500">Город:</span>
+                        <span class="font-medium">{{ current_user.city }}</span>
+                    </div>
+                    <div>
+                        <span class="text-sm text-gray-500">Регистрация:</span>
+                        <span class="font-medium">{{ current_user.created_at.strftime('%d.%m.%Y') }}</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Основной статус (смены/отказ/проверка) -->
+    {% if first_stage_status == 'approved' %}
+        {% if user_shift_numbers %}
+        <div class="neu-raised p-6 rounded-2xl mb-8 text-center bg-green-50 dark:bg-green-900/20">
+            <div class="flex flex-col items-center">
+                <span class="iconify text-6xl text-green-500 mb-4" data-icon="lucide:check-circle"></span>
+                <h3 class="text-xl font-bold">Поздравляем!</h3>
+                <p class="text-gray-600 dark:text-gray-300 mt-2">
+                    Вы прошли все задания и зачислены на смен{% if user_shift_numbers|length == 1 %}у{% else %}ы{% endif %}:
+                    {% for sn in user_shift_numbers %}{{ sn }}{% if not loop.last %}, {% endif %}{% endfor %} летняя.<br>С вами свяжутся в ближайшее время.
+                </p>
+            </div>
+        </div>
+        {% else %}
+        <div class="neu-raised p-6 rounded-2xl mb-8 text-center bg-blue-50 dark:bg-blue-900/20">
+            <div class="flex flex-col items-center">
+                <span class="iconify text-6xl text-blue-500 mb-4" data-icon="lucide:check-circle"></span>
+                <h3 class="text-xl font-bold">Внимание!</h3>
+                <p class="text-gray-600 dark:text-gray-300 mt-2">Вы зачислены в резерв. Если появятся места, с вами свяжутся</p>
+            </div>
+        </div>
+        {% endif %}
+    {% elif first_stage_status == 'rejected' %}
+    <div class="neu-raised p-6 rounded-2xl mb-8 text-center bg-red-50 dark:bg-red-900/20">
+        <div class="flex flex-col items-center">
+            <span class="iconify text-6xl text-red-500 mb-4" data-icon="lucide:x-circle"></span>
+            <h3 class="text-xl font-bold">К сожалению, вы не прошли</h3>
+            <p class="text-gray-600 dark:text-gray-300 mt-2">Ждем вас в следующем году</p>
+            {% if rejection_reason %}
+            <div class="mt-4 p-4 bg-white dark:bg-gray-700 rounded-xl text-left w-full max-w-md">
+                <strong>Причина отказа:</strong><br>
+                {{ rejection_reason }}
+            </div>
+            {% endif %}
+            <p class="text-sm text-gray-500 mt-2">Все только начинается!</p>
+        </div>
+    </div>
+    {% elif current_user.anketa_completed and current_user.second_anketa_completed and current_user.third_anketa_completed and current_user.fourth_anketa_completed and current_user.test_completed and first_stage_status not in ['approved', 'rejected'] %}
+    <div class="neu-raised p-6 rounded-2xl mb-8 text-center bg-yellow-50 dark:bg-yellow-900/20">
+        <div class="flex flex-col items-center">
+            <span class="iconify text-6xl text-yellow-500 mb-4" data-icon="lucide:clock"></span>
+            <h3 class="text-xl font-bold">Ваши задания на проверке</h3>
+            <p class="text-gray-600 dark:text-gray-300 mt-2">Спасибо за проявленный интерес и усердие!</p>
+            <p class="text-sm text-gray-500 mt-2">Результаты будут объявлены после завершения проверки.</p>
+        </div>
+    </div>
+
+    <!-- Результаты теста -->
+    {% if current_user.test_completed %}
+    <div class="neu-raised p-6 rounded-2xl mb-8 text-center">
+        <div class="flex flex-col items-center">
+            <span class="iconify text-5xl text-green-500 mb-4" data-icon="lucide:check-circle"></span>
+            <p class="font-semibold text-lg">Итоговый тест</p>
+            <p class="text-sm text-gray-500">{{ anketa_dates.five_start }} - {{ anketa_dates.five_stop }}</p>
+            <span class="mt-2 px-3 py-1 rounded-full text-sm font-medium bg-green-100 dark:bg-green-900/50 text-green-700 dark:text-green-300">Тест пройден</span>
+            {% if test_result %}
+            <p class="text-sm text-gray-600 mt-2">Результат: {{ test_result.score }}/10 правильных ответов</p>
+            <p class="text-sm">Балл за задание 5: <span class="px-2 py-0.5 rounded-full text-xs font-medium bg-orange-100 dark:bg-orange-900/50 text-orange-700 dark:text-orange-300">{{ test_result.score }}/10</span></p>
+            {% endif %}
+        </div>
+    </div>
+    {% endif %}
+
+    {% elif current_user.anketa_completed and current_user.second_anketa_completed and current_user.third_anketa_completed and current_user.fourth_anketa_completed and not current_user.test_completed and anketa_five_available %}
+    <div class="neu-raised p-6 rounded-2xl mb-8 text-center bg-blue-50 dark:bg-blue-900/20">
+        <div class="flex flex-col items-center">
+            <span class="iconify text-6xl text-blue-500 mb-4" data-icon="lucide:clipboard-check"></span>
+            <h3 class="text-xl font-bold">Итоговый тест доступен!</h3>
+            <button onclick="showTestWarning()" class="neu-btn mt-4 px-6 py-3 rounded-xl font-medium text-white bg-gradient-to-br from-orange-500 to-orange-600">Пройти тест</button>
+        </div>
+    </div>
+    {% else %}
+    <!-- Сетка заданий -->
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
+        {% set tasks = [
+            {'num': 1, 'title': 'Основная анкета', 'start': anketa_dates.one_start, 'stop': anketa_dates.one_stop, 'done': current_user.anketa_completed, 'available': anketa_one_available, 'status': first_stage_status, 'reason': rejection_reason},
+            {'num': 2, 'title': 'Второе задание', 'start': anketa_dates.two_start, 'stop': anketa_dates.two_stop, 'done': current_user.second_anketa_completed, 'available': anketa_two_available and current_user.anketa_completed, 'status': None, 'reason': None},
+            {'num': 3, 'title': 'Третье задание', 'start': anketa_dates.three_start, 'stop': anketa_dates.three_stop, 'done': current_user.third_anketa_completed, 'available': anketa_three_available and current_user.anketa_completed and current_user.second_anketa_completed, 'status': None, 'reason': None},
+            {'num': 4, 'title': 'Четвертое задание', 'start': anketa_dates.four_start, 'stop': anketa_dates.four_stop, 'done': current_user.fourth_anketa_completed, 'available': anketa_four_available and current_user.anketa_completed and current_user.third_anketa_completed, 'status': None, 'reason': None}
+        ] %}
+        {% for task in tasks %}
+        <div class="neu-raised p-4 rounded-xl text-center flex flex-col items-center">
+            <span class="iconify text-3xl mb-2 {{ 'text-green-500' if task.done else 'text-yellow-500' }}" data-icon="lucide:{{ 'check-circle' if task.done else 'clock' }}"></span>
+            <h3 class="font-medium text-sm">{{ task.title }}</h3>
+            <p class="text-xs text-gray-500 mt-1">{{ task.start }} – {{ task.stop }}</p>
+            {% if not task.done and task.available %}
+            <button onclick="confirmGenerateAnketaToken({{ task.num }})" class="neu-btn mt-2 px-3 py-1 text-sm rounded-lg">Заполнить</button>
+            {% elif task.done %}
+                <div class="mt-2 space-y-1">
+                    {% if task.num == 1 and task.status %}
+                    <span class="text-xs px-2 py-1 rounded-full {{ 'bg-green-100 text-green-700 dark:bg-green-900/50 dark:text-green-300' if task.status == 'approved' or task.status == 'stage1_passed' else 'bg-red-100 text-red-700 dark:bg-red-900/50 dark:text-red-300' if task.status == 'rejected' else 'bg-yellow-100 text-yellow-700 dark:bg-yellow-900/50 dark:text-yellow-300' }}">
+                        {{ 'Одобрена' if task.status == 'approved' else 'Пройден первый этап' if task.status == 'stage1_passed' else 'Отказано' if task.status == 'rejected' else 'На проверке' }}
+                    </span>
+                    {% endif %}
+                    <button onclick="viewAnketa('{{ task.num }}')" class="neu-btn px-3 py-1 text-sm rounded-lg w-full">Просмотреть</button>
+                </div>
+            {% endif %}
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <!-- Информация об аккаунте -->
+    <div class="neu-raised p-6 rounded-2xl mb-8">
+        <h3 class="text-2xl font-semibold mb-6 flex items-center gap-2">
+            <span class="iconify" data-icon="lucide:info"></span>
+            Информация об аккаунте
+        </h3>
+        <div class="grid md:grid-cols-2 gap-4">
+            <div class="flex items-start gap-3">
+                <span class="iconify text-orange-500 mt-1" data-icon="lucide:mail"></span>
+                <div>
+                    <div class="text-sm text-gray-500">Email</div>
+                    <div class="font-medium">{{ current_user.email }}</div>
+                </div>
+            </div>
+            <div class="flex items-start gap-3">
+                <span class="iconify text-orange-500 mt-1" data-icon="lucide:send"></span>
+                <div>
+                    <div class="text-sm text-gray-500">Telegram</div>
+                    <div class="font-medium">
+                        {% if current_user.telegram_username %}
+                        <a href="https://t.me/{{ current_user.telegram_username }}" target="_blank">@{{ current_user.telegram_username }}</a>
+                        {% elif current_user.telegram_linked %}
+                        <span class="text-gray-500">USERNAME не установлен</span>
+                        {% else %}
+                        Не привязан
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            <div class="flex items-start gap-3">
+                <span class="iconify text-orange-500 mt-1" data-icon="lucide:clipboard-check"></span>
+                <div>
+                    <div class="text-sm text-gray-500">Статус основной анкеты</div>
+                    <div>
+                        {% if current_user.anketa_completed %}
+                            {% if first_stage_status == 'approved' %}
+                            <span class="px-2 py-1 rounded-full text-xs font-medium bg-green-100 dark:bg-green-900/50 text-green-700 dark:text-green-300">Одобрена</span>
+                            {% elif first_stage_status == 'stage1_passed' %}
+                            <span class="px-2 py-1 rounded-full text-xs font-medium bg-green-100 dark:bg-green-900/50 text-green-700 dark:text-green-300">Пройден первый этап</span>
+                            {% elif first_stage_status == 'rejected' %}
+                            <span class="px-2 py-1 rounded-full text-xs font-medium bg-red-100 dark:bg-red-900/50 text-red-700 dark:text-red-300">Отказано</span>
+                            {% else %}
+                            <span class="px-2 py-1 rounded-full text-xs font-medium bg-yellow-100 dark:bg-yellow-900/50 text-yellow-700 dark:text-yellow-300">На проверке</span>
+                            {% endif %}
+                        {% else %}
+                        <span class="px-2 py-1 rounded-full text-xs font-medium bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300">Не заполнена</span>
+                        {% endif %}
+                        {% if rejection_reason and first_stage_status == 'rejected' %}
+                        <button onclick="document.getElementById('rejectionReasonModal').classList.remove('hidden')" class="text-orange-500 text-xs ml-2 hover:underline">причина</button>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            <div class="flex items-start gap-3">
+                <span class="iconify text-orange-500 mt-1" data-icon="lucide:list-checks"></span>
+                <div>
+                    <div class="text-sm text-gray-500">Статусы заданий</div>
+                    <div class="flex flex-wrap gap-1">
+                        <span class="px-2 py-1 rounded-full text-xs font-medium {{ 'bg-green-100 dark:bg-green-900/50 text-green-700 dark:text-green-300' if current_user.second_anketa_completed else 'bg-gray-100 dark:bg-gray-700 text-gray-500' }}">Задание 2</span>
+                        <span class="px-2 py-1 rounded-full text-xs font-medium {{ 'bg-green-100 dark:bg-green-900/50 text-green-700 dark:text-green-300' if current_user.third_anketa_completed else 'bg-gray-100 dark:bg-gray-700 text-gray-500' }}">Задание 3</span>
+                        <span class="px-2 py-1 rounded-full text-xs font-medium {{ 'bg-green-100 dark:bg-green-900/50 text-green-700 dark:text-green-300' if current_user.fourth_anketa_completed else 'bg-gray-100 dark:bg-gray-700 text-gray-500' }}">Задание 4</span>
+                        <span class="px-2 py-1 rounded-full text-xs font-medium {{ 'bg-green-100 dark:bg-green-900/50 text-green-700 dark:text-green-300' if current_user.test_completed else 'bg-gray-100 dark:bg-gray-700 text-gray-500' }}">Тест</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <hr class="my-6 border-gray-200 dark:border-gray-700">
+        <div class="flex flex-wrap gap-2">
+            <a href="{{ url_for('auth.change_password') }}" class="neu-btn px-4 py-2 rounded-xl text-sm">Сменить пароль</a>
+            <a href="{{ url_for('profile_login_history') }}" class="neu-btn px-4 py-2 rounded-xl text-sm">История входов</a>
+            {% if current_user.telegram_linked %}
+            <button onclick="unlinkTelegram()" class="neu-btn px-4 py-2 rounded-xl text-sm text-red-500">Отвязать Telegram</button>
+            {% else %}
+            <script async src="https://telegram.org/js/telegram-widget.js?22"
+                    data-telegram-login="{{ config.get('TELEGRAM_BOT_USERNAME', 'your_bot_username') }}"
+                    data-size="large"
+                    data-request-access="write"
+                    data-onauth="onTelegramAuth(user)"
+                    data-auth-url="{{ url_for('auth.telegram_callback', _external=True) }}">
+            </script>
+            {% endif %}
+            <a href="{{ url_for('volunteer_school') }}" class="neu-btn px-4 py-2 rounded-xl text-sm">Школа волонтера</a>
+            <a href="https://help.wngs.by" class="neu-btn px-4 py-2 rounded-xl text-sm">Поддержка</a>
+            {% if current_user.is_admin() %}
+            <a href="{{ url_for('admin.admin_dashboard') }}" class="neu-btn px-4 py-2 rounded-xl text-sm">Админ-панель</a>
+            {% endif %}
+            <a href="{{ url_for('auth.logout') }}" class="neu-btn px-4 py-2 rounded-xl text-sm text-red-500 ml-auto">Выйти</a>
+        </div>
+    </div>
+</div>
+
+<!-- Модальное окно предупреждения перед тестом -->
+<div id="testWarningModal" class="hidden fixed inset-0 z-50 flex items-center justify-center">
+    <div class="absolute inset-0 bg-black/50 backdrop-blur-sm" onclick="this.parentElement.classList.add('hidden')"></div>
+    <div class="relative neu-raised p-6 md:p-8 rounded-3xl max-w-md mx-4 w-full">
+        <div class="flex items-start gap-3 mb-4">
+            <span class="iconify text-yellow-500 text-2xl" data-icon="lucide:alert-triangle"></span>
+            <div>
+                <h5 class="text-lg font-semibold">Внимание!</h5>
+                <p class="text-sm text-gray-600 dark:text-gray-300">Тест состоит из 10 вопросов. После начала у вас будет ровно 15 минут.</p>
+            </div>
+        </div>
+        <ul class="space-y-2 text-sm text-gray-700 dark:text-gray-200 mb-6">
+            <li class="flex items-center gap-2"><span class="iconify text-red-500" data-icon="lucide:x-circle"></span> Прервать выполнение будет невозможно</li>
+            <li class="flex items-center gap-2"><span class="iconify text-blue-500" data-icon="lucide:wifi"></span> Убедитесь, что у вас есть стабильное интернет-соединение</li>
+            <li class="flex items-center gap-2"><span class="iconify text-blue-500" data-icon="lucide:clock"></span> Убедитесь, что у вас есть достаточно времени</li>
+        </ul>
+        <div class="flex gap-3 justify-end">
+            <button onclick="document.getElementById('testWarningModal').classList.add('hidden')" class="py-2 px-4 rounded-xl border border-gray-300 dark:border-gray-600">Отмена</button>
+            <button onclick="startTest()" class="py-2 px-4 rounded-xl text-white bg-gradient-to-br from-orange-500 to-orange-600">Начать тест</button>
+        </div>
+    </div>
+</div>
+
+<div id="rejectionReasonModal" class="hidden fixed inset-0 z-50 flex items-center justify-center">
+    <div class="absolute inset-0 bg-black/50 backdrop-blur-sm" onclick="this.parentElement.classList.add('hidden')"></div>
+    <div class="relative neu-raised p-6 rounded-3xl max-w-md mx-4 w-full">
+        <h5 class="text-lg font-semibold text-red-500 mb-4 flex items-center gap-2"><span class="iconify" data-icon="lucide:alert-triangle"></span> Причина отказа</h5>
+        <p>{{ rejection_reason }}</p>
+        <p class="text-xs text-gray-500 mt-4">Решение окончательное и оспорению не подлежит.</p>
+        <button onclick="this.parentElement.parentElement.classList.add('hidden')" class="mt-4 w-full py-2 rounded-xl neu-btn">Закрыть</button>
+    </div>
+</div>
+
+<div id="confirmAnketaModal" class="hidden fixed inset-0 z-50 flex items-center justify-center">
+    <div class="absolute inset-0 bg-black/50 backdrop-blur-sm" onclick="this.parentElement.classList.add('hidden')"></div>
+    <div class="relative neu-raised p-6 rounded-3xl max-w-sm mx-4 w-full">
+        <h5 class="text-lg font-semibold mb-2">Подтверждение</h5>
+        <p id="confirmAnketaMessage" class="text-sm text-gray-600 dark:text-gray-300">Вы уверены, что хотите создать ссылку для заполнения анкеты?</p>
+        <div class="flex gap-3 justify-end mt-4">
+            <button onclick="document.getElementById('confirmAnketaModal').classList.add('hidden')" class="py-2 px-4 rounded-xl border border-gray-300 dark:border-gray-600">Отмена</button>
+            <button id="confirmAnketaBtn" class="py-2 px-4 rounded-xl text-white bg-gradient-to-br from-orange-500 to-orange-600">Создать ссылку</button>
+        </div>
+    </div>
+</div>
+
+<!-- Модальное окно просмотра анкеты / задания -->
+<div id="anketaViewModal" class="hidden fixed inset-0 z-50 flex items-center justify-center">
+    <div class="absolute inset-0 bg-black/50 backdrop-blur-sm" onclick="closeAnketaView()"></div>
+    <div class="relative neu-raised p-6 rounded-3xl max-w-lg w-full mx-4 max-h-[80vh] overflow-y-auto">
+        <div class="flex justify-between items-center mb-4">
+            <h5 class="text-lg font-semibold" id="anketaViewTitle">Просмотр</h5>
+            <button onclick="closeAnketaView()" class="p-1 rounded-lg hover:bg-gray-200 dark:hover:bg-gray-700">
+                <span class="iconify text-xl" data-icon="lucide:x"></span>
+            </button>
+        </div>
+        <div id="anketaViewContent" class="text-sm text-gray-700 dark:text-gray-200"></div>
+    </div>
+</div>
+
+<script>
+    const TELEGRAM_PROMPT_ENABLED = false;
+    let currentAnketaNumber = null;
+
+    function showTestWarning() {
+        document.getElementById('testWarningModal').classList.remove('hidden');
+    }
+
+    function startTest() {
+        document.getElementById('testWarningModal').classList.add('hidden');
+        fetch('/api/task5/start', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': getCSRFToken()
+            }
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                window.location.href = data.redirect_url || '/task5';
+            } else {
+                alert('Ошибка: ' + data.message);
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            alert('Ошибка при начале теста: ' + error.message);
+        });
+    }
+
+    function getCSRFToken() {
+        return document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') ||
+               document.querySelector('input[name="csrf_token"]')?.value;
+    }
+
+    function confirmGenerateAnketaToken(anketaNumber) {
+        currentAnketaNumber = anketaNumber;
+        const actionMap = {
+            1: 'основной анкеты',
+            2: 'второго задания',
+            3: 'третьего задания',
+            4: 'четвертого задания'
+        };
+        const action = actionMap[anketaNumber] || 'анкеты';
+        document.getElementById('confirmAnketaMessage').textContent = `Вы уверены, что хотите создать ссылку для заполнения ${action}?`;
+        document.getElementById('confirmAnketaModal').classList.remove('hidden');
+    }
+
+    document.getElementById('confirmAnketaBtn').addEventListener('click', function() {
+        document.getElementById('confirmAnketaModal').classList.add('hidden');
+        generateAnketaToken(currentAnketaNumber);
+    });
+
+    async function generateAnketaToken(anketaNumber) {
+        let endpoint, action;
+        switch(anketaNumber) {
+            case 1: endpoint = '/api/generate-anketa-token'; action = 'основную анкету'; break;
+            case 2: endpoint = '/api/generate-second-anketa-token'; action = 'второе задание'; break;
+            case 3: endpoint = '/api/generate-third-anketa-token'; action = 'третье задание'; break;
+            case 4: endpoint = '/api/generate-fourth-anketa-token'; action = 'четвёртое задание'; break;
+            default: return;
+        }
+        showToast(`Создание ссылки для ${action}...`, 'info');
+        try {
+            const response = await fetch(endpoint, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'X-CSRFToken': getCSRFToken() }
+            });
+            const data = await response.json();
+            if (data.success && data.anketa_url) {
+                showToast('Ссылка создана, перенаправляем...', 'success');
+                setTimeout(() => window.location.href = data.anketa_url, 1000);
+            } else {
+                showToast(data.message || 'Ошибка создания ссылки', 'error');
+            }
+        } catch (error) {
+            console.error('Error generating token:', error);
+            showToast('Ошибка сети', 'error');
+        }
+    }
+
+    async function unlinkTelegram() {
+        if (!confirm('Вы уверены, что хотите отвязать Telegram? Это действие нельзя отменить.')) return;
+        try {
+            const response = await fetch('/api/unlink-telegram', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'X-CSRFToken': getCSRFToken() }
+            });
+            const data = await response.json();
+            if (data.success) {
+                showToast('Telegram успешно отвязан', 'success');
+                setTimeout(() => window.location.reload(), 1500);
+            } else {
+                showToast(data.message || 'Ошибка при отвязке Telegram', 'error');
+            }
+        } catch (error) {
+            console.error('Error unlinking Telegram:', error);
+            showToast('Ошибка сети', 'error');
+        }
+    }
+
+    function showToast(message, type = 'info') {
+        const oldToasts = document.querySelectorAll('.custom-toast, .mobile-toast');
+        oldToasts.forEach(toast => toast.remove());
+        const toast = document.createElement('div');
+        const isMobile = window.innerWidth <= 768;
+        toast.className = `fixed ${isMobile ? 'top-5 left-2 right-2' : 'bottom-5 right-5'} z-[9999] p-3 rounded-xl text-white shadow-lg flex items-center justify-between transition-all duration-300
+            ${type === 'success' ? 'bg-green-500' : type === 'error' ? 'bg-red-500' : type === 'warning' ? 'bg-yellow-500' : 'bg-blue-500'}`;
+        toast.innerHTML = `
+            <div class="flex items-center gap-2">
+                <span class="iconify text-xl" data-icon="lucide:${type === 'success' ? 'check-circle' : type === 'error' ? 'x-circle' : type === 'warning' ? 'alert-triangle' : 'info'}"></span>
+                <span class="text-sm font-medium">${message}</span>
+            </div>
+            <button class="text-white/80 hover:text-white" onclick="this.parentElement.remove()"><span class="iconify" data-icon="lucide:x"></span></button>
+        `;
+        document.body.appendChild(toast);
+        setTimeout(() => toast.remove(), 3000);
+    }
+
+    // Функция просмотра анкеты
+    async function viewAnketa(taskNum) {
+        const modal = document.getElementById('anketaViewModal');
+        const title = document.getElementById('anketaViewTitle');
+        const content = document.getElementById('anketaViewContent');
+        modal.classList.remove('hidden');
+        title.textContent = 'Загрузка...';
+        content.innerHTML = '<div class="flex justify-center py-4"><span class="iconify animate-spin text-2xl" data-icon="lucide:loader-2"></span></div>';
+
+        try {
+            const typeMap = {'1': 'main', '2': 'second', '3': 'third', '4': 'fourth'};
+            const type = typeMap[taskNum];
+            const response = await fetch(`/api/user/anketa/${type}`);
+            const data = await response.json();
+            if (data.success) {
+                title.textContent = data.title || 'Данные анкеты';
+                content.innerHTML = data.html || '<pre class="text-xs">' + JSON.stringify(data.data, null, 2) + '</pre>';
+            } else {
+                title.textContent = 'Ошибка';
+                content.innerHTML = `<div class="text-red-500">${data.message || 'Не удалось загрузить данные'}</div>`;
+            }
+        } catch (err) {
+            title.textContent = 'Ошибка';
+            content.innerHTML = '<div class="text-red-500">Ошибка сети</div>';
+        }
+    }
+
+    function closeAnketaView() {
+        document.getElementById('anketaViewModal').classList.add('hidden');
+    }
+
+    window.onTelegramAuth = function(user) {
+        fetch('/api/link-telegram', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'X-CSRFToken': getCSRFToken() },
+            body: JSON.stringify({
+                telegram_username: user.username,
+                telegram_id: user.id,
+                first_name: user.first_name,
+                last_name: user.last_name || '',
+                photo_url: user.photo_url || '',
+                auth_date: user.auth_date,
+                hash: user.hash
+            })
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                showToast('Telegram успешно привязан!', 'success');
+                setTimeout(() => window.location.reload(), 1500);
+            } else {
+                showToast('Ошибка: ' + data.message, 'error');
+            }
+        });
+    };
+
+    document.addEventListener('DOMContentLoaded', function() {
+        if ("{{ current_user.role }}" === "ice") {
+            const buttons = document.querySelectorAll('button:not([onclick*="logout"]), a:not([href*="logout"])');
+            buttons.forEach(btn => {
+                if (!btn.href?.includes('logout') && !btn.onclick?.toString().includes('logout')) {
+                    btn.disabled = true;
+                    btn.style.opacity = '0.6';
+                    btn.style.cursor = 'not-allowed';
+                }
+            });
+            showToast('Ваш аккаунт заморожен. Доступ к функциям ограничен.', 'warning');
+        }
+    });
+</script>
+{% endblock %}

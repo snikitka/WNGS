@@ -1,0 +1,317 @@
+{% extends "base.html" %}
+
+{% block title %}Слишком много запросов{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8 text-center">
+            <div class="error-card animated-fade-in">
+                <!-- Анимированный элемент - перегруженный почтовый голубь -->
+                <div class="error-animation mb-4">
+                    <div class="dove-container">
+                        <i class="fas fa-dove main-dove"></i>
+                        <div class="message-load">
+                            <div class="message-bubble m1"></div>
+                            <div class="message-bubble m2"></div>
+                            <div class="message-bubble m3"></div>
+                            <div class="message-bubble m4"></div>
+                        </div>
+                    </div>
+                    <div class="hourglass">
+                        <i class="fas fa-hourglass-half"></i>
+                    </div>
+                </div>
+
+                <h1 class="error-code pulse">429</h1>
+                <h2 class="error-title">Наш почтовый голубь устал</h2>
+                <p class="error-description">
+                    Вы отправляете сообщения быстрее, чем наш голубь успевает доставлять!
+                    Дайте ему немного отдохнуть - подождите пару минут перед следующей попыткой.
+                </p>
+                <div class="error-actions mt-4">
+                    <a href="{{ url_for('index') }}" class="btn btn-primary btn-hero">
+                        <i class="fas fa-home"></i> На главную
+                    </a>
+                    <button onclick="history.back()" class="btn btn-outline-secondary btn-hero">
+                        <i class="fas fa-arrow-left"></i> Назад
+                    </button>
+                    <button onclick="location.reload()" class="btn btn-outline-primary btn-hero reload-btn">
+                        <i class="fas fa-redo"></i> Попробовать снова
+                    </button>
+                </div>
+
+                <!-- Таймер обратного отсчета -->
+                <div class="countdown-container mt-4">
+                    <div class="countdown-text">Можно повторить через:</div>
+                    <div class="countdown-timer">
+                        <span class="countdown-minutes">01</span>:<span class="countdown-seconds">00</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.error-card {
+    background: rgba(255, 255, 255, 0.95);
+    border-radius: 20px;
+    padding: 3rem 2rem;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.1);
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.error-animation {
+    position: relative;
+    height: 150px;
+    margin-bottom: 2rem;
+}
+
+.dove-container {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+}
+
+.main-dove {
+    font-size: 4rem;
+    color: #ff6b6b;
+    animation: doveTired 4s ease-in-out infinite;
+    position: relative;
+    z-index: 2;
+}
+
+.message-load {
+    position: absolute;
+    top: -20px;
+    left: 50%;
+    transform: translateX(-50%);
+}
+
+.message-bubble {
+    position: absolute;
+    width: 20px;
+    height: 20px;
+    background: linear-gradient(135deg, #ff6b6b, #ee5a24);
+    border-radius: 50%;
+    opacity: 0;
+}
+
+.m1 { animation: messageFloat 3s infinite 0s; top: -10px; left: -30px; }
+.m2 { animation: messageFloat 3s infinite 0.5s; top: -20px; left: -10px; }
+.m3 { animation: messageFloat 3s infinite 1s; top: -30px; left: 10px; }
+.m4 { animation: messageFloat 3s infinite 1.5s; top: -20px; left: 30px; }
+
+.hourglass {
+    position: absolute;
+    right: 20%;
+    top: 50%;
+    font-size: 2rem;
+    color: #ee5a24;
+    animation: hourglassFlip 4s ease-in-out infinite;
+}
+
+@keyframes doveTired {
+    0%, 100% { transform: translate(-50%, -50%) translateY(0px); }
+    50% { transform: translate(-50%, -50%) translateY(-10px) rotate(-5deg); }
+}
+
+@keyframes messageFloat {
+    0% {
+        opacity: 0;
+        transform: translateY(0) scale(0);
+    }
+    50% {
+        opacity: 1;
+        transform: translateY(-30px) scale(1);
+    }
+    100% {
+        opacity: 0;
+        transform: translateY(-60px) scale(0.5);
+    }
+}
+
+@keyframes hourglassFlip {
+    0%, 100% { transform: rotate(0deg); }
+    50% { transform: rotate(180deg); }
+}
+
+.error-code {
+    font-size: 8rem;
+    font-weight: 800;
+    background: linear-gradient(135deg, #ff6b6b, #ee5a24);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    margin-bottom: 1rem;
+}
+
+.pulse {
+    animation: pulse 2s ease-in-out infinite;
+}
+
+@keyframes pulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.05); }
+}
+
+.error-title {
+    font-size: 2.2rem;
+    margin-bottom: 1.5rem;
+    color: var(--dark-text);
+    animation: slideInUp 0.8s ease-out;
+}
+
+.error-description {
+    font-size: 1.2rem;
+    color: #6c757d;
+    margin-bottom: 2rem;
+    line-height: 1.6;
+    animation: slideInUp 1s ease-out;
+}
+
+.error-actions .btn {
+    margin: 0 0.5rem 1rem;
+    border-radius: 50px;
+    padding: 12px 25px;
+    font-weight: 600;
+    transition: all 0.3s ease;
+}
+
+.btn-hero {
+    position: relative;
+    overflow: hidden;
+    transform: translateY(0);
+    transition: all 0.3s ease;
+}
+
+.btn-hero:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+}
+
+.reload-btn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.reload-btn:disabled:hover {
+    transform: none;
+    box-shadow: none;
+}
+
+/* Стили для обратного отсчета */
+.countdown-container {
+    background: rgba(255, 107, 107, 0.1);
+    border-radius: 15px;
+    padding: 1rem;
+    border: 2px dashed #ff6b6b;
+    animation: borderPulse 2s infinite;
+}
+
+.countdown-text {
+    color: #ee5a24;
+    font-weight: 600;
+    margin-bottom: 0.5rem;
+}
+
+.countdown-timer {
+    font-family: 'Courier New', monospace;
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: #ee5a24;
+}
+
+@keyframes borderPulse {
+    0%, 100% { border-color: #ff6b6b; }
+    50% { border-color: rgba(255, 107, 107, 0.3); }
+}
+
+@keyframes animated-fade-in {
+    from {
+        opacity: 0;
+        transform: translateY(30px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.animated-fade-in {
+    animation: animated-fade-in 1s ease-out;
+}
+
+@keyframes slideInUp {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@media (max-width: 768px) {
+    .error-code {
+        font-size: 5rem;
+    }
+
+    .error-title {
+        font-size: 1.8rem;
+    }
+
+    .main-dove {
+        font-size: 3rem;
+    }
+
+    .hourglass {
+        font-size: 1.5rem;
+        right: 10%;
+    }
+
+    .error-actions .btn {
+        display: block;
+        width: 100%;
+        margin: 0.5rem 0;
+    }
+}
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const reloadBtn = document.querySelector('.reload-btn');
+    const minutesEl = document.querySelector('.countdown-minutes');
+    const secondsEl = document.querySelector('.countdown-seconds');
+
+    let minutes = 1;
+    let seconds = 0;
+
+    function updateTimer() {
+        if (seconds === 0) {
+            if (minutes === 0) {
+                reloadBtn.disabled = false;
+                reloadBtn.innerHTML = '<i class="fas fa-redo"></i> Попробовать снова';
+                return;
+            }
+            minutes--;
+            seconds = 59;
+        } else {
+            seconds--;
+        }
+
+        minutesEl.textContent = minutes.toString().padStart(2, '0');
+        secondsEl.textContent = seconds.toString().padStart(2, '0');
+
+        setTimeout(updateTimer, 1000);
+    }
+
+    // Запускаем таймер
+    reloadBtn.disabled = true;
+    updateTimer();
+});
+</script>
+{% endblock %}

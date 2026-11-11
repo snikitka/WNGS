@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Аккаунт удален - Волонтёрский отряд "Крылья"</title>
+    <link href="{{ url_for('static', filename='css/bootstrap.min.css') }}" rel="stylesheet">
+    <link href="{{ url_for('static', filename='css/all.min.css') }}" rel="stylesheet">
+    <style>
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .error-container {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 15px;
+            padding: 3rem;
+            text-align: center;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            max-width: 500px;
+            width: 100%;
+        }
+        .error-icon {
+            font-size: 4rem;
+            color: #e74c3c;
+            margin-bottom: 1rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="error-container">
+        <div class="error-icon">
+            <i class="fas fa-user-slash"></i>
+        </div>
+        <h1 class="text-danger">Аккаунт удален</h1>
+        <p class="lead">Ваш аккаунт был удален администратором.</p>
+        <p>Если вы считаете, что это произошло по ошибке, пожалуйста, свяжитесь с поддержкой.</p>
+        <div class="mt-4">
+            <a href="{{ url_for('auth.logout') }}" class="btn btn-primary me-2">
+                <i class="fas fa-sign-out-alt"></i> Выйти
+            </a>
+            <a href="{{ url_for('support') }}" class="btn btn-outline-primary">
+                <i class="fas fa-headset"></i> Служба поддержки
+            </a>
+        </div>
+    </div>
+</body>
+</html>

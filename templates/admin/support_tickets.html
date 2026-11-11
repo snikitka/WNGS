@@ -1,0 +1,183 @@
+{% extends "base.html" %}
+
+{% block title %}Вопросы поддержки - Админка{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <div class="row">
+        <div class="col-12">
+            <nav aria-label="breadcrumb" class="mb-4">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a href="{{ url_for('admin.admin_dashboard') }}">Админка</a></li>
+                    <li class="breadcrumb-item active">Вопросы поддержки</li>
+                </ol>
+            </nav>
+
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h1 class="page-title">
+                    <i class="fas fa-headset"></i> Вопросы поддержки
+                </h1>
+            </div>
+
+            <!-- Статистика -->
+            <div class="row mb-4">
+                <div class="col-xl-3 col-md-6">
+                    <div class="admin-card stat-card" onclick="filterTickets('new')" style="cursor: pointer;">
+                        <div class="admin-card-body text-center">
+                            <h3 class="text-primary">{{ stats.new }}</h3>
+                            <p class="mb-0">Новые</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-xl-3 col-md-6">
+                    <div class="admin-card stat-card" onclick="filterTickets('in_progress')" style="cursor: pointer;">
+                        <div class="admin-card-body text-center">
+                            <h3 class="text-warning">{{ stats.in_progress }}</h3>
+                            <p class="mb-0">В работе</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-xl-3 col-md-6">
+                    <div class="admin-card stat-card" onclick="filterTickets('closed')" style="cursor: pointer;">
+                        <div class="admin-card-body text-center">
+                            <h3 class="text-success">{{ stats.closed }}</h3>
+                            <p class="mb-0">Закрыты</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-xl-3 col-md-6">
+                    <div class="admin-card stat-card" onclick="filterTickets('all')" style="cursor: pointer;">
+                        <div class="admin-card-body text-center">
+                            <h3 class="text-info">{{ stats.total }}</h3>
+                            <p class="mb-0">Всего</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Фильтры -->
+            <div class="admin-card mb-4">
+                <div class="admin-card-body">
+                    <div class="filter-group">
+                        <div class="filter-item">
+                            <label class="form-label">Статус</label>
+                            <select class="form-select" onchange="filterTickets(this.value)">
+                                <option value="new" {% if status_filter == 'new' %}selected{% endif %}>Новые</option>
+                                <option value="in_progress" {% if status_filter == 'in_progress' %}selected{% endif %}>В работе</option>
+                                <option value="closed" {% if status_filter == 'closed' %}selected{% endif %}>Закрыты</option>
+                                <option value="all" {% if status_filter == 'all' %}selected{% endif %}>Все вопросы</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Список тикетов -->
+            <div class="admin-card">
+                <div class="admin-card-header">
+                    <h3 class="mb-0">
+                        {% if status_filter == 'new' %}Новые вопросы
+                        {% elif status_filter == 'in_progress' %}Вопросы в работе
+                        {% elif status_filter == 'closed' %}Закрытые вопросы
+                        {% else %}Все вопросы{% endif %}
+                        ({{ tickets.total }})
+                    </h3>
+                </div>
+                <div class="admin-card-body">
+                    {% if tickets.items %}
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Пользователь</th>
+                                    <th>Тема</th>
+                                    <th>Статус</th>
+                                    <th>Дата создания</th>
+                                    <th>Последнее обновление</th>
+                                    <th>Сообщений</th>
+                                    <th>Действия</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for ticket in tickets.items %}
+                                <tr class="{% if ticket.status == 'new' %}table-primary{% endif %}">
+                                    <td>#{{ ticket.id }}</td>
+                                    <td>
+                                        <div>
+                                            <strong>{{ ticket.user.first_name }} {{ ticket.user.last_name }}</strong>
+                                            <br>
+                                            <small class="text-muted">{{ ticket.user.username }}</small>
+                                        </div>
+                                    </td>
+                                    <td>{{ ticket.subject }}</td>
+                                    <td>
+                                        <span class="badge 
+                                            {% if ticket.status == 'new' %}bg-primary
+                                            {% elif ticket.status == 'in_progress' %}bg-warning
+                                            {% elif ticket.status == 'closed' %}bg-success
+                                            {% else %}bg-danger{% endif %}">
+                                            {% if ticket.status == 'new' %}Новый
+                                            {% elif ticket.status == 'in_progress' %}В работе
+                                            {% elif ticket.status == 'closed' %}Закрыт
+                                            {% else %}Отклонен{% endif %}
+                                        </span>
+                                    </td>
+                                    <td>{{ ticket.created_at|minsk_time }}</td>
+                                    <td>{{ ticket.updated_at|minsk_time }}</td>
+                                    <td>
+                                        <span class="badge bg-secondary">{{ ticket.messages|length }}</span>
+                                    </td>
+                                    <td>
+                                        <a href="{{ url_for('admin.admin_support_ticket_detail', ticket_id=ticket.id) }}"
+                                           class="btn btn-sm btn-outline-primary">
+                                            <i class="fas fa-edit"></i> Ответить
+                                        </a>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- Пагинация -->
+                    {% if tickets.pages > 1 %}
+                    <nav aria-label="Page navigation" class="mt-4">
+                        <ul class="pagination justify-content-center">
+                            {% for page_num in tickets.iter_pages(left_edge=2, right_edge=2, left_current=2, right_current=2) %}
+                                {% if page_num %}
+                                    <li class="page-item {% if page_num == tickets.page %}active{% endif %}">
+                                        <a class="page-link" href="{{ url_for('admin.admin_support', status=status_filter, page=page_num) }}">{{ page_num }}</a>
+                                    </li>
+                                {% else %}
+                                    <li class="page-item disabled"><span class="page-link">...</span></li>
+                                {% endif %}
+                            {% endfor %}
+                        </ul>
+                    </nav>
+                    {% endif %}
+
+                    {% else %}
+                    <div class="text-center py-5">
+                        <i class="fas fa-inbox fa-3x text-muted mb-3"></i>
+                        <h4 class="text-muted">Нет вопросов</h4>
+                        <p class="text-muted">
+                            {% if status_filter == 'new' %}Новых вопросов нет
+                            {% elif status_filter == 'in_progress' %}Нет вопросов в работе
+                            {% elif status_filter == 'closed' %}Нет закрытых вопросов
+                            {% else %}Вопросов пока нет{% endif %}
+                        </p>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function filterTickets(status) {
+    window.location.href = "{{ url_for('admin.admin_support') }}?status=" + status;
+}
+</script>
+{% endblock %}

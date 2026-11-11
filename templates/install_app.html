@@ -1,0 +1,354 @@
+{% extends "base.html" %}
+
+{% block title %}Установить приложение - Волонтёрский отряд "Крылья"{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="install-app-card">
+                <div class="install-header text-center mb-5">
+                    <div class="app-icon">
+                        <i class="fas fa-rocket"></i>
+                    </div>
+                    <h1>Установите наше приложение</h1>
+                    <p class="lead">Получите лучший опыт с нативным приложением</p>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="features-list">
+                            <h3>Преимущества:</h3>
+                            <div class="feature-item">
+                                <i class="fas fa-bolt"></i>
+                                <div>
+                                    <h5>Быстрый запуск</h5>
+                                    <p>Мгновенный доступ без загрузки страницы</p>
+                                </div>
+                            </div>
+                            <div class="feature-item">
+                                <i class="fas fa-wifi-slash"></i>
+                                <div>
+                                    <h5>Офлайн-доступ</h5>
+                                    <p>Работайте без интернета</p>
+                                </div>
+                            </div>
+                            <div class="feature-item">
+                                <i class="fas fa-bell"></i>
+                                <div>
+                                    <h5>Уведомления</h5>
+                                    <p>Будьте в курсе важных событий</p>
+                                </div>
+                            </div>
+                            <div class="feature-item">
+                                <i class="fas fa-mobile-alt"></i>
+                                <div>
+                                    <h5>Нативный интерфейс</h5>
+                                    <p>Удобное меню как в родных приложениях</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <div class="install-steps">
+                            <h3>Как установить:</h3>
+                            <div class="step">
+                                <div class="step-number">1</div>
+                                <div class="step-content">
+                                    <h5>Нажмите "Поделиться"</h5>
+                                    <p>В мобильном браузере найдите кнопку "Поделиться"</p>
+                                </div>
+                            </div>
+                            <div class="step">
+                                <div class="step-number">2</div>
+                                <div class="step-content">
+                                    <h5>Выберите "На экран Home"</h5>
+                                    <p>В менше выберите опцию добавления на главный экран</p>
+                                </div>
+                            </div>
+                            <div class="step">
+                                <div class="step-number">3</div>
+                                <div class="step-content">
+                                    <h5>Запустите приложение</h5>
+                                    <p>Найдите иконку приложения на главном экране</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="install-actions text-center mt-5">
+                    <div id="installButton" class="btn-install-primary" style="display: none;">
+                        <i class="fas fa-download"></i>
+                        Установить приложение
+                    </div>
+                    <div id="alreadyInstalled" class="alert alert-success" style="display: none;">
+                        <i class="fas fa-check-circle"></i>
+                        Приложение уже установлено!
+                    </div>
+                    <div class="browser-support mt-4">
+                        <p class="text-muted">
+                            <small>Поддерживается в Chrome, Safari, Firefox и других современных браузерах</small>
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+let deferredPrompt;
+
+// Обработчик предложения установки
+window.addEventListener('beforeinstallprompt', (e) => {
+    e.preventDefault();
+    deferredPrompt = e;
+    document.getElementById('installButton').style.display = 'block';
+});
+
+// Обработчик клика по кнопке установки
+document.getElementById('installButton').addEventListener('click', async () => {
+    if (deferredPrompt) {
+        deferredPrompt.prompt();
+        const { outcome } = await deferredPrompt.userChoice;
+        if (outcome === 'accepted') {
+            document.getElementById('installButton').style.display = 'none';
+            document.getElementById('alreadyInstalled').style.display = 'block';
+        }
+        deferredPrompt = null;
+    }
+});
+
+// Проверка, установлено ли уже приложение
+if (window.matchMedia('(display-mode: standalone)').matches) {
+    document.getElementById('alreadyInstalled').style.display = 'block';
+}
+
+// Показать инструкции для конкретного устройства
+function showDeviceInstructions() {
+    const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent);
+    const isAndroid = /Android/.test(navigator.userAgent);
+
+    if (isIOS) {
+        document.querySelector('.install-steps').innerHTML = `
+            <h3>Для iOS:</h3>
+            <div class="step">
+                <div class="step-number">1</div>
+                <div class="step-content">
+                    <h5>Нажмите "Поделиться"</h5>
+                    <p>В Safari найдите и нажмите кнопку "Поделиться"</p>
+                </div>
+            </div>
+            <div class="step">
+                <div class="step-number">2</div>
+                <div class="step-content">
+                    <h5>Выберите "На экран Home"</h5>
+                    <p>Прокрутите менше и выберите "На экран Home"</p>
+                </div>
+            </div>
+            <div class="step">
+                <div class="step-number">3</div>
+                <div class="step-content">
+                    <h5>Добавьте приложение</h5>
+                    <p>Подтвердите добавление на главный экран</p>
+                </div>
+            </div>
+        `;
+    } else if (isAndroid) {
+        document.querySelector('.install-steps').innerHTML = `
+            <h3>Для Android:</h3>
+            <div class="step">
+                <div class="step-number">1</div>
+                <div class="step-content">
+                    <h5>Откройте меню</h5>
+                    <p>Нажмите на три точки в правом верхнем углу</p>
+                </div>
+            </div>
+            <div class="step">
+                <div class="step-number">2</div>
+                <div class="step-content">
+                    <h5>Выберите "Установить приложение"</h5>
+                    <p>Найдите пункт "Добавить на главный экран"</p>
+                </div>
+            </div>
+            <div class="step">
+                <div class="step-number">3</div>
+                <div class="step-content">
+                    <h5>Подтвердите установку</h5>
+                    <p>Нажмите "Установить" в появившемся окне</p>
+                </div>
+            </div>
+        `;
+    }
+}
+
+document.addEventListener('DOMContentLoaded', showDeviceInstructions);
+</script>
+
+<style>
+.install-app-card {
+    background: rgba(255, 255, 255, 0.95);
+    border-radius: 24px;
+    padding: 3rem;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.1);
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.install-header .app-icon {
+    font-size: 4rem;
+    color: #3498db;
+    margin-bottom: 1.5rem;
+    animation: float 3s ease-in-out infinite;
+}
+
+.feature-item {
+    display: flex;
+    align-items: flex-start;
+    margin-bottom: 2rem;
+    padding: 1.5rem;
+    border-radius: 16px;
+    background: rgba(52, 152, 219, 0.05);
+    transition: all 0.3s ease;
+}
+
+.feature-item:hover {
+    transform: translateX(10px);
+    background: rgba(52, 152, 219, 0.1);
+}
+
+.feature-item i {
+    font-size: 1.5rem;
+    color: #3498db;
+    margin-right: 1rem;
+    margin-top: 0.25rem;
+}
+
+.step {
+    display: flex;
+    align-items: flex-start;
+    margin-bottom: 2rem;
+}
+
+.step-number {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #3498db, #2980b9);
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: bold;
+    margin-right: 1rem;
+    flex-shrink: 0;
+}
+
+.step-content h5 {
+    margin-bottom: 0.5rem;
+    color: #2c3e50;
+}
+
+.btn-install-primary {
+    display: inline-flex;
+    align-items: center;
+    background: linear-gradient(135deg, #3498db, #2980b9);
+    color: white;
+    padding: 1rem 2rem;
+    border-radius: 50px;
+    font-weight: 600;
+    font-size: 1.1rem;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    box-shadow: 0 8px 25px rgba(52, 152, 219, 0.3);
+}
+
+.btn-install-primary:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 12px 30px rgba(52, 152, 219, 0.4);
+}
+
+.btn-install-primary i {
+    margin-right: 0.5rem;
+}
+
+.install-banner {
+    position: fixed;
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba(255, 255, 255, 0.95);
+    backdrop-filter: blur(10px);
+    border-radius: 16px;
+    padding: 1rem;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+    z-index: 1001;
+    max-width: 90%;
+    animation: slideUpBanner 0.5s ease-out;
+}
+
+.install-banner-content {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+}
+
+.btn-install {
+    background: #3498db;
+    color: white;
+    border: none;
+    padding: 0.5rem 1rem;
+    border-radius: 8px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.btn-close-banner {
+    background: none;
+    border: none;
+    font-size: 1.5rem;
+    cursor: pointer;
+    color: #6c757d;
+}
+
+@keyframes slideUpBanner {
+    from {
+        transform: translateX(-50%) translateY(100px);
+        opacity: 0;
+    }
+    to {
+        transform: translateX(-50%) translateY(0);
+        opacity: 1;
+    }
+}
+
+@keyframes float {
+    0%, 100% { transform: translateY(0px); }
+    50% { transform: translateY(-10px); }
+}
+
+@media (max-width: 768px) {
+    .install-app-card {
+        padding: 2rem 1.5rem;
+        margin: 1rem;
+    }
+
+    .feature-item {
+        flex-direction: column;
+        text-align: center;
+    }
+
+    .feature-item i {
+        margin-right: 0;
+        margin-bottom: 0.5rem;
+    }
+
+    .install-banner-content {
+        flex-direction: column;
+        text-align: center;
+    }
+}
+</style>
+{% endblock %}

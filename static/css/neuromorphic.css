@@ -1,0 +1,833 @@
+/* ============================================
+   ПОЛНЫЙ НЕЙРОМОРФНЫЙ CSS ДЛЯ САЙТА "КРЫЛЬЯ"
+   Сохранены все оригинальные селекторы и компоненты
+   Акцент: мягкий оранжевый (#f97316)
+   ============================================ */
+
+/* ----- ПЕРЕМЕННЫЕ ----- */
+:root {
+    --orange: #f97316;
+    --orange-dark: #ea580c;
+    --orange-light: #ff9a4a;
+    --orange-glow: rgba(249, 115, 22, 0.25);
+    --primary: var(--orange);
+    --primary-dark: var(--orange-dark);
+    --secondary: #2c3e50;
+    --success: #10b981;
+    --warning: #f59e0b;
+    --danger: #ef4444;
+
+    --neu-bg: #e6e9ef;
+    --neu-surface: #eef2f7;
+    --neu-shadow-dark: #b8bcc2;
+    --neu-shadow-light: #ffffff;
+    --neu-text: #1e293b;
+    --neu-text-light: #475569;
+
+    --border-radius: 1rem;
+    --transition: 0.2s ease;
+
+    --font-bebas: 'Bebas Neue', Impact, 'Arial Narrow Bold', sans-serif;
+}
+
+/* ----- БАЗА И ФОН (сохранено фоновое фото) ----- */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Inter', 'Segoe UI', system-ui, sans-serif;
+    background: linear-gradient(145deg, var(--neu-bg), #d1d5db);
+    min-height: 100vh;
+    color: var(--neu-text);
+    line-height: 1.5;
+}
+
+.blurred-bg {
+    background-image: url('https://storage-623.s3hoster.by/index/background.jpg');
+    background-size: cover;
+    background-position: center;
+    position: fixed;
+    width: 100%;
+    height: 100%;
+    z-index: -1;
+    opacity: 0.7;
+    filter: blur(2px);
+}
+
+.content-wrapper {
+    position: relative;
+    z-index: 1;
+    min-height: 100vh;
+    background: rgba(255, 255, 255, 0.3);
+    backdrop-filter: blur(4px);
+}
+
+/* ----- НЕЙРОМОРФНЫЕ ПОВЕРХНОСТИ (все карточки, блоки) ----- */
+.navbar, .card, .modal-content, .song-card, .profile-card, .auth-card, .content-card,
+.faq-accordion, .anketa-status-card, .person-card, .team-card, .stat-card, .news-card, .admin-card,
+.person-story-card, .neu-footer, .filter-section, .features-section, .people-grid .person-card,
+.media-item, .video-placeholder, .block-upcoming, .conditions-list, .security-notice, .audio-message-card {
+    background: linear-gradient(145deg, var(--neu-surface), #e2e6ec) !important;
+    box-shadow: 8px 8px 16px var(--neu-shadow-dark), -8px -8px 16px var(--neu-shadow-light);
+    border: none !important;
+    border-radius: var(--border-radius) !important;
+    transition: var(--transition);
+}
+
+/* Эффект при наведении на карточки */
+.card:hover, .song-card:hover, .profile-card:hover, .person-card:hover, .news-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 12px 12px 20px var(--neu-shadow-dark), -12px -12px 20px var(--neu-shadow-light);
+}
+
+/* ----- НАВБАР (Bootstrap navbar) ----- */
+.navbar {
+    backdrop-filter: blur(12px);
+    background: rgba(248, 250, 252, 0.85) !important;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+    padding: 0.5rem 1rem;
+}
+
+.navbar-brand {
+    font-family: var(--font-bebas);
+    font-weight: 800;
+    font-size: 1.5rem;
+    color: var(--neu-text) !important;
+}
+
+.nav-link {
+    color: var(--neu-text) !important;
+    font-weight: 500;
+    border-radius: 12px;
+    margin: 0 4px;
+    padding: 0.5rem 1rem !important;
+    transition: var(--transition);
+}
+
+.nav-link:hover {
+    background: rgba(249, 115, 22, 0.12);
+    box-shadow: inset 2px 2px 4px var(--neu-shadow-dark), inset -2px -2px 4px var(--neu-shadow-light);
+}
+
+/* ----- КНОПКИ (нейтральные, с оранжевым акцентом при наведении) ----- */
+.btn-primary, .neu-btn-primary,
+.hero-buttons .btn-primary,
+.faq-button,
+.anketa-status-card .btn,
+a.btn-primary,
+.btn-success, .btn-warning, .btn-danger,
+input[type="submit"] {
+    background: linear-gradient(145deg, var(--neu-surface), #e2e6ec) !important;
+    box-shadow: 4px 4px 8px var(--neu-shadow-dark), -4px -4px 8px var(--neu-shadow-light);
+    color: var(--neu-text) !important;
+    font-weight: 600;
+    border: none;
+    transition: var(--transition);
+    padding: 0.75rem 1.5rem;
+}
+
+.btn-primary:hover, .faq-button:hover {
+    transform: translateY(-2px);
+    box-shadow: 6px 6px 12px var(--neu-shadow-dark), -6px -6px 12px var(--neu-shadow-light);
+    color: var(--orange) !important;
+}
+
+.btn-primary:active {
+    transform: translateY(1px);
+    box-shadow: inset 4px 4px 8px var(--neu-shadow-dark), inset -4px -4px 8px var(--neu-shadow-light);
+}
+
+/* Акцентные кнопки (оранжевый фон) для самых важных действий */
+.btn-accent {
+    background: linear-gradient(145deg, var(--orange), var(--orange-dark)) !important;
+    color: white !important;
+}
+.btn-accent:hover {
+    transform: translateY(-2px);
+    color: white !important;
+}
+
+.btn-outline-light, .neu-btn-outline, .btn-outline-secondary {
+    background: transparent !important;
+    box-shadow: inset 2px 2px 4px var(--neu-shadow-dark), inset -2px -2px 4px var(--neu-shadow-light);
+    border: none !important;
+    color: var(--neu-text) !important;
+    padding: 0.75rem 1.5rem;
+}
+
+.btn-outline-light:hover {
+    background: rgba(249, 115, 22, 0.15) !important;
+    color: var(--orange) !important;
+}
+
+/* ----- ФОРМЫ, ИНПУТЫ (вогнутый нейроморфизм) ----- */
+.form-control, .form-select,
+input[type="text"], input[type="email"], input[type="password"],
+input[type="date"], input[type="time"],
+textarea, select {
+    background: linear-gradient(145deg, #e2e6ec, var(--neu-surface)) !important;
+    border: none !important;
+    box-shadow: inset 4px 4px 8px var(--neu-shadow-dark), inset -4px -4px 8px var(--neu-shadow-light);
+    border-radius: 12px;
+    padding: 12px 16px;
+    color: var(--neu-text);
+    transition: 0.2s;
+    margin-bottom: 1rem;
+}
+
+.form-control:focus, input:focus, textarea:focus {
+    outline: none;
+    box-shadow: inset 4px 4px 8px var(--neu-shadow-dark), inset -4px -4px 8px var(--neu-shadow-light), 0 0 0 3px var(--orange-glow);
+}
+
+/* ----- ЗАГОЛОВКИ ----- */
+h1, h2, h3, h4, .hero-title, .page-title, .section-title, .faq-title, .person-name {
+    font-family: var(--font-bebas);
+    letter-spacing: 1px;
+    margin-bottom: 1rem;
+    line-height: 1.2;
+    color: var(--neu-text);
+}
+
+.hero-title {
+    font-size: 3.8rem;
+    background: linear-gradient(135deg, #1e293b, var(--orange));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    text-shadow: none;
+    margin-bottom: 1.5rem;
+}
+
+.page-title {
+    font-size: 2.5rem;
+    text-align: center;
+    margin: 2rem 0;
+}
+
+.section-title {
+    font-size: 2rem;
+    border-bottom: 3px solid var(--orange);
+    display: inline-block;
+    padding-bottom: 0.5rem;
+    margin-bottom: 1.5rem;
+}
+
+/* ----- ТЕКСТ, АБЗАЦЫ ----- */
+p, .text, .song-artist, .faq-answer-content, .info-item span, .card-text, .person-story {
+    line-height: 1.6;
+    margin-bottom: 1rem;
+    color: var(--neu-text-light);
+}
+
+small, .text-muted, .photo-caption {
+    color: #64748b;
+}
+
+/* ----- ГЕРО-СЕКЦИЯ ----- */
+.hero-section {
+    min-height: 80vh;
+    display: flex;
+    align-items: center;
+}
+
+.hero-logo {
+    width: 16rem;
+    height: 16rem;
+    object-fit: contain;
+    animation: float 3s ease-in-out infinite;
+    filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.1));
+}
+
+@keyframes float {
+    0%, 100% { transform: translateY(0px); }
+    50% { transform: translateY(-20px); }
+}
+
+.hero-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+}
+
+/* ----- КАРУСЕЛЬ (Bootstrap, сохранена работоспособность) ----- */
+.carousel-control-prev, .carousel-control-next {
+    background: rgba(0, 0, 0, 0.4);
+    border-radius: 50%;
+    width: 44px;
+    height: 44px;
+    top: 50%;
+    transform: translateY(-50%);
+    backdrop-filter: blur(4px);
+    opacity: 0.9;
+}
+
+.carousel-control-prev:hover, .carousel-control-next:hover {
+    background: rgba(0, 0, 0, 0.6);
+}
+
+.carousel-indicators button {
+    background-color: var(--orange);
+}
+
+.carousel-item img {
+    border-radius: var(--border-radius);
+}
+
+.carousel-vertical .carousel-control-prev,
+.carousel-vertical .carousel-control-next {
+    width: 50px;
+    height: 50px;
+    background: rgba(0,0,0,0.3);
+    border-radius: 50%;
+}
+
+/* ----- АУДИОПЛЕЕР (нейроморфный, все старые классы сохранены) ----- */
+.custom-audio-player-wrapper {
+    background: linear-gradient(145deg, var(--neu-surface), #e2e6ec);
+    box-shadow: 4px 4px 8px var(--neu-shadow-dark), -4px -4px 8px var(--neu-shadow-light);
+    border-radius: 16px;
+    padding: 0.75rem 1rem;
+    margin: 1rem 0;
+}
+
+.custom-audio-player {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    flex-wrap: wrap;
+}
+
+.player-controls {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    flex: 1;
+    min-width: 200px;
+}
+
+.play-pause-btn {
+    background: white;
+    border: none;
+    border-radius: 50%;
+    width: 40px;
+    height: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    color: var(--orange);
+    box-shadow: 2px 2px 4px var(--neu-shadow-dark), -2px -2px 4px var(--neu-shadow-light);
+    transition: 0.1s;
+}
+
+.play-pause-btn:active {
+    transform: scale(0.95);
+}
+
+.progress-area {
+    flex: 1;
+}
+
+.progress-bar {
+    width: 100%;
+    height: 6px;
+    background: rgba(0, 0, 0, 0.1);
+    border-radius: 3px;
+    cursor: pointer;
+}
+
+.progress {
+    height: 100%;
+    background: var(--orange);
+    border-radius: 3px;
+    width: 0%;
+}
+
+.timer {
+    display: flex;
+    justify-content: space-between;
+    color: var(--neu-text);
+    font-size: 0.75rem;
+    margin-top: 0.25rem;
+}
+
+.volume-btn {
+    background: none;
+    border: none;
+    color: var(--neu-text);
+    cursor: pointer;
+}
+
+.volume-slider-wrapper {
+    display: none;
+    position: absolute;
+    background: white;
+    padding: 0.5rem;
+    border-radius: 8px;
+    transform: translateY(-100%);
+    box-shadow: 4px 4px 8px var(--neu-shadow-dark);
+}
+
+/* ----- FAQ АККОРДЕОН (полностью сохранён) ----- */
+.faq-section {
+    margin: 4rem 0;
+    padding: 2rem 0;
+}
+
+.faq-container {
+    max-width: 900px;
+    margin: 0 auto;
+}
+
+.faq-accordion {
+    overflow: hidden;
+    padding: 0.5rem 0;
+}
+
+.faq-item {
+    border-bottom: 1px solid rgba(0, 0, 0, 0.08);
+    margin: 0 1rem;
+}
+
+.faq-question {
+    background: transparent;
+    padding: 1.25rem 1.5rem;
+    font-weight: 600;
+    font-size: 1.1rem;
+    cursor: pointer;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    width: 100%;
+    border: none;
+    border-radius: 12px;
+    transition: 0.3s;
+    color: var(--neu-text);
+}
+
+.faq-question:hover {
+    background: rgba(249, 115, 22, 0.05);
+}
+
+.faq-icon {
+    transition: transform 0.3s;
+    color: var(--orange);
+}
+
+.faq-question.active .faq-icon {
+    transform: rotate(180deg);
+}
+
+.faq-answer-wrapper {
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height 0.4s ease;
+}
+
+.faq-answer-wrapper.open {
+    max-height: 500px;
+}
+
+.faq-answer-content {
+    padding: 0 1.5rem 1.5rem 1.5rem;
+    line-height: 1.7;
+    border-left: 3px solid var(--orange);
+    margin-left: 1.5rem;
+}
+
+.faq-subtitle-section {
+    text-align: center;
+    margin-bottom: 2rem;
+}
+
+.faq-button {
+    animation: buttonPulse 3s ease-in-out infinite;
+}
+
+@keyframes buttonPulse {
+    0%, 100% { box-shadow: 0 6px 20px rgba(249,115,22,0.3); }
+    50% { box-shadow: 0 6px 25px rgba(249,115,22,0.5); }
+}
+
+/* ----- ПРОФИЛЬ, ИНФО-БЛОКИ ----- */
+.profile-header, .auth-header {
+    background: linear-gradient(145deg, var(--neu-surface), #e2e6ec);
+    color: var(--orange-dark);
+    padding: 1.5rem;
+    border-radius: var(--border-radius) var(--border-radius) 0 0;
+}
+
+.profile-body, .auth-body {
+    padding: 1.5rem;
+}
+
+.info-item {
+    display: flex;
+    justify-content: space-between;
+    padding: 0.75rem 0;
+    border-bottom: 1px solid #cbd5e1;
+}
+
+.info-item:last-child {
+    border-bottom: none;
+}
+
+.info-item label {
+    font-weight: 600;
+    color: var(--neu-text-light);
+    min-width: 100px;
+}
+
+/* ----- СТАТУСЫ, БЭДЖИ ----- */
+.status-badge {
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 0.8rem;
+    font-weight: 600;
+}
+
+.status-linked {
+    background: var(--success);
+    color: white;
+}
+
+.status-not-linked {
+    background: var(--warning);
+    color: white;
+}
+
+.badge-exclusive {
+    background: linear-gradient(145deg, var(--orange), var(--danger));
+    color: white;
+}
+
+.badge-available {
+    background: linear-gradient(145deg, var(--success), #059669);
+    color: white;
+}
+
+/* ----- МОДАЛЬНОЕ ОКНО (Bootstrap modal) ----- */
+.modal-content {
+    border-radius: 28px !important;
+    overflow: hidden;
+}
+
+.modal-header {
+    background: linear-gradient(145deg, var(--neu-surface), #e2e6ec);
+    color: var(--orange-dark);
+    border-bottom: none;
+}
+
+.modal-footer {
+    border-top: none;
+}
+
+/* ----- ТАБЛИЦЫ, АДМИНКА ----- */
+.admin-table th {
+    background: #e2e8f0;
+    border-bottom: 2px solid #cbd5e1;
+    padding: 0.75rem;
+}
+
+.admin-table td {
+    padding: 0.75rem;
+}
+
+.same-ip-group {
+    background: #fef3c7;
+    border-left: 4px solid var(--warning);
+    padding: 1rem;
+    border-radius: 8px;
+    margin: 1rem 0;
+}
+
+.filter-section {
+    background: rgba(255, 255, 255, 0.6);
+    backdrop-filter: blur(4px);
+    border-radius: 16px;
+    padding: 1.5rem;
+    margin-bottom: 1.5rem;
+}
+
+.test-server-banner {
+    background: linear-gradient(145deg, #fef08a, #fde047);
+    color: #854d0e;
+    padding: 0.5rem;
+    text-align: center;
+    border-radius: 8px;
+}
+
+.ip-match-badge {
+    background: linear-gradient(145deg, var(--orange), var(--danger));
+    color: white;
+    padding: 2px 8px;
+    border-radius: 12px;
+    font-size: 0.75rem;
+}
+
+/* ----- ПРЕЛОАДЕР ----- */
+#preloader {
+    position: fixed;
+    inset: 0;
+    background: linear-gradient(145deg, #e2e6ec, #cbd5e1);
+    z-index: 999999;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: opacity 0.6s;
+}
+
+.preloader-inner {
+    text-align: center;
+}
+
+.preloader-text {
+    font-family: var(--font-bebas);
+    font-size: 26px;
+    color: var(--orange);
+    margin-top: 1rem;
+}
+
+.preloader-bar {
+    width: 220px;
+    height: 4px;
+    background: rgba(0, 0, 0, 0.1);
+    border-radius: 4px;
+    overflow: hidden;
+    margin-top: 1rem;
+}
+
+.preloader-bar-fill {
+    width: 0%;
+    height: 100%;
+    background: linear-gradient(90deg, var(--orange), var(--orange-light));
+    animation: preloaderProgress 1.5s infinite;
+}
+
+@keyframes preloaderProgress {
+    0% { width: 0%; }
+    50% { width: 70%; }
+    100% { width: 100%; }
+}
+
+/* ----- УВЕДОМЛЕНИЯ (TOAST) ----- */
+.toast-container .toast {
+    background: rgba(255, 255, 255, 0.95);
+    backdrop-filter: blur(8px);
+    border-radius: 16px;
+    border-left: 5px solid var(--orange);
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+    padding: 0.75rem 1rem;
+}
+
+/* ----- ФУТЕР (КОМПАКТНЫЙ, КАК В ОРИГИНАЛЕ) ----- */
+footer, .neu-footer {
+    background: rgba(30, 41, 59, 0.9) !important;
+    backdrop-filter: blur(8px);
+    color: #f1f5f9 !important;
+    box-shadow: 0 -4px 12px rgba(0, 0, 0, 0.1);
+    margin-top: 2rem;
+    padding: 1rem 0 !important;
+    font-size: 0.85rem;
+}
+
+footer p, .neu-footer p {
+    margin-bottom: 0;
+    color: #cbd5e1;
+}
+
+footer a, .neu-footer a {
+    color: var(--orange-light);
+}
+
+/* ----- АНИМАЦИИ, ЭФФЕКТЫ ----- */
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.song-lyrics:not(.d-none) {
+    animation: fadeIn 0.3s ease;
+    margin-top: 1rem;
+}
+
+.shimmer::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.4), transparent);
+    animation: shimmer 1.5s infinite;
+}
+
+@keyframes shimmer {
+    from { transform: translateX(-100%); }
+    to { transform: translateX(100%); }
+}
+
+.skeleton {
+    background: linear-gradient(90deg, #e2e8f0 25%, #f1f5f9 50%, #e2e8f0 75%);
+    background-size: 200% 100%;
+    animation: skeleton 1.5s infinite;
+}
+
+@keyframes skeleton {
+    from { background-position: 200% 0; }
+    to { background-position: -200% 0; }
+}
+
+/* ----- ДОПОЛНИТЕЛЬНЫЕ КЛАССЫ (из старого CSS) ----- */
+.people-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 2rem;
+    margin-top: 2rem;
+}
+
+.person-photo {
+    width: 120px;
+    height: 120px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 4px solid var(--orange);
+    box-shadow: 4px 4px 8px var(--neu-shadow-dark), -4px -4px 8px var(--neu-shadow-light);
+}
+
+.person-name {
+    font-size: 1.5rem;
+    margin-top: 1rem;
+}
+
+.person-role {
+    color: var(--orange);
+    font-weight: 600;
+}
+
+.block-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1.5rem;
+}
+
+.block-date {
+    background: linear-gradient(145deg, var(--orange), var(--orange-dark));
+    color: white;
+    padding: 0.5rem 1rem;
+    border-radius: 50px;
+}
+
+.conditions-list {
+    list-style: none;
+    padding-left: 0;
+}
+
+.conditions-list li {
+    padding: 0.5rem 0;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+.conditions-list li:before {
+    content: "✓";
+    color: var(--success);
+    margin-right: 10px;
+}
+
+.security-notice {
+    border-left: 4px solid var(--warning);
+    padding: 1rem;
+}
+
+.feature-card {
+    text-align: center;
+    padding: 2rem 1rem;
+}
+
+.feature-icon {
+    font-size: 3rem;
+    color: var(--orange);
+    margin-bottom: 1rem;
+}
+
+.content-image {
+    max-width: 100%;
+    border-radius: var(--border-radius);
+    box-shadow: 4px 4px 8px var(--neu-shadow-dark), -4px -4px 8px var(--neu-shadow-light);
+}
+
+.video-placeholder {
+    background: linear-gradient(145deg, #cbd5e1, #94a3b8);
+    height: 200px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+/* ----- АДАПТИВНОСТЬ (мобильные устройства) ----- */
+@media (max-width: 768px) {
+    .hero-title {
+        font-size: 2.2rem;
+    }
+    .page-title {
+        font-size: 1.8rem;
+    }
+    .section-title {
+        font-size: 1.5rem;
+    }
+    .hero-logo {
+        width: 10rem;
+        height: 10rem;
+    }
+    .hero-buttons {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 0.75rem;
+    }
+    .info-item {
+        flex-direction: column;
+        gap: 0.25rem;
+    }
+    .custom-audio-player {
+        flex-direction: column;
+        align-items: stretch;
+    }
+    .player-controls {
+        flex-wrap: wrap;
+    }
+    .faq-question {
+        padding: 1rem;
+        font-size: 1rem;
+    }
+    .navbar {
+        padding: 0.5rem;
+    }
+    .people-grid {
+        grid-template-columns: 1fr;
+    }
+    .block-header {
+        flex-direction: column;
+        gap: 1rem;
+        text-align: center;
+    }
+    footer, .neu-footer {
+        padding: 0.75rem 0 !important;
+        text-align: center;
+    }
+}
+
+/* ----- ДЛЯ ПЕЧАТИ (опционально) ----- */
+@media print {
+    .blurred-bg, .navbar, footer, .faq-section, .hero-buttons {
+        display: none;
+    }
+    body {
+        background: white;
+        color: black;
+    }
+}

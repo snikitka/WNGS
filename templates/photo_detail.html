@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+
+{% block title %}Фото: {{ photo_name }} - Галерея "Крыльев"{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <nav aria-label="breadcrumb" class="mb-4">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{{ url_for('gallery') }}">Галерея</a></li>
+            <li class="breadcrumb-item">
+                <a href="{{ url_for('gallery') }}" onclick="setCategoryFilter('{{ category }}'); return false;">
+                    {{ category }}
+                </a>
+            </li>
+            <li class="breadcrumb-item active">{{ photo_name }}</li>
+        </ol>
+    </nav>
+
+    <div class="row">
+        <div class="col-12">
+            <div class="content-card">
+                <div class="text-center">
+                    <h2 class="mb-3">{{ photo_name }}</h2>
+                    <p class="text-muted mb-4">Категория: {{ category }}</p>
+                    
+                    <div class="mb-4">
+                        {% set folder_map = {
+                            'Общее': '',
+                            'Отрядные': 'otrad/'
+                        } %}
+                        <img src="https://adp.softstream.by/dy_f/wings/photo/{{ folder_map[category] }}{{ photo_name }}"
+                             class="img-fluid rounded shadow"
+                             alt="{{ photo_name }}"
+                             style="max-height: 70vh; max-width: 100%;">
+                    </div>
+                    
+                    <div class="d-flex justify-content-center gap-2 flex-wrap">
+                        <a href="https://adp.softstream.by/dy_f/wings/photo/{{ folder_map[category] }}{{ photo_name }}"
+                           class="btn btn-primary"
+                           download="{{ photo_name }}">
+                            <i class="fas fa-download"></i> Скачать оригинал
+                        </a>
+                        <a href="{{ url_for('gallery') }}" class="btn btn-outline-secondary">
+                            <i class="fas fa-arrow-left"></i> Назад в галерею
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function setCategoryFilter(category) {
+    sessionStorage.setItem('selectedCategory', category);
+    window.location.href = "{{ url_for('gallery') }}";
+}
+
+document.addEventListener('DOMContentLoaded', function() {
+    const selectedCategory = sessionStorage.getItem('selectedCategory');
+    if (selectedCategory) {
+        const categoryButton = document.querySelector(`[data-category="${selectedCategory}"]`);
+        if (categoryButton) {
+            categoryButton.click();
+        }
+        sessionStorage.removeItem('selectedCategory');
+    }
+});
+</script>
+
+<style>
+.content-card {
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+    padding: 2rem;
+}
+
+.btn {
+    min-width: 150px;
+}
+
+@media (max-width: 768px) {
+    .content-card {
+        padding: 1rem;
+    }
+    
+    .btn {
+        min-width: 120px;
+        padding: 0.5rem 1rem;
+    }
+}
+</style>
+{% endblock %}

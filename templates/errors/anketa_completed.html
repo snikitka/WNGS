@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+
+{% block title %}Анкета уже заполнена{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-6">
+            <div class="alert alert-warning text-center">
+                <h2><i class="fas fa-exclamation-triangle"></i> Анкета уже заполнена</h2>
+                <p class="mb-3">Вы уже заполнили анкету. Заполнить её повторно нельзя.</p>
+                
+                <div class="security-notice mt-3">
+                    <i class="fas fa-shield-alt"></i>
+                    <strong>Важно:</strong> Любая попытка взлома или обхода системы будет преследоваться по закону.
+                </div>
+                
+                <div class="mt-4">
+                    <a href="{{ url_for('profile') }}" class="btn btn-primary">
+                        <i class="fas fa-user"></i> Вернуться в профиль
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

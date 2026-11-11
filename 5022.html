@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Сайт отключен — Волонтёрский отряд «Крылья»</title>
+
+    <!-- Bootstrap 5 + Font Awesome (через CDN) -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+
+    <!-- Bebas Neue от Google Fonts (надёжнее, чем локальные файлы) -->
+    <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&display=swap" rel="stylesheet">
+
+    <!-- Все необходимые стили (адаптированный custom.css) -->
+    <style>
+        /* === Переменные и база === */
+        :root {
+            --primary-color: #3498db;
+            --secondary-color: #2c3e50;
+            --accent-color: #e74c3c;
+            --success-color: #27ae60;
+            --warning-color: #f39c12;
+            --danger-color: #e74c3c;
+            --light-bg: rgba(255, 255, 255, 0.95);
+            --dark-text: #2c3e50;
+            --light-text: #ecf0f1;
+            --shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            --border-radius: 12px;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: var(--dark-text);
+        }
+
+        /* Размытый фон */
+        .blurred-bg {
+            background-image: url('https://storage-623.s3hoster.by/index/background.jpg'); /* при необходимости замените путь */
+            background-size: cover;
+            background-position: center;
+            position: fixed;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            opacity: 0.7;
+        }
+
+        .content-wrapper {
+            position: relative;
+            z-index: 1;
+            min-height: 100vh;
+        }
+
+        /* === Герой (hero) === */
+        .hero-section {
+            min-height: 80vh;
+            display: flex;
+            align-items: center;
+            color: white;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+        }
+
+        .hero-title {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 3.8rem;
+            font-weight: 800;
+            margin-bottom: 1rem;
+        }
+
+        .hero-subtitle {
+            font-size: 1.3rem;
+            margin-bottom: 2rem;
+            opacity: 0.9;
+        }
+
+        .hero-icon {
+            font-size: 8rem;
+            color: #ff9800;
+            animation: float 3s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-20px); }
+        }
+
+        /* === Карточки === */
+        .card, .profile-card, .auth-card, .content-card, .song-card {
+            background: var(--light-bg);
+            border: none;
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+            backdrop-filter: blur(10px);
+            margin-bottom: 1.5rem;
+        }
+
+        .content-card {
+            padding: 2rem;
+        }
+
+        .section-title {
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 1.5rem;
+            color: var(--dark-text);
+            border-bottom: 3px solid var(--primary-color);
+            padding-bottom: 0.5rem;
+        }
+
+        .page-title {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 2.5rem;
+            font-weight: 800;
+            margin-bottom: 2rem;
+            text-align: center;
+            color: white;
+            background: linear-gradient(135deg, #ffffff, #e3f2fd);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            padding: 1rem;
+        }
+
+        /* === Иконка инструментов === */
+        .error-icon {
+            font-size: 12rem;
+            color: #ff6b6b;
+            animation: pulse 2s infinite;
+            filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.1));
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+
+        /* === Анимированные иконки (сервер, код, бд) === */
+        .maintenance-image {
+            display: flex;
+            justify-content: center;
+            gap: 2rem;
+            font-size: 4rem;
+            color: #4a6fa5;
+            margin: 2rem 0;
+        }
+
+        .maintenance-image i {
+            animation: float 3s ease-in-out infinite;
+            animation-delay: calc(var(--i) * 0.5s);
+        }
+
+        .maintenance-image i:nth-child(1) { --i: 0; }
+        .maintenance-image i:nth-child(2) { --i: 1; }
+        .maintenance-image i:nth-child(3) { --i: 2; }
+
+        /* === Ссылки на соцсети === */
+        .social-links-maintenance {
+            display: flex;
+            justify-content: center;
+            gap: 1.5rem;
+            flex-wrap: wrap;
+        }
+
+        .social-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.75rem 1.5rem;
+            background-color: #4a6fa5;
+            color: white;
+            border-radius: 50px;
+            text-decoration: none;
+            transition: all 0.3s ease;
+            font-size: 1.1rem;
+        }
+
+        .social-link:hover {
+            background-color: #2c3e50;
+            transform: translateY(-3px);
+            color: white;
+        }
+
+        /* === Футер === */
+        footer {
+            background: rgba(44, 62, 80, 0.95);
+            color: var(--light-text);
+            margin-top: auto;
+        }
+
+        .btn-outline-light {
+            border: 2px solid white;
+            color: white;
+        }
+        .btn-outline-light:hover {
+            background: white;
+            color: var(--dark-text);
+        }
+
+        /* === Модалки (куки) === */
+        .modal-backdrop {
+            display: none !important;
+        }
+        .modal.show {
+            background-color: rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(2px);
+        }
+        .modal-content {
+            border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+        .modal-header {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: white;
+            border-radius: 12px 12px 0 0;
+        }
+
+        /* === Сообщение о Telegram === */
+        .tech-support-message {
+            text-align: center;
+            margin: 2rem 0 1rem;
+            font-size: 1.2rem;
+            background: rgba(255,255,255,0.85);
+            border-radius: var(--border-radius);
+            padding: 1.5rem;
+            border-left: 5px solid #0088cc;
+        }
+        .tech-support-message a {
+            color: #0088cc;
+            font-weight: bold;
+            text-decoration: none;
+            border-bottom: 1px dashed #0088cc;
+        }
+        .tech-support-message a:hover {
+            border-bottom: 1px solid #0088cc;
+        }
+
+        /* === Адаптивность === */
+        @media (max-width: 768px) {
+            .hero-title {
+                font-size: 2.5rem;
+            }
+            .hero-subtitle {
+                font-size: 1.1rem;
+            }
+            .error-icon {
+                font-size: 8rem;
+            }
+            .maintenance-image {
+                font-size: 3rem;
+                gap: 1rem;
+            }
+            .page-title {
+                font-size: 2rem;
+            }
+        }
+        @media (max-width: 480px) {
+            .social-link {
+                padding: 0.5rem 1rem;
+                font-size: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Размытый фон -->
+    <div class="blurred-bg"></div>
+
+    <div class="content-wrapper">
+        <main>
+            <!-- Герой (без хедера) -->
+            <div class="hero-section">
+                <div class="container">
+                    <div class="row align-items-center min-vh-80">
+                        <div class="col-12 col-lg-6">
+                            <h1 class="hero-title">Сайт временно отключен</h1>
+                            <p class="hero-subtitle">
+                                Сайт находится на техническом обслуживании.<br><br>
+                                В настоящее время проводятся плановые работы по обновлению и улучшению функционала. Мы работаем над тем, чтобы сделать наш ресурс более удобным и информативным для Вас.<br><br>
+                                Приносим извинения за временные неудобства и благодарим за понимание!
+                            </p>
+                        </div>
+                        <div class="col-lg-6 text-center d-none d-lg-block">
+                            <div class="hero-image">
+                                <div class="error-icon">
+                                    <i class="fas fa-tools"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Блок с подробностями -->
+            <div class="container py-4 py-lg-5 about-content">
+                <div class="row">
+                    <div class="col-12 col-lg-10 mx-auto">
+                        <h1 class="page-title text-center mb-4 mb-lg-5">Технические работы</h1>
+
+                        <!-- Карточка "Что происходит?" -->
+                        <div class="content-card">
+                            <h2 class="section-title">Что происходит?</h2>
+                            <p class="mb-3">
+                                В настоящее время наш сайт проходит плановое техническое обслуживание. Это необходимо для обеспечения стабильной работы, обновления информации и внедрения новых функций, которые сделают взаимодействие с волонтёрским отрядом "Крылья" более удобным и эффективным.
+                            </p>
+                            <div class="text-center my-4">
+                                <div class="maintenance-image">
+                                    <i class="fas fa-server"></i>
+                                    <i class="fas fa-code"></i>
+                                    <i class="fas fa-database"></i>
+                                </div>
+                            </div>
+                            <p class="mb-0">Мы активно работаем над улучшением нашего онлайн-пространства, чтобы в дальнейшем предоставить вам:</p>
+                            <ul class="mt-3">
+                                <li>Удобную регистрацию в школу волонтёра</li>
+                                <li>Обновлённый личный кабинет с новыми функциями</li>
+                                <li>Расширенную галерею с фотографиями</li>
+                                <li>Обновлённый песенник </li>
+                                
+                            </ul>
+                        </div>
+
+                        <!-- Карточка "Как с нами связаться?" -->
+                        <div class="content-card">
+                            <h2 class="section-title">Как с нами связаться?</h2>
+                            <h3 class="section-subtitle">Социальные сети</h3>
+                            <p class="mb-0">
+                                Мы продолжаем вести активность в социальных сетях. Подписывайтесь на наши официальные страницы, чтобы быть в курсе новостей и не пропустить возобновление работы сайта.
+                            </p>
+                            <div class="social-links-maintenance mt-4">
+                                <a href="https://vk.com/zubrtog" target="_blank" class="social-link">
+                                    <i class="fab fa-vk"></i> ВКонтакте
+                                </a>
+                                <a href="https://t.me/zubrtog" target="_blank" class="social-link">
+                                    <i class="fab fa-telegram"></i> Telegram
+                                </a>
+                                <a href="https://instagram.com/zubrtog" target="_blank" class="social-link">
+                                    <i class="fab fa-instagram"></i> Instagram
+                                </a>
+                            </div>
+                        </div>
+
+                        <!-- Карточка "Школа волонтёра 2026" -->
+                        <div class="content-card">
+                            <h2 class="section-title">Школа волонтёра 2026</h2>
+                            <p class="mb-3">
+                                Несмотря на временные технические работы, набор в волонтёрский отряд "Крылья" на лето 2026 года продолжается!<br><br>
+                                Если тебе 15-17 лет и ты хочешь стать частью нашей большой семьи, мы будем рады получить твою анкету после восстановления работы сайта.
+                            </p>
+                            <p class="mb-0">
+                                Следите за обновлениями в наших социальных сетях — мы сообщим там о возобновлении работы сайта в первую очередь!
+                            </p>
+                        </div>
+
+                        <!-- Блок с Telegram (по вашей просьбе) -->
+                        <div class="tech-support-message">
+                            <i class="fas fa-paper-plane" style="color: #0088cc; margin-right: 8px;"></i>
+                            Если технические работы длятся слишком долго, напишите в Telegram:
+                            <a href="https://t.me/sergei_nikitka" target="_blank">@sergei_nikitka</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <!-- Футер (из base.html) -->
+        <footer class="bg-dark text-light mt-5 py-4">
+            <div class="container">
+                <div class="row align-items-center">
+                    <div class="col-md-8 text-center text-md-start">
+                        <p class="mb-0">
+                            Волонтерский отряд «Крылья» © <span id="currentYear"></span><br>
+                            Обращаем ваше внимание на то, что данный интернет-сайт носит исключительно информационный характер и ни при каких условиях не является публичной офертой, определяемой положениями ст. 405 Гражданского кодекса Республики Беларусь. Для получения подробной информации, пожалуйста, обращайтесь к менеджеру сайта с помощью электронной почты или телефона.
+                        </p>
+                    </div>
+                    <div class="col-md-4 text-center text-md-end mt-2 mt-md-0">
+                        <a href="#" class="btn btn-outline-light btn-sm">Документы</a>
+                        <iframe src="https://status.wngs.by/badge?theme=light" width="250" height="30" frameborder="0" scrolling="no" style="color-scheme: light"></iframe>
+                    </div>
+                </div>
+            </div>
+        </footer>
+    </div>
+
+    <!-- Модальное окно cookie (из base) -->
+    <div class="modal fade" id="cookieModal" tabindex="-1" data-bs-backdrop="static">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title"><i class="fas fa-cookie-bite"></i> Использование файлов cookie</h5>
+                </div>
+                <div class="modal-body">
+                    <p>Мы используем файлы cookie для улучшения работы сайта. Они помогают нам анализировать взаимодействие с сайтом и делать его лучше.</p>
+                    <p>Продолжая использовать наш сайт, вы соглашаетесь с использованием файлов cookie.</p>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-secondary" onclick="declineCookies()">Нет, спасибо</button>
+                    <button type="button" class="btn btn-primary" onclick="acceptCookies()">Да, я согласен</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Скрипты (только необходимое) -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Установка текущего года в футере
+        document.getElementById('currentYear').textContent = new Date().getFullYear();
+
+        // Cookie functions
+        function getCookie(name) {
+            const value = `; ${document.cookie}`;
+            const parts = value.split(`; ${name}=`);
+            if (parts.length === 2) return parts.pop().split(';').shift();
+        }
+        function setCookie(name, value, days) {
+            const date = new Date();
+            date.setTime(date.getTime() + (days * 24 * 60 * 60 * 1000));
+            document.cookie = `${name}=${value};expires=${date.toUTCString()};path=/`;
+        }
+        function acceptCookies() {
+            setCookie('cookie_consent', 'accepted', 365);
+            bootstrap.Modal.getInstance(document.getElementById('cookieModal')).hide();
+        }
+        function declineCookies() {
+            setCookie('cookie_consent', 'declined', 1);
+            window.location.href = 'https://www.google.com';
+        }
+
+        // Показ модалки, если согласия ещё нет
+        document.addEventListener('DOMContentLoaded', function() {
+            if (!getCookie('cookie_consent')) {
+                new bootstrap.Modal(document.getElementById('cookieModal')).show();
+            }
+        });
+
+        // Удаление лишних backdrop (чиним модалки)
+        (function() {
+            function removeAllBackdrops() {
+                document.querySelectorAll('.modal-backdrop').forEach(el => el.remove());
+                document.body.classList.remove('modal-open');
+                document.body.style.overflow = '';
+                document.body.style.paddingRight = '';
+            }
+            document.addEventListener('DOMContentLoaded', removeAllBackdrops);
+            setInterval(removeAllBackdrops, 500);
+            const events = ['show.bs.modal', 'shown.bs.modal', 'hide.bs.modal', 'hidden.bs.modal'];
+            events.forEach(event => document.addEventListener(event, removeAllBackdrops));
+            document.addEventListener('click', e => { if (e.target.classList.contains('modal-backdrop')) e.target.remove(); });
+        })();
+
+        // Анимация для иконок обслуживания
+        document.querySelectorAll('.maintenance-image i').forEach((icon, index) => {
+            icon.style.animationDelay = `${index * 0.5}s`;
+        });
+    </script>
+</body>
+</html>

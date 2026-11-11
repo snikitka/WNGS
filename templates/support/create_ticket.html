@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+
+{% block title %}Задать вопрос{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="auth-card">
+                <div class="auth-header">
+                    <h2><i class="fas fa-question-circle"></i> Задать вопрос</h2>
+                    <p>Мы ответим вам в ближайшее время</p>
+                </div>
+                <div class="auth-body">
+                    <form method="POST">
+                        {{ form.hidden_tag() }}
+                        
+                        <div class="form-group mb-4">
+                            {{ form.subject.label(class="form-label fw-bold") }}
+                            {{ form.subject(class="form-select") }}
+                            {% for error in form.subject.errors %}
+                                <div class="text-danger small">{{ error }}</div>
+                            {% endfor %}
+                        </div>
+
+                        <div class="form-group mb-4">
+                            {{ form.message.label(class="form-label fw-bold") }}
+                            {{ form.message(class="form-control") }}
+                            {% for error in form.message.errors %}
+                                <div class="text-danger small">{{ error }}</div>
+                            {% endfor %}
+                            <div class="form-text">Опишите ваш вопрос как можно подробнее</div>
+                        </div>
+
+                        <div class="form-group">
+                            {{ form.submit(class="btn btn-primary w-100 py-2") }}
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

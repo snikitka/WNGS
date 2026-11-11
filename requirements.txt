@@ -1,0 +1,23 @@
+Flask==2.3.3
+Flask-Login==0.6.3
+Flask-SQLAlchemy==3.0.5
+Flask-WTF==1.1.1
+Flask-Mail==0.9.1
+Flask-Caching==2.0.2
+Werkzeug==2.3.7
+WTForms==3.0.1
+email-validator==2.0.0
+pytz==2023.3
+PyMySQL==1.1.0
+cryptography==42.0.2
+requests
+jwt
+psutil
+Pillow
+redis
+boto3
+# --- Прод-стек: gunicorn + Redis-сессии + фоновые задачи (rq) ---
+gunicorn==23.0.0
+Flask-Session==0.8.0
+python-dotenv==1.2.4
+rq==3.0.0

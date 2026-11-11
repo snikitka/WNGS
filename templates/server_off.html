@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex">
+    <title>Нет соединения – Волонтёрский отряд «Крылья»</title>
+
+    <!-- Статически собранный Tailwind вместо CDN -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/tailwind.build.css') }}">
+    <script src="{{ url_for('static', filename='js/iconify.min.js') }}" defer></script>
+
+    <style>
+        :root {
+            --neu-bg-primary: #e6e9ef;
+            --neu-bg-secondary: #d1d5db;
+            --neu-shadow-dark: #b8bcc2;
+            --neu-shadow-light: #ffffff;
+        }
+        .dark {
+            --neu-bg-primary: #374151;
+            --neu-bg-secondary: #1f2937;
+            --neu-shadow-dark: #111827;
+            --neu-shadow-light: #4b5563;
+        }
+        body {
+            font-family: 'Inter', system-ui, sans-serif;
+            background: linear-gradient(145deg, var(--neu-bg-primary), var(--neu-bg-secondary));
+            min-height: 100vh;
+            transition: background 0.3s;
+        }
+        .neu-raised {
+            background: linear-gradient(145deg, var(--neu-bg-primary), var(--neu-bg-secondary));
+            box-shadow: 8px 8px 16px var(--neu-shadow-dark), -8px -8px 16px var(--neu-shadow-light);
+        }
+        .neu-inset {
+            background: linear-gradient(145deg, var(--neu-bg-secondary), var(--neu-bg-primary));
+            box-shadow: inset 4px 4px 8px var(--neu-shadow-dark), inset -4px -4px 8px var(--neu-shadow-light);
+        }
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+        .animate-bounce {
+            animation: bounce 2s ease-in-out infinite;
+        }
+        @keyframes fadeSlideUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade-slide-up {
+            animation: fadeSlideUp 0.6s ease-out forwards;
+        }
+        .card-delay-1 { animation-delay: 0.1s; }
+        .card-delay-2 { animation-delay: 0.2s; }
+        .card-delay-3 { animation-delay: 0.3s; }
+        .card-delay-4 { animation-delay: 0.4s; }
+        .card-delay-5 { animation-delay: 0.5s; }
+    </style>
+</head>
+<body class="text-gray-700 dark:text-gray-200 min-h-screen flex flex-col">
+
+    <div class="max-w-4xl mx-auto px-4 py-8 md:py-12 flex-grow flex flex-col justify-center">
+        <!-- Заголовок -->
+        <div class="neu-raised p-8 md:p-12 rounded-3xl mb-6 text-center bg-gradient-to-br from-orange-500 to-orange-600 text-white animate-fade-slide-up">
+            <div class="flex justify-center mb-6">
+                <div class="relative">
+                    <span class="iconify text-7xl md:text-8xl" data-icon="lucide:server-crash"></span>
+                    <span class="iconify text-4xl md:text-5xl absolute -top-2 -right-2 text-red-400 animate-pulse" data-icon="lucide:x-circle"></span>
+                </div>
+            </div>
+            <h1 class="text-3xl md:text-4xl lg:text-5xl font-bold mb-4">Не удалось соединиться с сервером</h1>
+            <p class="text-white/90 max-w-2xl mx-auto text-lg">
+                Похоже, наш сервер сейчас недоступен. Это может быть связано с перегрузкой, кратковременным сбоем или профилактическими работами.<br>
+                Мы уже работаем над восстановлением связи.
+            </p>
+        </div>
+
+        <!-- Основная карточка -->
+        <div class="neu-raised p-6 md:p-8 rounded-3xl mb-6 animate-fade-slide-up card-delay-1">
+            <h2 class="text-2xl font-semibold mb-6 flex items-center gap-3 border-b-2 border-orange-500 pb-2">
+                <span class="iconify text-orange-500 text-3xl" data-icon="lucide:signal-low"></span>
+                Что произошло?
+            </h2>
+            <div class="space-y-4 text-gray-700 dark:text-gray-200">
+                <p>При попытке установить соединение с нашим сайтом возникла ошибка. Это не обязательно означает, что сайт не работает — возможно, проблема на стороне вашего интернет-провайдера, временный сетевой сбой или профилактика серверного оборудования.</p>
+                <p>Наши серверы регулярно проходят техническое обслуживание, чтобы обеспечивать максимальную надёжность и безопасность ваших данных. Обычно такие перерывы длятся не более 15-20 минут.</p>
+                <div class="flex flex-col sm:flex-row gap-4 items-center p-4 neu-inset rounded-xl mt-6">
+                    <span class="iconify text-4xl text-orange-500" data-icon="lucide:wifi-off"></span>
+                    <p class="text-sm">Проверьте ваше интернет-соединение и попробуйте обновить страницу через минуту. Если проблема сохраняется длительное время — свяжитесь с нами удобным способом.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Что вы можете сделать -->
+        <div class="neu-raised p-6 md:p-8 rounded-3xl mb-6 animate-fade-slide-up card-delay-2 bg-gradient-to-br from-purple-50 to-purple-100 dark:from-purple-900/20 dark:to-purple-800/10">
+            <h2 class="text-2xl font-semibold mb-6 flex items-center gap-3 border-b-2 border-purple-500 pb-2">
+                <span class="iconify text-purple-500 text-3xl" data-icon="lucide:list-checks"></span>
+                Что вы можете сделать прямо сейчас
+            </h2>
+            <ol class="list-decimal list-inside space-y-2 text-gray-700 dark:text-gray-200">
+                <li><strong>Перезагрузите страницу.</strong> Иногда это помогает восстановить соединение.</li>
+                <li><strong>Проверьте подключение к интернету.</strong> Откройте любой другой сайт, чтобы убедиться, что проблема не на вашей стороне.</li>
+                <li><strong>Очистите кеш браузера.</strong> Нажмите Ctrl+F5 (Windows) или Cmd+Shift+R (Mac) для полной перезагрузки.</li>
+                <li><strong>Попробуйте другой браузер или устройство.</strong> Возможно, проблема связана с конкретным браузером.</li>
+                <li><strong>Подождите несколько минут.</strong> Если ведутся технические работы, они скоро завершатся.</li>
+            </ol>
+            <div class="mt-4 text-sm text-gray-500 dark:text-gray-400">
+                <span class="iconify mr-1 inline-block" data-icon="lucide:clock"></span>
+                Время последней попытки: <span id="currentTime"></span>
+            </div>
+        </div>
+
+        <!-- Статус и инциденты -->
+        <div class="neu-raised p-5 md:p-6 rounded-3xl mb-6 animate-fade-slide-up card-delay-3 bg-gradient-to-br from-blue-50 to-blue-100 dark:from-blue-900/20 dark:to-blue-800/10">
+            <div class="flex flex-col sm:flex-row items-center gap-4">
+                <span class="iconify text-5xl text-blue-500" data-icon="lucide:activity-square"></span>
+                <div>
+                    <h3 class="text-lg font-semibold mb-1">Актуальный статус и инциденты</h3>
+                    <p class="text-sm text-gray-600 dark:text-gray-300">
+                        Текущий статус работы серверов и информацию о всех инцидентах вы всегда можете отслеживать на нашей странице состояния:
+                        <a href="https://status.wngs.by" target="_blank" rel="noopener" class="text-orange-500 font-medium hover:underline">status.wngs.by</a>
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Школа волонтёра -->
+        <div class="neu-raised p-6 md:p-8 rounded-3xl mb-6 animate-fade-slide-up card-delay-4">
+            <h2 class="text-2xl font-semibold mb-6 flex items-center gap-3 border-b-2 border-orange-500 pb-2">
+                <span class="iconify text-orange-500 text-3xl" data-icon="lucide:graduation-cap"></span>
+                Школа волонтёра 2026
+            </h2>
+            <p class="text-gray-700 dark:text-gray-200 mb-4">
+                Несмотря на временные трудности с подключением, набор в волонтёрский отряд «Крылья» на лето 2026 года продолжается! Если вам от 14 до 18 лет, и вы активны, инициативны и хотите попробовать себя в педагогике — мы ждём вас.
+            </p>
+            <p class="text-gray-500 dark:text-gray-400 text-sm">
+                Следите за обновлениями. Как только соединение восстановится, вы сможете продолжить заполнение анкет и выполнение заданий.
+            </p>
+        </div>
+
+        <!-- Контакты и версия -->
+        <div class="neu-raised p-5 md:p-6 rounded-3xl animate-fade-slide-up card-delay-5">
+            <div class="flex flex-col md:flex-row justify-between items-center gap-4 text-sm text-gray-500 dark:text-gray-400">
+                <div class="flex flex-wrap gap-4 justify-center">
+                    <a href="mailto:info@wngs.by" class="hover:text-orange-500 transition-colors flex items-center gap-1">
+                        <span class="iconify" data-icon="lucide:mail"></span> info@wngs.by
+                    </a>
+                    <a href="https://t.me/zubrtog" target="_blank" rel="noopener" class="hover:text-orange-500 transition-colors flex items-center gap-1">
+                        <span class="iconify" data-icon="lucide:send"></span> Telegram
+                    </a>
+                </div>
+                <div class="text-center md:text-right">
+                    <p>Версия ПО: 21.02</p>
+                    <p>Версия оболочки: 2.31 NUI Beta</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.getElementById('currentTime').textContent = new Date().toLocaleString('ru-RU');
+    </script>
+</body>
+</html>

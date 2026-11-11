@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}Команда разработки — Крылья{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <h1 class="mb-4 text-center">Команда разработки</h1>
+
+    <div class="row justify-content-center g-4">
+
+        <!-- Главный разработчик -->
+        <div class="col-md-4">
+            <div class="card team-card">
+                <div class="card-body text-center">
+                    <img src="/static/images/team/sergey.jpg" class="team-avatar mb-3">
+                    <h5>Никитко Сергей Александрович</h5>
+                    <p class="text-muted">Автор проекта / Backend / Архитектура</p>
+                    <p class="small">developer@wngs.by</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Дизайн -->
+        <div class="col-md-4">
+            <div class="card team-card">
+                <div class="card-body text-center">
+                    <img src="/static/images/team/designer.jpg" class="team-avatar mb-3">
+                    <h5>UI / UX Дизайн</h5>
+                    <p class="text-muted">Интерфейсы и визуальный стиль</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Инфраструктура -->
+        <div class="col-md-4">
+            <div class="card team-card">
+                <div class="card-body text-center">
+                    <img src="/static/images/team/server.jpg" class="team-avatar mb-3">
+                    <h5>Инфраструктура</h5>
+                    <p class="text-muted">Хостинг / Безопасность / DevOps</p>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <div class="text-center mt-5 text-muted small">
+        Проект «Школа волонтёра Крылья» © {{ current_year }}
+    </div>
+</div>
+{% endblock %}

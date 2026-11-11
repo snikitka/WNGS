@@ -1,0 +1,116 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="max-w-4xl mx-auto px-4 py-8">
+    <!-- Хлебные крошки -->
+    <nav class="mb-6 text-sm text-gray-500 dark:text-gray-400" aria-label="Breadcrumb">
+        <ol class="flex flex-wrap gap-2">
+            <li><a href="{{ url_for('index') }}" class="hover:text-orange-500 transition-colors">Главная</a></li>
+            <li>/</li>
+            <li><a href="{{ url_for('docs') }}" class="hover:text-orange-500 transition-colors">Правовые документы</a></li>
+            <li>/</li>
+            <li class="text-gray-800 dark:text-gray-200 font-medium">{% block document_title %}{% endblock %}</li>
+        </ol>
+    </nav>
+
+    <!-- Заголовок документа -->
+    <div class="text-center mb-8">
+        <h1 class="text-3xl md:text-4xl font-bold flex items-center justify-center gap-3">
+            <span class="iconify" data-icon="{% block document_icon %}lucide:file-text{% endblock %}"></span>
+            {% block document_title_content %}{% endblock %}
+        </h1>
+        <p class="text-gray-500 dark:text-gray-400 mt-2">{% block document_subtitle %}Официальный документ волонтёрского отряда «Крылья»{% endblock %}</p>
+    </div>
+
+    <!-- Контент документа -->
+    <div class="neu-raised p-6 md:p-8 rounded-3xl mb-6">
+        <div class="prose dark:prose-invert max-w-none">
+            {% block document_content %}{% endblock %}
+        </div>
+    </div>
+
+    <!-- Кнопки действий -->
+    <div class="flex justify-center gap-4 mb-6">
+        <button onclick="window.print()" class="neu-btn px-5 py-2.5 rounded-xl text-sm font-medium flex items-center gap-2">
+            <span class="iconify" data-icon="lucide:printer"></span> Распечатать
+        </button>
+        {% if request.path.startswith('/helpcenter') %}
+            <a href="{{ url_for('helpcenter') }}" class="neu-btn px-5 py-2.5 rounded-xl text-sm font-medium flex items-center gap-2">
+        {% elif request.path.startswith('/docs') %}
+            <a href="{{ url_for('docs') }}" class="neu-btn px-5 py-2.5 rounded-xl text-sm font-medium flex items-center gap-2">
+        {% else %}
+            <a href="{{ url_for('documents') }}" class="neu-btn px-5 py-2.5 rounded-xl text-sm font-medium flex items-center gap-2">
+        {% endif %}
+            <span class="iconify" data-icon="lucide:arrow-left"></span> Вернуться к списку
+        </a>
+    </div>
+
+    <!-- Информация о документе -->
+    <div class="neu-raised p-4 rounded-2xl text-center text-sm text-gray-500 dark:text-gray-400">
+        Волонтёрский отряд «Крылья» • {% block document_date %}17.01.2026{% endblock %}
+    </div>
+</div>
+{% endblock %}
+
+{% block styles %}
+{{ super() }}
+<style>
+    /* Стили для контента документа */
+    .prose h2 {
+        color: #f97316;
+        border-bottom: 2px solid #f97316;
+        padding-bottom: 0.5rem;
+        margin: 2rem 0 1rem 0;
+        font-family: 'Bebas Neue', sans-serif;
+    }
+    .prose h3 {
+        color: #ea580c;
+        margin: 1.5rem 0 1rem 0;
+    }
+    .prose ul, .prose ol {
+        margin: 1rem 0;
+        padding-left: 1.5rem;
+    }
+    .prose li {
+        margin-bottom: 0.5rem;
+    }
+    .prose .important {
+        background: #fff3cd;
+        border-left: 4px solid #ffc107;
+        padding: 1rem;
+        margin: 1rem 0;
+        border-radius: 0 4px 4px 0;
+    }
+    .prose .security-note {
+        background: #d1ecf1;
+        border-left: 4px solid #17a2b8;
+        padding: 1rem;
+        margin: 1rem 0;
+        border-radius: 0 4px 4px 0;
+    }
+    .prose .success-note {
+        background: #d4edda;
+        border-left: 4px solid #28a745;
+        padding: 1rem;
+        margin: 1rem 0;
+        border-radius: 0 4px 4px 0;
+    }
+    .prose .support-note {
+        background: #e2e3e5;
+        border-left: 4px solid #6c757d;
+        padding: 1rem;
+        margin: 1rem 0;
+        border-radius: 0 4px 4px 0;
+    }
+
+    @media print {
+        nav, .neu-btn, .neu-raised:last-child {
+            display: none !important;
+        }
+        .prose {
+            font-size: 12pt;
+            line-height: 1.4;
+        }
+    }
+</style>
+{% endblock %}

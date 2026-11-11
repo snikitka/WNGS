@@ -1,0 +1,356 @@
+{% extends "base.html" %}
+
+{% block title %}Управление галереей - Админка{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="row">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h1 class="page-title mb-0">Управление галереей</h1>
+                <button class="btn btn-warning" id="clearCacheBtn">
+                    <i class="fas fa-sync-alt"></i> Очистить кэш
+                </button>
+            </div>
+
+            <div class="content-card mb-4">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0"><i class="fas fa-plus-circle"></i> Добавить новое фото</h5>
+                </div>
+                <div class="card-body">
+                    <form id="addPhotoForm">
+                        <div class="row">
+                            <div class="col-md-3 mb-3">
+                                <label class="form-label">Категория</label>
+                                <select class="form-select" name="category" required>
+                                    <option value="all">Все</option>
+                                    <option value="Отрядные">Отрядные</option>
+                                </select>
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <label class="form-label">URL изображения</label>
+                                <input type="url" class="form-control" name="url" required placeholder="https://...">
+                            </div>
+                            <div class="col-md-3 mb-3">
+                                <label class="form-label">Подпись (caption)</label>
+                                <input type="text" class="form-control" name="caption" placeholder="Краткое описание">
+                            </div>
+                            <div class="col-md-1 mb-3">
+                                <label class="form-label">Порядок (order)</label>
+                                <input type="number" class="form-control" name="order" value="0" step="1">
+                            </div>
+                            <div class="col-md-1 mb-3 d-flex align-items-end">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" name="is_active" checked>
+                                    <label class="form-check-label">Активно</label>
+                                </div>
+                            </div>
+                        </div>
+                        <button type="submit" class="btn btn-primary">Добавить фото</button>
+                    </form>
+                </div>
+            </div>
+
+            <div class="content-card">
+                <div class="card-header bg-dark text-white">
+                    <h5 class="mb-0"><i class="fas fa-images"></i> Список фото</h5>
+                </div>
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table table-striped table-hover mb-0" id="galleryTable">
+                            <thead class="table-dark">
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Категория</th>
+                                    <th>Превью</th>
+                                    <th>Подпись</th>
+                                    <th>Порядок</th>
+                                    <th>Активно</th>
+                                    <th>Действия</th>
+                                </tr>
+                            </thead>
+                            <tbody id="galleryTableBody">
+                                <tr><td colspan="7" class="text-center">Загрузка...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Модальное окно редактирования -->
+<div class="modal fade" id="editModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Редактировать фото</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <form id="editForm">
+                    <input type="hidden" id="editId">
+                    <div class="mb-3">
+                        <label class="form-label">Категория</label>
+                        <select class="form-select" id="editCategory" required>
+                            <option value="all">Все</option>
+                            <option value="Отрядные">Отрядные</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">URL</label>
+                        <input type="url" class="form-control" id="editUrl" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Подпись</label>
+                        <input type="text" class="form-control" id="editCaption">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Порядок (order)</label>
+                        <input type="number" class="form-control" id="editOrder" step="1">
+                    </div>
+                    <div class="mb-3 form-check">
+                        <input type="checkbox" class="form-check-input" id="editIsActive">
+                        <label class="form-check-label">Активно</label>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Отмена</button>
+                <button type="button" class="btn btn-primary" id="saveEditBtn">Сохранить</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .gallery-thumb {
+        width: 80px;
+        height: 60px;
+        object-fit: cover;
+        border-radius: 4px;
+    }
+    .btn-sm {
+        margin-right: 5px;
+    }
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    let currentEditId = null;
+
+    // Функция получения CSRF-токена из мета-тега
+    function getCSRFToken() {
+        return document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
+    }
+
+    // Универсальная функция для fetch с CSRF
+    async function apiRequest(url, options = {}) {
+        const defaultOptions = {
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': getCSRFToken()
+            }
+        };
+        const mergedOptions = {
+            ...defaultOptions,
+            ...options,
+            headers: { ...defaultOptions.headers, ...options.headers }
+        };
+        const response = await fetch(url, mergedOptions);
+        return response.json();
+    }
+
+    // Загрузка списка фото
+    function loadPhotos() {
+        fetch('/admin/api/gallery/photos')
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    renderTable(data.photos);
+                } else {
+                    showToast('Ошибка загрузки: ' + data.message, 'danger');
+                }
+            })
+            .catch(error => {
+                console.error('Error loading photos:', error);
+                showToast('Ошибка загрузки', 'danger');
+            });
+    }
+
+    function renderTable(photos) {
+        const tbody = document.getElementById('galleryTableBody');
+        if (!photos.length) {
+            tbody.innerHTML = '<tr><td colspan="7" class="text-center">Нет фото</td></tr>';
+            return;
+        }
+        let html = '';
+        photos.forEach(photo => {
+            const activeBadge = photo.is_active ?
+                '<span class="badge bg-success">Да</span>' :
+                '<span class="badge bg-secondary">Нет</span>';
+            html += `
+                <tr data-id="${photo.id}">
+                    <td>${photo.id}</td>
+                    <td>${escapeHtml(photo.category)}</td>
+                    <td><img src="${escapeHtml(photo.url)}" class="gallery-thumb" alt="preview" onerror="this.onerror=null;this.src='/static/images/placeholder.png';"></td>
+                    <td>${escapeHtml(photo.caption || '')}</td>
+                    <td>${photo.order}</td>
+                    <td>${activeBadge}</td>
+                    <td>
+                        <button class="btn btn-sm btn-warning edit-btn" data-id="${photo.id}" data-category="${escapeHtml(photo.category)}" data-url="${escapeHtml(photo.url)}" data-caption="${escapeHtml(photo.caption || '')}" data-order="${photo.order}" data-active="${photo.is_active}"><i class="fas fa-edit"></i></button>
+                        <button class="btn btn-sm btn-danger delete-btn" data-id="${photo.id}"><i class="fas fa-trash"></i></button>
+                    </td>
+                </tr>
+            `;
+        });
+        tbody.innerHTML = html;
+
+        // Обработчики кнопок
+        document.querySelectorAll('.edit-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                const id = this.dataset.id;
+                const category = this.dataset.category;
+                const url = this.dataset.url;
+                const caption = this.dataset.caption;
+                const order = this.dataset.order;
+                const isActive = this.dataset.active === 'true';
+                openEditModal(id, category, url, caption, order, isActive);
+            });
+        });
+        document.querySelectorAll('.delete-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                const id = this.dataset.id;
+                if (confirm('Удалить фото?')) {
+                    deletePhoto(id);
+                }
+            });
+        });
+    }
+
+    // Добавление фото
+    document.getElementById('addPhotoForm').addEventListener('submit', async function(e) {
+        e.preventDefault();
+        const formData = new FormData(this);
+        const data = {
+            category: formData.get('category'),
+            url: formData.get('url'),
+            caption: formData.get('caption'),
+            order: parseInt(formData.get('order')) || 0,
+            is_active: formData.has('is_active')
+        };
+        try {
+            const result = await apiRequest('/admin/api/gallery/photos', {
+                method: 'POST',
+                body: JSON.stringify(data)
+            });
+            if (result.success) {
+                showToast('Фото добавлено', 'success');
+                loadPhotos();
+                this.reset();
+                this.querySelector('[name="is_active"]').checked = true;
+            } else {
+                showToast('Ошибка: ' + result.message, 'danger');
+            }
+        } catch (error) {
+            console.error('Error adding photo:', error);
+            showToast('Ошибка сервера', 'danger');
+        }
+    });
+
+    // Редактирование
+    function openEditModal(id, category, url, caption, order, isActive) {
+        currentEditId = id;
+        document.getElementById('editCategory').value = category;
+        document.getElementById('editUrl').value = url;
+        document.getElementById('editCaption').value = caption;
+        document.getElementById('editOrder').value = order;
+        document.getElementById('editIsActive').checked = isActive;
+        const modal = new bootstrap.Modal(document.getElementById('editModal'));
+        modal.show();
+    }
+
+    document.getElementById('saveEditBtn').addEventListener('click', async function() {
+        const id = currentEditId;
+        if (!id) return;
+        const data = {
+            category: document.getElementById('editCategory').value,
+            url: document.getElementById('editUrl').value,
+            caption: document.getElementById('editCaption').value,
+            order: parseInt(document.getElementById('editOrder').value) || 0,
+            is_active: document.getElementById('editIsActive').checked
+        };
+        try {
+            const result = await apiRequest(`/admin/api/gallery/photos/${id}`, {
+                method: 'PUT',
+                body: JSON.stringify(data)
+            });
+            if (result.success) {
+                showToast('Фото обновлено', 'success');
+                bootstrap.Modal.getInstance(document.getElementById('editModal')).hide();
+                loadPhotos();
+            } else {
+                showToast('Ошибка: ' + result.message, 'danger');
+            }
+        } catch (error) {
+            console.error('Error updating photo:', error);
+            showToast('Ошибка сервера', 'danger');
+        }
+    });
+
+    // Удаление
+    async function deletePhoto(id) {
+        try {
+            const result = await apiRequest(`/admin/api/gallery/photos/${id}`, {
+                method: 'DELETE'
+            });
+            if (result.success) {
+                showToast('Фото удалено', 'success');
+                loadPhotos();
+            } else {
+                showToast('Ошибка: ' + result.message, 'danger');
+            }
+        } catch (error) {
+            console.error('Error deleting photo:', error);
+            showToast('Ошибка сервера', 'danger');
+        }
+    }
+
+    // Очистка кэша
+    document.getElementById('clearCacheBtn').addEventListener('click', async function() {
+        try {
+            const result = await apiRequest('/admin/api/gallery/clear-cache', {
+                method: 'POST'
+            });
+            if (result.success) {
+                showToast('Кэш очищен', 'success');
+                loadPhotos();
+            } else {
+                showToast('Ошибка: ' + result.message, 'danger');
+            }
+        } catch (error) {
+            console.error('Error clearing cache:', error);
+            showToast('Ошибка сервера', 'danger');
+        }
+    });
+
+    function showToast(message, type) {
+        // Временное решение – alert, можно заменить на красивые уведомления
+        alert(message);
+    }
+
+    function escapeHtml(str) {
+        if (!str) return '';
+        return str.replace(/[&<>]/g, function(m) {
+            if (m === '&') return '&amp;';
+            if (m === '<') return '&lt;';
+            if (m === '>') return '&gt;';
+            return m;
+        });
+    }
+
+    loadPhotos();
+});
+</script>
+{% endblock %}

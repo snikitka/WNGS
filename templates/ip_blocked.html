@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Доступ заблокирован - Волонтёрский отряд "Крылья"</title>
+    <link href="{{ url_for('static', filename='css/bootstrap.min.css') }}" rel="stylesheet">
+    <link href="{{ url_for('static', filename='css/all.min.css') }}" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #2c3e50 0%, #34495e 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            padding: 20px;
+        }
+
+        .blocked-container {
+            max-width: 600px;
+            width: 100%;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(20px);
+            border-radius: 25px;
+            padding: 50px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.3);
+            text-align: center;
+        }
+
+        .blocked-icon {
+            font-size: 5rem;
+            color: #e74c3c;
+            margin-bottom: 30px;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1); }
+        }
+
+        .blocked-title {
+            font-size: 2.5rem;
+            margin-bottom: 20px;
+            font-weight: 700;
+            background: linear-gradient(45deg, #e74c3c, #c0392b);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .blocked-message {
+            font-size: 1.2rem;
+            line-height: 1.6;
+            margin-bottom: 30px;
+            color: #ecf0f1;
+        }
+
+        .blocked-details {
+            background: rgba(231, 76, 60, 0.1);
+            border-left: 4px solid #e74c3c;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            text-align: left;
+        }
+
+        .blocked-details h5 {
+            color: #e74c3c;
+            margin-bottom: 10px;
+        }
+
+        .blocked-details p {
+            margin-bottom: 0;
+            color: #ecf0f1;
+        }
+
+        .ip-info {
+            background: rgba(52, 152, 219, 0.1);
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            font-family: monospace;
+        }
+
+        .contact-info {
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .contact-info p {
+            color: #bdc3c7;
+            font-size: 0.9rem;
+        }
+
+        .btn-back {
+            display: inline-block;
+            padding: 12px 30px;
+            background: linear-gradient(45deg, #3498db, #2980b9);
+            color: white;
+            text-decoration: none;
+            border-radius: 25px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            border: none;
+            margin-top: 20px;
+        }
+
+        .btn-back:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 20px rgba(52, 152, 219, 0.3);
+            color: white;
+        }
+
+        @media (max-width: 768px) {
+            .blocked-container {
+                padding: 30px 20px;
+            }
+
+            .blocked-title {
+                font-size: 2rem;
+            }
+
+            .blocked-icon {
+                font-size: 4rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="blocked-container">
+        <div class="blocked-icon">
+            <i class="fas fa-ban"></i>
+        </div>
+
+        <h1 class="blocked-title">Доступ заблокирован</h1>
+
+        <div class="blocked-message">
+            <p>Ваш доступ к ресурсам волонтёрского отряда "Крылья" был ограничен.</p>
+        </div>
+
+        <div class="blocked-details">
+            <h5>Причина блокировки:</h5>
+            <p>{{ reason }}</p>
+        </div>
+
+        <div class="ip-info">
+            <p><strong>Ваш IP-адрес:</strong> {{ ip }}</p>
+            <p><small>Дата блокировки: {{ now.strftime('%d.%m.%Y %H:%M') if now else 'Неизвестно' }}</small></p>
+        </div>
+
+        <div class="contact-info">
+            <p>Если вы считаете, что блокировка была применена по ошибке, пожалуйста, свяжитесь с администрацией.</p>
+            <p>Email: support@softstream.by</p>
+        </div>
+
+        <a href="https://softstream.by" class="btn-back" target="_blank">
+            <i class="fas fa-external-link-alt"></i> Перейти на сайт поддержки
+        </a>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/bootstrap.bundle.min.js') }}"></script>
+</body>
+</html>

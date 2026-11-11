@@ -1,0 +1,203 @@
+{% extends 'new_ui/base.html' %}
+
+{% block title %}Крылья · Школа волонтёра{% endblock %}
+{% block header_title %}Школа волонтёра{% endblock %}
+{% block header_subtitle %}
+    Четыре блока заданий для подготовки к смене. Следите за доступностью и сроками.
+{% endblock %}
+
+{% block content %}
+<div class="row g-3">
+    <div class="col-12 col-lg-8">
+        <div class="card new-ui-card">
+            <div class="new-ui-card-body">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h5 class="mb-0">Блоки школы волонтёра</h5>
+                    <span class="badge-soft">
+                        {{ current_user.first_name }}, удачи!
+                    </span>
+                </div>
+
+                <div class="row g-3">
+                    <!-- Блок 1: анкета -->
+                    <div class="col-12 col-md-6">
+                        <div class="border rounded-4 p-3 h-100" style="border-color: rgba(148,163,184,0.4) !important;">
+                            <div class="d-flex justify-content-between align-items-start mb-2">
+                                <div>
+                                    <div class="small text-uppercase text-muted fw-semibold mb-1">
+                                        Блок 1
+                                    </div>
+                                    <h6 class="mb-1">Анкета участника</h6>
+                                </div>
+                                <span class="chip-small">
+                                    {% if current_user.anketa_completed %}
+                                        <i class="fa-regular fa-circle-check me-1 text-success"></i>Готово
+                                    {% else %}
+                                        <i class="fa-regular fa-hourglass-half me-1 text-warning"></i>Ожидает
+                                    {% endif %}
+                                </span>
+                            </div>
+                            <p class="small text-muted mb-3">
+                                Основная анкета участника для выбора смены и сбора контактных данных.
+                            </p>
+                            <div class="d-flex flex-wrap gap-2">
+                                {% if current_user.anketa_completed %}
+                                    <a href="{{ url_for('custom_anketa') }}"
+                                       class="btn btn-soft-primary btn-pill btn-sm">
+                                        Просмотреть анкету
+                                    </a>
+                                {% else %}
+                                    <a href="{{ url_for('custom_anketa') }}"
+                                       class="btn btn-gradient-primary btn-pill btn-sm">
+                                        Заполнить анкету
+                                    </a>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Блок 2 -->
+                    <div class="col-12 col-md-6">
+                        <div class="border rounded-4 p-3 h-100" style="border-color: rgba(148,163,184,0.4) !important;">
+                            <div class="d-flex justify-content-between align-items-start mb-2">
+                                <div>
+                                    <div class="small text-uppercase text-muted fw-semibold mb-1">
+                                        Блок 2
+                                    </div>
+                                    <h6 class="mb-1">Задание 2</h6>
+                                </div>
+                                <span class="chip-small">
+                                    {% if current_user.second_anketa_completed %}
+                                        <i class="fa-regular fa-circle-check me-1 text-success"></i>Готово
+                                    {% else %}
+                                        <i class="fa-regular fa-hourglass-half me-1 text-warning"></i>Ожидает
+                                    {% endif %}
+                                </span>
+                            </div>
+                            <p class="small text-muted mb-3">
+                                Тематическое задание для оценки ваших идей и мотивации.
+                            </p>
+                            <div class="d-flex flex-wrap gap-2">
+                                {% if not current_user.anketa_completed %}
+                                    <span class="text-muted small">
+                                        <i class="fa-regular fa-circle-exclamation me-1"></i>
+                                        Сначала заполните анкету (Блок 1).
+                                    </span>
+                                {% else %}
+                                    <a href="{{ url_for('second_anketa') }}"
+                                       class="btn btn-soft-primary btn-pill btn-sm">
+                                        Перейти к заданию 2
+                                    </a>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Блок 3 -->
+                    <div class="col-12 col-md-6">
+                        <div class="border rounded-4 p-3 h-100" style="border-color: rgba(148,163,184,0.4) !important;">
+                            <div class="d-flex justify-content-between align-items-start mb-2">
+                                <div>
+                                    <div class="small text-uppercase text-muted fw-semibold mb-1">
+                                        Блок 3
+                                    </div>
+                                    <h6 class="mb-1">Задание 3</h6>
+                                </div>
+                                <span class="chip-small">
+                                    {% if current_user.third_anketa_completed %}
+                                        <i class="fa-regular fa-circle-check me-1 text-success"></i>Готово
+                                    {% else %}
+                                        <i class="fa-regular fa-hourglass-half me-1 text-warning"></i>Ожидает
+                                    {% endif %}
+                                </span>
+                            </div>
+                            <p class="small text-muted mb-3">
+                                Задание на анализ, командную работу и ваши предложения по мероприятиям.
+                            </p>
+                            <div class="d-flex flex-wrap gap-2">
+                                {% if not current_user.second_anketa_completed %}
+                                    <span class="text-muted small">
+                                        <i class="fa-regular fa-circle-exclamation me-1"></i>
+                                        Сначала выполните задание 2.
+                                    </span>
+                                {% else %}
+                                    <a href="{{ url_for('third_anketa') }}"
+                                       class="btn btn-soft-primary btn-pill btn-sm">
+                                        Перейти к заданию 3
+                                    </a>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Блок 4 -->
+                    <div class="col-12 col-md-6">
+                        <div class="border rounded-4 p-3 h-100" style="border-color: rgba(148,163,184,0.4) !important;">
+                            <div class="d-flex justify-content-between align-items-start mb-2">
+                                <div>
+                                    <div class="small text-uppercase text-muted fw-semibold mb-1">
+                                        Блок 4
+                                    </div>
+                                    <h6 class="mb-1">Сочинение</h6>
+                                </div>
+                                <span class="chip-small">
+                                    {% if current_user.fourth_anketa_completed %}
+                                        <i class="fa-regular fa-circle-check me-1 text-success"></i>Готово
+                                    {% else %}
+                                        <i class="fa-regular fa-hourglass-half me-1 text-warning"></i>Ожидает
+                                    {% endif %}
+                                </span>
+                            </div>
+                            <p class="small text-muted mb-3">
+                                Итоговое творческое задание: короткое сочинение о вас и волонтёрстве.
+                            </p>
+                            <div class="d-flex flex-wrap gap-2">
+                                {% if not current_user.third_anketa_completed %}
+                                    <span class="text-muted small">
+                                        <i class="fa-regular fa-circle-exclamation me-1"></i>
+                                        Сначала выполните задание 3.
+                                    </span>
+                                {% else %}
+                                    <a href="{{ url_for('fourth_anketa') }}"
+                                       class="btn btn-soft-primary btn-pill btn-sm">
+                                        Перейти к сочинению
+                                    </a>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <hr class="my-3">
+
+                <p class="small text-muted mb-0">
+                    Доступность заданий и итоговые решения по участию определяет оргкомитет.
+                    Следите за уведомлениями и письмами на указанную вами почту.
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-12 col-lg-4">
+        <div class="card new-ui-card">
+            <div class="new-ui-card-body">
+                <h6 class="mb-2">Сроки и статусы</h6>
+                <p class="small text-muted mb-2">
+                    Здесь можно отобразить даты начала/окончания блоков, если вы передаёте
+                    в шаблон объект <code>anketa_dates</code>.
+                </p>
+                {% if anketa_dates %}
+                    <ul class="list-unstyled small mb-0">
+                        <li>Анкета: с {{ anketa_dates.begin_anketa }} по {{ anketa_dates.end_anketa }}</li>
+                        <li>Задание 2: с {{ anketa_dates.begin_second }} по {{ anketa_dates.end_second }}</li>
+                        <li>Задание 3: с {{ anketa_dates.begin_third }} по {{ anketa_dates.end_third }}</li>
+                        <li>Сочинение: с {{ anketa_dates.begin_fourth }} по {{ anketa_dates.end_fourth }}</li>
+                    </ul>
+                {% else %}
+                    <span class="text-muted small">Даты ещё не опубликованы.</span>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

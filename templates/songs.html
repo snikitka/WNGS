@@ -1,0 +1,417 @@
+{% extends "base.html" %}
+
+{% block title %}Песенник - Волонтерский отряд «Крылья»{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <h1 class="page-title text-center mb-4">Песенник</h1>
+
+    <div class="row">
+        {% for song in songs %}
+        <div class="col-12 mb-4">
+            <div class="song-card">
+                <div class="song-header mb-2">
+                    <h3 class="song-title mb-1">{{ song.title }}</h3>
+                    <span class="song-badge {% if song.status == 'exclusive' %}badge-exclusive{% else %}badge-available{% endif %}">
+                        {% if song.status == 'exclusive' %}
+                            <i class="fas fa-crown"></i> Эксклюзив
+                        {% else %}
+                            <a href="{{ bandlink_url|default('https://music.yandex.ru/artist/23230553') }}"
+                               class="song-badge badge-available"
+                               target="_blank"
+                               rel="noopener noreferrer">
+                                <i class="fas fa-globe"></i> На площадках
+                            </a>
+                        {% endif %}
+                    </span>
+                </div>
+
+                <div class="song-artist mb-3">{{ song.artist }}</div>
+                <div class="custom-audio-player-wrapper mb-3">
+                    <div class="custom-audio-player" data-song-id="{{ song.id }}">
+                        <audio preload="none" class="audio-source" style="display: none;">
+                            <source src="https://storage-623.s3hoster.by/music/songs/{{ song.filename }}" type="audio/mpeg">
+                            Ваш браузер не поддерживает аудио элементы.
+                        </audio>
+                        <div class="player-controls">
+                            <button class="play-pause-btn">
+                                <i class="fas fa-play"></i>
+                            </button>
+                            <div class="progress-area">
+                                <div class="progress-bar">
+                                    <div class="progress"></div>
+                                </div>
+                                <div class="timer">
+                                    <span class="current-time">0:00</span> / <span class="duration">--:--</span>
+                                </div>
+                            </div>
+                            <button class="volume-btn">
+                                <i class="fas fa-volume-up"></i>
+                            </button>
+                            <div class="volume-slider-wrapper">
+                                <input type="range" class="volume-slider" min="0" max="100" value="50">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="song-actions mb-2">
+                    <button class="btn-lyrics" onclick="toggleLyrics({{ song.id }})">
+                        <i class="fas fa-file-alt"></i>
+                        <span class="lyrics-text">Текст песни</span>
+                        <i class="fas fa-chevron-down ms-2 lyrics-arrow" id="arrow-{{ song.id }}"></i>
+                    </button>
+                </div>
+
+                <div id="lyrics-{{ song.id }}" class="song-lyrics d-none">
+                    <div class="lyrics-content">
+                        {% if song.lyrics %}
+                            {{ song.lyrics|replace('\r\n', '<br>')|replace('\n', '<br>')|safe }}
+                        {% else %}
+                            <p class="text-muted">Текст песни пока не добавлен.</p>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+        <button class="btn btn-primary btn-lg school-action-btn" onclick="history.back();return false;">
+            <i class="fas fa-sign-out-alt me-2"></i> Назад
+        </button>
+    </div>
+</div>
+
+<script>
+let currentAudio = null;
+let currentPlayButton = null;
+
+function pauseCurrentAudio() {
+    if (currentAudio && !currentAudio.paused) {
+        currentAudio.pause();
+        currentAudio.currentTime = 0;
+        if (currentPlayButton) {
+            currentPlayButton.innerHTML = '<i class="fas fa-play"></i>';
+        }
+    }
+}
+
+function toggleLyrics(songId) {
+    const lyricsElement = document.getElementById(`lyrics-${songId}`);
+    const arrow = document.getElementById(`arrow-${songId}`);
+
+    if (lyricsElement) {
+        lyricsElement.classList.toggle('d-none');
+
+        if (lyricsElement.classList.contains('d-none')) {
+            arrow.classList.remove('fa-chevron-up');
+            arrow.classList.add('fa-chevron-down');
+        } else {
+            arrow.classList.remove('fa-chevron-down');
+            arrow.classList.add('fa-chevron-up');
+        }
+    }
+}
+
+document.addEventListener('DOMContentLoaded', function() {
+    const players = document.querySelectorAll('.custom-audio-player');
+
+    players.forEach(player => {
+        const audio = player.querySelector('.audio-source');
+        const playPauseBtn = player.querySelector('.play-pause-btn');
+        const progressBar = player.querySelector('.progress');
+        const currentTimeEl = player.querySelector('.current-time');
+        const durationEl = player.querySelector('.duration');
+        const volumeBtn = player.querySelector('.volume-btn');
+        const volumeSlider = player.querySelector('.volume-slider');
+        const volumeSliderWrapper = player.querySelector('.volume-slider-wrapper');
+
+        let isPlaying = false;
+        let isVolumeOpen = false;
+
+        function formatTime(seconds) {
+            if (isNaN(seconds)) return '0:00';
+            const mins = Math.floor(seconds / 60);
+            const secs = Math.floor(seconds % 60);
+            return `${mins}:${secs < 10 ? '0' : ''}${secs}`;
+        }
+
+        function updateProgress() {
+            const progress = (audio.currentTime / audio.duration) * 100;
+            progressBar.style.width = `${progress}%`;
+            currentTimeEl.textContent = formatTime(audio.currentTime);
+        }
+
+        audio.addEventListener('loadedmetadata', () => {
+            // Обновляем длительность, когда она станет известна (после начала загрузки)
+            durationEl.textContent = formatTime(audio.duration);
+        });
+
+        audio.addEventListener('timeupdate', updateProgress);
+
+        playPauseBtn.addEventListener('click', () => {
+            if (currentAudio && currentAudio !== audio) {
+                pauseCurrentAudio();
+            }
+
+            if (isPlaying) {
+                audio.pause();
+                playPauseBtn.innerHTML = '<i class="fas fa-play"></i>';
+                currentAudio = null;
+                currentPlayButton = null;
+            } else {
+                audio.play().catch(e => console.log('Playback failed:', e));
+                playPauseBtn.innerHTML = '<i class="fas fa-pause"></i>';
+                currentAudio = audio;
+                currentPlayButton = playPauseBtn;
+            }
+            isPlaying = !isPlaying;
+        });
+
+        const progressArea = player.querySelector('.progress-bar');
+        progressArea.addEventListener('click', (e) => {
+            const rect = progressArea.getBoundingClientRect();
+            const percent = (e.clientX - rect.left) / rect.width;
+            audio.currentTime = percent * audio.duration;
+        });
+
+        volumeBtn.addEventListener('click', () => {
+            isVolumeOpen = !isVolumeOpen;
+            volumeSliderWrapper.style.display = isVolumeOpen ? 'block' : 'none';
+        });
+
+        volumeSlider.addEventListener('input', () => {
+            audio.volume = volumeSlider.value / 100;
+            if (audio.volume === 0) {
+                volumeBtn.innerHTML = '<i class="fas fa-volume-mute"></i>';
+            } else if (audio.volume < 0.5) {
+                volumeBtn.innerHTML = '<i class="fas fa-volume-down"></i>';
+            } else {
+                volumeBtn.innerHTML = '<i class="fas fa-volume-up"></i>';
+            }
+        });
+
+        audio.addEventListener('ended', () => {
+            playPauseBtn.innerHTML = '<i class="fas fa-play"></i>';
+            isPlaying = false;
+            currentAudio = null;
+            currentPlayButton = null;
+            progressBar.style.width = '0%';
+            currentTimeEl.textContent = '0:00';
+        });
+
+        document.addEventListener('click', (e) => {
+            if (!player.contains(e.target)) {
+                volumeSliderWrapper.style.display = 'none';
+                isVolumeOpen = false;
+            }
+        });
+    });
+});
+</script>
+
+<script>
+function back() {
+    history.goBack();
+}
+</script>
+
+<style>
+.song-card {
+    background: white;
+    border-radius: 12px;
+    padding: 1.5rem;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    margin-bottom: 1rem;
+}
+
+.lyrics-arrow {
+    transition: transform 0.3s ease;
+    font-size: 0.8rem;
+}
+
+.song-lyrics {
+    border-top: 1px solid #e9ecef;
+    padding-top: 1rem;
+    margin-top: 0.5rem;
+    transition: all 0.3s ease;
+}
+
+.lyrics-content {
+    line-height: 1.6;
+    font-size: 0.95rem;
+    white-space: pre-line;
+    background: #f8f9fa;
+    padding: 1rem;
+    border-radius: 8px;
+}
+
+.custom-audio-player-wrapper {
+    background: linear-gradient(135deg, #54bb1f 0%, #1fbbb4 100%);
+    border-radius: 12px;
+    padding: 1rem;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+}
+
+.custom-audio-player {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+}
+
+.player-controls {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    width: 100%;
+}
+
+.play-pause-btn {
+    background: white;
+    border: none;
+    border-radius: 50%;
+    width: 40px;
+    height: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    color: #667eea;
+    font-size: 1rem;
+}
+
+.play-pause-btn:hover {
+    transform: scale(1.1);
+    box-shadow: 0 2px 10px rgba(255,255,255,0.3);
+}
+
+.progress-area {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.progress-bar {
+    width: 100%;
+    height: 6px;
+    background: rgba(255,255,255,0.3);
+    border-radius: 3px;
+    cursor: pointer;
+    position: relative;
+}
+
+.progress {
+    height: 100%;
+    background: white;
+    border-radius: 3px;
+    width: 0%;
+    transition: width 0.1s ease;
+}
+
+.timer {
+    display: flex;
+    justify-content: space-between;
+    color: white;
+    font-size: 0.8rem;
+    font-weight: 500;
+}
+
+.volume-btn {
+    background: none;
+    border: none;
+    color: white;
+    cursor: pointer;
+    font-size: 1.2rem;
+    padding: 0.5rem;
+    transition: all 0.3s ease;
+}
+
+.volume-btn:hover {
+    transform: scale(1.1);
+}
+
+.volume-slider-wrapper {
+    display: none;
+    position: absolute;
+    background: white;
+    padding: 0.5rem;
+    border-radius: 8px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+    transform: translateY(-100%);
+}
+
+.volume-slider {
+    width: 80px;
+    height: 4px;
+    background: #667eea;
+    border-radius: 2px;
+    outline: none;
+    -webkit-appearance: none;
+}
+
+.volume-slider::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 12px;
+    height: 12px;
+    background: white;
+    border-radius: 50%;
+    cursor: pointer;
+    border: 2px solid #667eea;
+}
+
+.volume-slider::-moz-range-thumb {
+    width: 12px;
+    height: 12px;
+    background: white;
+    border-radius: 50%;
+    cursor: pointer;
+    border: 2px solid #667eea;
+}
+
+/* Анимация появления текста */
+.song-lyrics:not(.d-none) {
+    animation: fadeIn 0.3s ease;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(-10px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.btn-lyrics {
+    background: none;
+    border: none;
+    color: var(--primary-color);
+    cursor: pointer;
+    padding: 8px 16px;
+    border-radius: 6px;
+    transition: all 0.3s ease;
+    font-weight: 500;
+}
+
+.btn-lyrics:hover {
+    background: rgba(52, 152, 219, 0.1);
+}
+
+@media (max-width: 768px) {
+    .player-controls {
+        gap: 0.5rem;
+    }
+
+    .progress-area {
+        gap: 0.3rem;
+    }
+
+    .timer {
+        font-size: 0.7rem;
+    }
+
+    .play-pause-btn {
+        width: 35px;
+        height: 35px;
+        font-size: 0.9rem;
+    }
+}
+</style>
+{% endblock %}

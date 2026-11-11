@@ -1,0 +1,342 @@
+{% extends "base.html" %}
+
+{% block title %}Управление песнями - Админ-панель{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <h1 class="page-title">Управление песнями</h1>
+    
+    <div class="card mb-4">
+        <div class="card-header">
+            <h5 class="mb-0"><i class="fas fa-music me-2"></i>Список песен</h5>
+        </div>
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Название</th>
+                            <th>Исполнитель</th>
+                            <th>Статус</th>
+                            <th>Порядок</th>
+                            <th>Действия</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for song in songs %}
+                        <tr>
+                            <td>{{ song.id }}</td>
+                            <td>{{ song.title }}</td>
+                            <td>{{ song.artist }}</td>
+                            <td>
+                                {% if song.is_active %}
+                                    <span class="badge bg-success">Активна</span>
+                                {% else %}
+                                    <span class="badge bg-secondary">Неактивна</span>
+                                {% endif %}
+                            </td>
+                            <td>{{ song.order }}</td>
+                            <td>
+                                <button class="btn btn-sm btn-outline-primary" onclick="editSong({{ song.id }})">
+                                    <i class="fas fa-edit"></i>
+                                </button>
+                                <button class="btn btn-sm btn-outline-danger" onclick="deleteSong({{ song.id }})">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    
+    <div class="card">
+        <div class="card-header">
+            <h5 class="mb-0"><i class="fas fa-plus-circle me-2"></i>Добавить новую песню</h5>
+        </div>
+        <div class="card-body">
+            <form id="addSongForm">
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label for="title" class="form-label">Название</label>
+                        <input type="text" class="form-control" id="title" required>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label for="artist" class="form-label">Исполнитель</label>
+                        <input type="text" class="form-control" id="artist" value="Волонтёрский отряд 'Крылья'">'
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label for="filename" class="form-label">Имя файла (в папке static/audio/songs/)</label>
+                        <input type="text" class="form-control" id="filename" required>
+                    </div>
+                    <div class="col-md-3 mb-3">
+                        <label for="order" class="form-label">Порядок</label>
+                        <input type="number" class="form-control" id="order" value="0">
+                    </div>
+                    <div class="col-md-3 mb-3">
+                        <label for="is_active" class="form-label">Статус</label>
+                        <select class="form-select" id="is_active">
+                            <option value="1">Активна</option>
+                            <option value="0">Неактивна</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="mb-3">
+                    <label for="lyrics" class="form-label">Текст песни (опционально)</label>
+                    <textarea class="form-control" id="lyrics" rows="5"></textarea>
+                </div>
+                <button type="submit" class="btn btn-primary">Добавить песню</button>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Модальное окно редактирования -->
+<div class="modal fade" id="editSongModal" tabindex="-1" aria-labelledby="editSongModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="editSongModalLabel">Редактировать песню</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <form id="editSongForm">
+                    <input type="hidden" id="edit_song_id">
+                    <div class="mb-3">
+                        <label for="edit_title" class="form-label">Название</label>
+                        <input type="text" class="form-control" id="edit_title" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="edit_artist" class="form-label">Исполнитель</label>
+                        <input type="text" class="form-control" id="edit_artist">
+                    </div>
+                    <div class="mb-3">
+                        <label for="edit_filename" class="form-label">Имя файла</label>
+                        <input type="text" class="form-control" id="edit_filename" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="edit_order" class="form-label">Порядок</label>
+                        <input type="number" class="form-control" id="edit_order">
+                    </div>
+                    <div class="mb-3">
+                        <label for="edit_is_active" class="form-label">Статус</label>
+                        <select class="form-select" id="edit_is_active">
+                            <option value="1">Активна</option>
+                            <option value="0">Неактивна</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label for="edit_lyrics" class="form-label">Текст песни</label>
+                        <textarea class="form-control" id="edit_lyrics" rows="5"></textarea>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Отмена</button>
+                <button type="button" class="btn btn-primary" id="saveSongBtn">Сохранить изменения</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Функция для отображения сообщений
+    function showAdminToast(message, type = 'info') {
+        const toast = document.createElement('div');
+        toast.className = `toast show align-items-center text-white bg-${type} border-0`;
+        toast.style.cssText = `
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            z-index: 9999;
+            min-width: 250px;
+        `;
+
+        toast.innerHTML = `
+            <div class="d-flex align-items-center p-3">
+                <div class="toast-body">
+                    ${message}
+                </div>
+                <button type="button" class="btn-close btn-close-white ms-2" onclick="this.parentElement.parentElement.remove()"></button>
+            </div>
+        `;
+
+        document.body.appendChild(toast);
+        setTimeout(() => toast.remove(), 3000);
+    }
+
+    // Добавление новой песни
+    document.getElementById('addSongForm').addEventListener('submit', function(e) {
+        e.preventDefault();
+
+        const submitBtn = this.querySelector('button[type="submit"]');
+        const originalText = submitBtn.innerHTML;
+        submitBtn.disabled = true;
+        submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span> Добавление...';
+
+        const songData = {
+            title: document.getElementById('title').value,
+            artist: document.getElementById('artist').value,
+            filename: document.getElementById('filename').value,
+            order: parseInt(document.getElementById('order').value),
+            is_active: document.getElementById('is_active').value === '1',
+            lyrics: document.getElementById('lyrics').value
+        };
+
+        fetch('/api/admin/songs', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': getCSRFToken()
+            },
+            body: JSON.stringify(songData)
+        })
+        .then(response => {
+            if (!response.ok) {
+                throw new Error('Network response was not ok');
+            }
+            return response.json();
+        })
+        .then(data => {
+            if (data.success) {
+                showAdminToast('Песня успешно добавлена', 'success');
+                this.reset();
+                setTimeout(() => location.reload(), 1000);
+            } else {
+                showAdminToast(data.message || 'Ошибка при добавлении', 'error');
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            showAdminToast('Ошибка сети при добавлении песни', 'error');
+        })
+        .finally(() => {
+            submitBtn.disabled = false;
+            submitBtn.innerHTML = originalText;
+        });
+    });
+
+    // Редактирование песни
+    function editSong(songId) {
+        const modal = new bootstrap.Modal(document.getElementById('editSongModal'));
+
+        fetch(`/api/admin/songs/${songId}`)
+        .then(response => {
+            if (!response.ok) {
+                throw new Error('Network response was not ok');
+            }
+            return response.json();
+        })
+        .then(data => {
+            if (data.success) {
+                const song = data.song;
+                document.getElementById('edit_song_id').value = song.id;
+                document.getElementById('edit_title').value = song.title;
+                document.getElementById('edit_artist').value = song.artist;
+                document.getElementById('edit_filename').value = song.filename;
+                document.getElementById('edit_order').value = song.order;
+                document.getElementById('edit_is_active').value = song.is_active ? '1' : '0';
+                document.getElementById('edit_lyrics').value = song.lyrics || '';
+
+                modal.show();
+            } else {
+                showAdminToast(data.message || 'Ошибка загрузки данных', 'error');
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            showAdminToast('Ошибка сети при загрузке данных', 'error');
+        });
+    }
+
+    // Сохранение изменений
+    document.getElementById('saveSongBtn').addEventListener('click', function() {
+        const songId = document.getElementById('edit_song_id').value;
+        const saveBtn = this;
+        const originalText = saveBtn.innerHTML;
+
+        saveBtn.disabled = true;
+        saveBtn.innerHTML = '<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span> Сохранение...';
+
+        const songData = {
+            title: document.getElementById('edit_title').value,
+            artist: document.getElementById('edit_artist').value,
+            filename: document.getElementById('edit_filename').value,
+            order: parseInt(document.getElementById('edit_order').value),
+            is_active: document.getElementById('edit_is_active').value === '1',
+            lyrics: document.getElementById('edit_lyrics').value
+        };
+
+        fetch(`/api/admin/songs/${songId}`, {
+            method: 'PUT',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': getCSRFToken()
+            },
+            body: JSON.stringify(songData)
+        })
+        .then(response => {
+            if (!response.ok) {
+                throw new Error('Network response was not ok');
+            }
+            return response.json();
+        })
+        .then(data => {
+            if (data.success) {
+                showAdminToast('Изменения успешно сохранены', 'success');
+                const modal = bootstrap.Modal.getInstance(document.getElementById('editSongModal'));
+                modal.hide();
+                setTimeout(() => location.reload(), 1000);
+            } else {
+                showAdminToast(data.message || 'Ошибка при сохранении', 'error');
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            showAdminToast('Ошибка сети при сохранении', 'error');
+        })
+        .finally(() => {
+            saveBtn.disabled = false;
+            saveBtn.innerHTML = originalText;
+        });
+    });
+
+    // Удаление песни
+    function deleteSong(songId) {
+        if (!confirm('Вы уверены, что хотите удалить эту песню?')) {
+            return;
+        }
+
+        fetch(`/api/admin/songs/${songId}`, {
+            method: 'DELETE',
+            headers: {
+                'X-CSRFToken': getCSRFToken()
+            }
+        })
+        .then(response => {
+            if (!response.ok) {
+                throw new Error('Network response was not ok');
+            }
+            return response.json();
+        })
+        .then(data => {
+            if (data.success) {
+                showAdminToast('Песня успешно удалена', 'success');
+                setTimeout(() => location.reload(), 1000);
+            } else {
+                showAdminToast(data.message || 'Ошибка при удалении', 'error');
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            showAdminToast('Ошибка сети при удалении', 'error');
+        });
+    }
+</script>
+
+{% endblock %}

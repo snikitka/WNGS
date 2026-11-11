@@ -1,0 +1,663 @@
+{% extends "base.html" %}
+
+{% block title %}Профиль пользователя {{ user.username }}{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <div class="row">
+        <div class="col-12">
+            <nav aria-label="breadcrumb" class="mb-4">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a href="{{ url_for('admin.admin_dashboard') }}">Админка</a></li>
+                    <li class="breadcrumb-item"><a href="{{ url_for('admin.user_management') }}">Пользователи</a></li>
+                    <li class="breadcrumb-item active">{{ user.username }}</li>
+                </ol>
+            </nav>
+            
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h1 class="page-title">
+                    <i class="fas fa-user-edit"></i> Профиль пользователя
+                </h1>
+                <div class="admin-actions">
+                    <button class="btn btn-outline-secondary neu-btn neu-inset" onclick="history.back()">
+                        <i class="fas fa-arrow-left"></i> Назад
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- Основная информация -->
+        <div class="col-lg-6 mb-4">
+            <div class="admin-card">
+                <div class="admin-card-header">
+                    <h3><i class="fas fa-info-circle"></i> Основная информация</h3>
+                </div>
+                <div class="admin-card-body">
+                    <form id="userForm">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label class="form-label">Имя</label>
+                                    <input type="text" class="form-control neu-inset neu-focus" name="first_name" value="{{ user.first_name }}">
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label class="form-label">Фамилия</label>
+                                    <input type="text" class="form-control neu-inset neu-focus" name="last_name" value="{{ user.last_name }}">
+                                </div>
+                            </div>
+                        </div>
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+    <span>Верификация профиля:</span>
+    {% if user.profile_completed %}
+    <span class="badge bg-success">
+        <i class="fas fa-check-circle"></i> Верифицирован
+    </span>
+    {% else %}
+    <span class="badge bg-warning">
+        <i class="fas fa-times-circle"></i> Не верифицирован
+    </span>
+    {% endif %}
+</div>
+                        <div class="form-group">
+                            <label class="form-label">Имя пользователя</label>
+                            <input type="text" class="form-control neu-inset neu-focus" value="{{ user.username }}" readonly>
+                            <small class="form-text text-muted">Имя пользователя нельзя изменить</small>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label class="form-label">UID</label>
+                            <input type="text" class="form-control neu-inset neu-focus" value="{{ user.uid }}" readonly>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label class="form-label">Город/Область</label>
+                            <select class="form-select neu-inset neu-focus" name="city">
+                                {% for city in config.CITIES %}
+                                <option value="{{ city }}" {% if user.city == city %}selected{% endif %}>{{ city }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label class="form-label">Роль</label>
+                            <select class="form-select neu-inset neu-focus" name="role">
+                                <option value="user" {% if user.role == 'user' %}selected{% endif %}>Пользователь</option>
+                                <option value="admin" {% if user.role == 'admin' %}selected{% endif %}>Администратор</option>
+                                <option value="root" {% if user.role == 'root' %}selected{% endif %}>Root</option>
+                                <option value="шсу" {% if user.role == 'ice' %}selected{% endif %} readonly>Заморожен</option>
+                            </select>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label class="form-label">Дата регистрации</label>
+                            <input type="text" class="form-control neu-inset neu-focus" value="{{ user.created_at.strftime('%d.%m.%Y %H:%M') }}" readonly>
+                        </div>
+                        
+                        <button type="submit" class="btn btn-primary neu-btn neu-raised-sm">
+                            <i class="fas fa-save"></i> Сохранить изменения
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Статус и действия -->
+        <div class="col-lg-6 mb-4">
+            <div class="admin-card">
+                <div class="admin-card-header">
+                    <h3><i class="fas fa-cog"></i> Статус и действия</h3>
+                </div>
+                <div class="admin-card-body">
+                    <div class="status-section mb-4">
+                        <h5>Статус аккаунта</h5>
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <span>Блокировка:</span>
+                            {% if user.is_banned %}
+                            <span class="badge bg-danger">Заблокирован</span>
+                            {% else %}
+                            <span class="badge bg-success">Активен</span>
+                            {% endif %}
+                        </div>
+
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <span>Анкета:</span>
+                            {% if user.anketa_completed %}
+                            <span class="badge bg-success">Заполнена</span>
+                            {% else %}
+                            <span class="badge bg-warning">Не заполнена</span>
+                            {% endif %}
+                        </div>
+
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <span>Telegram:</span>
+                            {% if user.telegram_linked %}
+                            <span class="badge bg-info">Привязан ({{ user.telegram_username }})</span>
+                            {% else %}
+                            <span class="badge bg-secondary">Не привязан</span>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <div class="actions-section">
+                        <h5>Действия</h5>
+
+                        <div class="d-grid gap-2">
+                            {% if not user.profile_completed %}
+            <button class="btn btn-success neu-btn neu-raised-sm" onclick="verifyUserProfile({{ user.id }})">
+                <i class="fas fa-user-check"></i> Верифицировать профиль
+            </button>
+            {% else %}
+            <button class="btn btn-warning neu-btn neu-raised-sm" onclick="unverifyUserProfile({{ user.id }})">
+                <i class="fas fa-user-times"></i> Снять верификацию
+            </button>
+            {% endif %}
+                     {% if user.role != 'ice' %}
+            <button class="btn btn-warning neu-btn neu-raised-sm" onclick="freezeUserAccount({{ user.id }})">
+                <i class="fas fa-snowflake"></i> Заморозить аккаунт (ice)
+            </button>
+            {% else %}
+            <button class="btn btn-success neu-btn neu-raised-sm" onclick="unfreezeUserAccount({{ user.id }})">
+                <i class="fas fa-sun"></i> Разморозить аккаунт
+            </button>
+            {% endif %}
+                            {% if user.anketa_completed %}
+                            <button class="btn btn-outline-warning neu-btn" onclick="resetAnketa({{ user.id }})">
+                                <i class="fas fa-undo"></i> Обнулить анкету
+                            </button>
+                            {% endif %}
+                            <button class="btn btn-warning neu-btn neu-raised-sm" onclick="sendPasswordReset({{ user.id }})">
+                <i class="fas fa-key"></i> Восстановить доступ
+            </button>
+            {% if not user.is_deleted %}
+            <button class="btn btn-danger neu-btn neu-raised-sm" onclick="softDeleteUser({{ user.id }})">
+                <i class="fas fa-trash"></i> Удалить аккаунт
+            </button>
+             {% endif %}
+            {% if user.is_deleted %}
+            <button class="btn btn-success neu-btn neu-raised-sm" onclick="restoreUser({{ user.id }})">
+                <i class="fas fa-undo"></i> Восстановить аккаунт
+            </button>
+            {% endif %}
+             {% if not user.is_banned %}
+                            <button class="btn btn-outline-danger neu-btn" onclick="blockUser({{ user.id }})">
+                                <i class="fas fa-ban"></i> Заблокировать пользователя
+                            </button>
+                            {% else %}
+                            <button class="btn btn-outline-success neu-btn" onclick="unblockUser({{ user.id }})">
+                                <i class="fas fa-check"></i> Разблокировать пользователя
+                            </button>
+                            {% endif %}
+                            {% if user.telegram_linked %}
+
+<div class="card mt-4 neu-raised">
+    <div class="card-header bg-light">
+        <h5 class="mb-0"><i class="fas fa-comments"></i> Коммуникация</h5>
+    </div>
+    <div class="card-body">
+        <div class="d-grid gap-2">
+            <a href="{{ url_for('admin.send_message_to_user', user_id=user.id) }}" class="btn btn-info neu-btn neu-raised-sm">
+                <i class="fas fa-envelope"></i> Отправить сообщение
+            </a>
+        </div>
+    </div>
+</div>
+                            {% endif %}
+
+
+
+
+
+
+
+
+
+   
+</div>
+                            <button class="btn btn-outline-secondary neu-btn neu-inset" onclick="showLoginHistory({{ user.id }})">
+                                <i class="fas fa-history"></i> История входов
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+<!-- Оценка и комментарий администратора -->
+<div class="admin-card mt-4">
+    <div class="admin-card-header">
+        <h3><i class="fas fa-star"></i> Оценка и комментарий администратора</h3>
+    </div>
+    <div class="admin-card-body">
+        <form id="adminRatingForm">
+            <input type="hidden" name="user_id" value="{{ user.id }}">
+            <div class="form-group mb-3">
+                <label class="form-label">Оценка (1–5)</label>
+                <select class="form-select neu-inset neu-focus" name="rating">
+                    <option value="">Не указано</option>
+                    {% for i in range(1,6) %}
+                    <option value="{{ i }}" {% if user.admin_rating == i %}selected{% endif %}>{{ i }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="form-group mb-3">
+                <label class="form-label">Комментарий</label>
+                <textarea class="form-control neu-inset neu-focus" name="comment" rows="4">{{ user.admin_comment or '' }}</textarea>
+            </div>
+            <button type="submit" class="btn btn-primary neu-btn neu-raised-sm">
+                <i class="fas fa-save"></i> Сохранить оценку и комментарий
+            </button>
+        </form>
+    </div>
+</div>
+    <!-- Анкеты пользователя -->
+    <div class="row">
+        <div class="col-12">
+            <div class="admin-card">
+                <div class="admin-card-header">
+                    <h3><i class="fas fa-clipboard-list"></i> Анкеты пользователя</h3>
+                </div>
+                <div class="admin-card-body">
+                    {% if user.anketa_responses %}
+                    <div class="table-responsive">
+                        <table class="table table-hover neu-raised-sm">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Дата заполнения</th>
+                                    <th>IP адрес</th>
+                                    <th>Действия</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for response in user.anketa_responses %}
+                                <tr>
+                                    <td>{{ response.id }}</td>
+                                    <td>{{ response.submitted_at.strftime('%d.%m.%Y %H:%M') }}</td>
+                                    <td>{{ response.ip_address }}</td>
+                                    <td>
+                                        <a href="{{ url_for('admin.anketa_detail', anketa_id=response.id) }}" 
+                                           class="btn btn-sm btn-outline-primary neu-btn">
+                                            <i class="fas fa-eye"></i> Просмотреть
+                                        </a>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    
+                    {% if user.anketa_responses|length > 1 %}
+                    <div class="alert alert-warning mt-3 neu-raised-sm">
+                        <i class="fas fa-exclamation-triangle"></i>
+                        <strong>Внимание!</strong> У этого пользователя заполнено несколько анкет.
+                    </div>
+                    {% endif %}
+                    
+                    {% else %}
+                    <div class="text-center py-4">
+                        <i class="fas fa-clipboard fa-3x text-muted mb-3"></i>
+                        <p class="text-muted">Пользователь еще не заполнил ни одной анкеты.</p>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<script>
+    // Сохранение оценки и комментария
+document.getElementById('adminRatingForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+    const formData = new FormData(this);
+    const data = {
+        user_id: parseInt(formData.get('user_id')),
+        rating: formData.get('rating') ? parseInt(formData.get('rating')) : null,
+        comment: formData.get('comment') || ''
+    };
+    fetch('/api/admin/update-user-rating', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'X-CSRFToken': getCSRFToken()
+        },
+        body: JSON.stringify(data)
+    })
+    .then(response => response.json())
+    .then(result => {
+        if (result.success) {
+            showAlert('Оценка и комментарий сохранены', 'success');
+        } else {
+            showAlert('Ошибка: ' + result.message, 'danger');
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        showAlert('Ошибка при сохранении', 'danger');
+    });
+});
+</script>
+<script>
+document.getElementById('userForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+
+    const formData = new FormData(this);
+    const data = {
+        user_id: {{ user.id }},
+        first_name: formData.get('first_name'),
+        last_name: formData.get('last_name'),
+        city: formData.get('city'),
+        role: formData.get('role')
+    };
+
+    fetch('/api/admin/update-user', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'X-CSRFToken': getCSRFToken()
+        },
+        body: JSON.stringify(data)
+    })
+    .then(response => response.json())
+    .then(result => {
+        if (result.success) {
+            showAlert('Изменения успешно сохранены!', 'success');
+        } else {
+            showAlert('Ошибка при сохранении изменений', 'danger');
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        showAlert('Ошибка при сохранении изменений', 'danger');
+    });
+});
+
+function showAlert(message, type) {
+    const alertDiv = document.createElement('div');
+    alertDiv.className = `alert alert-${type} alert-dismissible fade show`;
+    alertDiv.innerHTML = `
+        ${message}
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    `;
+
+    document.querySelector('.container-fluid').insertBefore(alertDiv, document.querySelector('.row'));
+
+    setTimeout(() => {
+        if (alertDiv.parentNode) {
+            alertDiv.remove();
+        }
+    }, 5000);
+}
+
+// Функции действий (аналогичные тем, что в users.html)
+function sendTelegramMessage(userId) {
+    alert(`Отправка сообщения пользователю ${userId} через Telegram`);
+}
+
+
+function getCSRFToken() {
+    return document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') ||
+           document.querySelector('input[name="csrf_token"]')?.value;
+}
+</script>
+<script>
+function showPermissionError(message) {
+    alert('Ошибка прав: ' + message);
+}
+
+function blockUser(userId) {
+    if (!confirm('Вы уверены, что хотите заблокировать этого пользователя?')) return;
+
+    fetch('/api/admin/block-user', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'X-CSRFToken': getCSRFToken()
+        },
+        body: JSON.stringify({ user_id: userId })
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            alert('Пользователь заблокирован');
+            location.reload();
+        } else {
+            alert('Ошибка: ' + data.message);
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        alert('Ошибка при блокировке пользователя');
+    });
+}
+
+function unblockUser(userId) {
+    if (!confirm('Вы уверены, что хотите разблокировать этого пользователя?')) return;
+
+    fetch('/api/admin/unblock-user', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'X-CSRFToken': getCSRFToken()
+        },
+        body: JSON.stringify({ user_id: userId })
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            alert('Пользователь разблокирован');
+            location.reload();
+        } else {
+            alert('Ошибка: ' + data.message);
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        alert('Ошибка при разблокировке пользователя');
+    });
+}
+
+function softDeleteUser(userId) {
+    const reason = prompt('Укажите причину удаления:');
+    if (reason !== null) {
+        fetch('/api/admin/soft-delete-user', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': getCSRFToken()
+            },
+            body: JSON.stringify({
+                user_id: userId,
+                deletion_reason: reason
+            })
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                alert('Пользователь удален');
+                location.reload();
+            } else {
+                alert('Ошибка: ' + data.message);
+            }
+        });
+    }
+}
+
+function restoreUser(userId) {
+    if (confirm('Восстановить аккаунт пользователя?')) {
+        fetch('/api/admin/restore-user', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': getCSRFToken()
+            },
+            body: JSON.stringify({ user_id: userId })
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                alert('Пользователь восстановлен');
+                location.reload();
+            } else {
+                alert('Ошибка: ' + data.message);
+            }
+        });
+    }
+}
+
+function sendPasswordReset(userId) {
+    if (confirm('Отправить ссылку для восстановления пароля на email пользователя?')) {
+        fetch('/api/admin/send-password-reset', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': getCSRFToken()
+            },
+            body: JSON.stringify({ user_id: userId })
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                alert('Ссылка для восстановления отправлена');
+            } else {
+                alert('Ошибка: ' + data.message);
+            }
+        });
+    }
+}
+
+function resetAnketa(userId) {
+    if (confirm('Вы уверены, что хотите удалить все анкеты этого пользователя? Это действие нельзя отменить.')) {
+        fetch('/api/admin/reset-anketa', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': getCSRFToken()
+            },
+            body: JSON.stringify({ user_id: userId })
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                alert('Все анкеты пользователя удалены');
+                location.reload();
+            } else {
+                alert('Ошибка: ' + data.message);
+            }
+        });
+    }
+}
+</script>
+<script>
+function verifyUserProfile(userId) {
+    if (confirm('Верифицировать профиль пользователя? Это подтвердит, что профиль заполнен правильно.')) {
+        fetch('/api/admin/verify-user-profile', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': getCSRFToken()
+            },
+            body: JSON.stringify({ user_id: userId })
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                alert('Профиль пользователя верифицирован');
+                location.reload();
+            } else {
+                alert('Ошибка: ' + data.message);
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            alert('Ошибка при верификации профиля');
+        });
+    }
+}
+
+function unverifyUserProfile(userId) {
+    if (confirm('Снять верификацию с профиля пользователя?')) {
+        fetch('/api/admin/unverify-user-profile', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': getCSRFToken()
+            },
+            body: JSON.stringify({ user_id: userId })
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                alert('Верификация профиля снята');
+                location.reload();
+            } else {
+                alert('Ошибка: ' + data.message);
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            alert('Ошибка при снятии верификации');
+        });
+    }
+}
+
+function freezeUserAccount(userId) {
+    const reason = prompt('Укажите причину заморозки аккаунта (статус будет изменен на "ice"):');
+    if (reason !== null && reason.trim() !== '') {
+        fetch('/api/admin/freeze-user-account', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': getCSRFToken()
+            },
+            body: JSON.stringify({
+                user_id: userId,
+                freeze_reason: reason.trim()
+            })
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                alert('Аккаунт пользователя заморожен (роль изменена на ice)');
+                location.reload();
+            } else {
+                alert('Ошибка: ' + data.message);
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            alert('Ошибка при заморозке аккаунта');
+        });
+    }
+}
+
+function unfreezeUserAccount(userId) {
+    if (confirm('Разморозить аккаунт пользователя (вернуть роль "user")?')) {
+        fetch('/api/admin/unfreeze-user-account', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': getCSRFToken()
+            },
+            body: JSON.stringify({ user_id: userId })
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                alert('Аккаунт пользователя разморожен (роль изменена на user)');
+                location.reload();
+            } else {
+                alert('Ошибка: ' + data.message);
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            alert('Ошибка при разморозке аккаунта');
+        });
+    }
+}
+</script>
+{% endblock %}

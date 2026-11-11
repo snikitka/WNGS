@@ -1,0 +1,97 @@
+{% extends "base.html" %}
+
+{% block title %}Управление волонтёрами — Админ-панель{% endblock %}
+
+{% block content %}
+<div class="container py-4 py-lg-5">
+    <div class="row">
+        <div class="col-12">
+            <!-- Заголовок с кнопками -->
+            <div class="d-flex flex-wrap justify-content-between align-items-center mb-4">
+                <h1 class="page-title mb-0">Волонтёры</h1>
+                <div>
+                    <a href="{{ url_for('admin.volunteers_create') }}" class="btn btn-primary">
+                        <i class="fas fa-plus me-2"></i>Добавить волонтёра
+                    </a>
+<form method="POST" action="{{ url_for('admin.volunteers_clear_cache') }}" class="d-inline" onsubmit="return confirm('Очистить кэш списка волонтёров?');">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <button type="submit" class="btn btn-outline-warning ms-2">
+        <i class="fas fa-sync-alt me-2"></i>Сбросить кэш
+    </button>
+</form>
+                </div>
+            </div>
+
+            <!-- Поиск и пагинация (как на странице волонтёров) -->
+            <div class="content-card p-4 mb-4">
+    <div class="row g-3">
+        <div class="col-md-9">
+            <label for="searchInput" class="form-label fw-bold">Поиск по имени</label>
+            <input type="text" class="form-control" id="searchInput" placeholder="Введите имя..." value="{{ request.args.get('search', '') }}">
+        </div>
+        <div class="col-md-3 d-flex align-items-end">
+            <button class="btn btn-primary w-100" id="searchBtn">
+                <i class="fas fa-search me-2"></i>Найти
+            </button>
+        </div>
+    </div>
+</div>
+
+<div id="volunteers-table-container">
+    {% include 'admin/volunteers/_table.html' %}
+</div>
+
+        </div>
+    </div>
+</div>
+<style>
+.admin-table-container {
+    background: white !important;
+    border-radius: 12px;
+    box-shadow: var(--shadow);
+}
+</style>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const searchInput = document.getElementById('searchInput');
+    const searchBtn = document.getElementById('searchBtn');
+    const container = document.getElementById('volunteers-table-container');
+
+    function loadVolunteers(page = 1) {
+        const search = searchInput.value.trim();
+        const url = new URL(window.location.href);
+        url.pathname = "{{ url_for('admin.volunteers_list') }}";
+        url.searchParams.set('search', search);
+        url.searchParams.set('page', page);
+
+        fetch(url.toString(), {
+            headers: { 'X-Requested-With': 'XMLHttpRequest' }
+        })
+        .then(response => response.text())
+        .then(html => {
+            container.innerHTML = html;
+            // Обновляем URL в адресной строке без перезагрузки
+            history.pushState({}, '', url.toString());
+        })
+        .catch(err => console.error('Ошибка загрузки:', err));
+    }
+
+    searchBtn.addEventListener('click', () => loadVolunteers(1));
+    searchInput.addEventListener('keypress', (e) => {
+        if (e.key === 'Enter') loadVolunteers(1);
+    });
+
+    // Обработка кликов по пагинации (делегирование событий)
+    container.addEventListener('click', (e) => {
+        if (e.target.classList.contains('page-link')) {
+            e.preventDefault();
+            const page = new URL(e.target.href).searchParams.get('page');
+            if (page) loadVolunteers(page);
+        }
+    });
+
+    // Если в URL уже есть параметры, загружаем при старте (но это уже сделано сервером)
+    // Можно добавить прелоадер
+});
+</script>
+{% endblock %}

@@ -1,0 +1,227 @@
+{% extends "base.html" %}
+
+{% block title %}Карта сайта - Волонтерский отряд «Крылья»{% endblock %}
+
+{% block content %}
+<div class="container py-4 py-lg-5">
+    <div class="row justify-content-center">
+        <div class="col-12 col-lg-10">
+            <h1 class="page-title text-center mb-4 mb-lg-5">Карта сайта</h1>
+            
+            <div class="content-card mb-4">
+                <h2 class="section-title mb-3">Общедоступные страницы</h2>
+                <div class="row">
+                    <div class="col-md-6">
+                        <ul class="sitemap-list">
+                            <li><a href="{{ url_for('index') }}" class="sitemap-link">Главная страница</a></li>
+                            <li><a href="{{ url_for('about') }}" class="sitemap-link">О Крыльях</a></li>
+                            <li><a href="{{ url_for('archive') }}" class="sitemap-link">Архив</a></li>
+                            <li><a href="{{ url_for('songs') }}" class="sitemap-link">Песенник</a></li>
+                            <li><a href="{{ url_for('gallery') }}" class="sitemap-link">Галерея</a></li>
+                            <li><a href="{{ url_for('volunteer_school') }}" class="sitemap-link">Школа волонтера</a></li>
+                            <li><a href="{{ url_for('news_list') }}" class="sitemap-link">Новости</a></li>
+                        </ul>
+                    </div>
+                    <div class="col-md-6">
+                        <ul class="sitemap-list">
+                            <li><a href="{{ url_for('docs') }}" class="sitemap-link">Документы</a></li>
+                            <li><a href="{{ url_for('helpcenter') }}" class="sitemap-link">Центр решений</a></li>
+                            <li><a href="{{ url_for('terms_of_use') }}" class="sitemap-link">Правила использования</a></li>
+                            <li><a href="{{ url_for('privacy_policy') }}" class="sitemap-link">Политика конфиденциальности</a></li>
+                            <li><a href="{{ url_for('data_processing_policy') }}" class="sitemap-link">Обработка персональных данных</a></li>
+
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <div class="content-card mb-4">
+                <h2 class="section-title mb-3">Личный кабинет</h2>
+                <p class="text-muted mb-3"><i class="fas fa-lock me-2"></i>Требуется авторизация</p>
+                <div class="row">
+                    <div class="col-md-6">
+                        <ul class="sitemap-list">
+                            <li><a href="{{ url_for('profile') }}" class="sitemap-link">Личный кабинет</a></li>
+                            <li><a href="{{ url_for('support') }}" class="sitemap-link">Поддержка</a></li>
+                            <li><a href="{{ url_for('support_tickets') }}" class="sitemap-link">Мои обращения</a></li>
+                        </ul>
+                    </div>
+                    <div class="col-md-6">
+                        <ul class="sitemap-list">
+                            <li><span class="sitemap-link disabled">Заполнение анкет</span>
+                                <ul class="sitemap-sublist">
+                                    <li><a href="{{ url_for('anketa') }}" class="sitemap-link">Основная анкета</a></li>
+                                    <li><a href="{{ url_for('second_anketa') }}" class="sitemap-link">Вторая анкета</a></li>
+                                    <li><a href="{{ url_for('third_anketa') }}" class="sitemap-link">Третья анкета</a></li>
+                                    <li><a href="{{ url_for('fourth_anketa') }}" class="sitemap-link">Четвертая анкета</a></li>
+                                </ul>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            
+
+            <div class="content-card">
+                <h2 class="section-title mb-3">Задания школы волонтера</h2>
+                <div class="row">
+                    <div class="col-md-12">
+                        <ul class="sitemap-list">
+                            <li><a href="{{ url_for('volunteer_school') }}" class="sitemap-link">Обзор всех заданий</a></li>
+                            {% if current_user.is_authenticated %}
+                            <li><a href="{{ url_for('task2_description') }}" class="sitemap-link">Задание 2: Описание</a></li>
+                            <li><a href="{{ url_for('task3_description') }}" class="sitemap-link">Задание 3: Описание</a></li>
+                            <li><a href="{{ url_for('task4_description') }}" class="sitemap-link">Задание 4: Описание</a></li>
+                            {% else %}
+                            <li><span class="sitemap-link disabled">Задание 2: Описание</span></li>
+                            <li><span class="sitemap-link disabled">Задание 3: Описание</span></li>
+                            <li><span class="sitemap-link disabled">Задание 4: Описание</span></li>
+                            {% endif %}
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <div class="content-card mt-4">
+                <h2 class="section-title mb-3">Технические страницы</h2>
+                <div class="row">
+                    <div class="col-md-6">
+
+                    </div>
+                    <div class="col-md-6">
+                        <ul class="sitemap-list">
+                            <li><a href="/sitemap" class="sitemap-link active">Карта сайта (текущая)</a></li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <div class="alert alert-info mt-4">
+                <div class="d-flex">
+                    <i class="fas fa-info-circle fa-2x me-3"></i>
+                    <div>
+                        <h5 class="alert-heading">Информация о структуре</h5>
+                        <p class="mb-0">
+                            Эта карта сайта отображает все основные разделы волонтерского отряда «Крылья». 
+                            Некоторые страницы доступны только авторизованным пользователям или администраторам. 
+                            Если вы не видите нужный раздел, пожалуйста, авторизуйтесь или обратитесь к администратору.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.sitemap-list {
+    list-style: none;
+    padding-left: 0;
+    margin-bottom: 1.5rem;
+}
+
+.sitemap-list li {
+    margin-bottom: 0.75rem;
+    padding-left: 1.5rem;
+    position: relative;
+}
+
+.sitemap-list li:before {
+    content: "›";
+    position: absolute;
+    left: 0;
+    color: var(--primary-color);
+    font-weight: bold;
+    font-size: 1.2rem;
+}
+
+.sitemap-link {
+    color: var(--dark-text);
+    text-decoration: none;
+    font-weight: 500;
+    font-size: 1.05rem;
+    transition: all 0.3s ease;
+    display: inline-block;
+    padding: 0.25rem 0;
+    border-bottom: 2px solid transparent;
+}
+
+.sitemap-link:hover {
+    color: var(--primary-color);
+    border-bottom: 2px solid var(--primary-color);
+    transform: translateX(5px);
+}
+
+.sitemap-link.active {
+    color: var(--primary-color);
+    font-weight: 600;
+}
+
+.sitemap-link.disabled {
+    color: #6c757d;
+    cursor: not-allowed;
+    opacity: 0.7;
+}
+
+.sitemap-link.disabled:hover {
+    color: #6c757d;
+    border-bottom: 2px solid transparent;
+    transform: none;
+}
+
+.sitemap-sublist {
+    list-style: none;
+    padding-left: 1.5rem;
+    margin-top: 0.5rem;
+    margin-bottom: 0.5rem;
+}
+
+.sitemap-sublist li {
+    margin-bottom: 0.5rem;
+    padding-left: 1.2rem;
+}
+
+.sitemap-sublist li:before {
+    content: "•";
+    color: #6c757d;
+    font-size: 1rem;
+}
+
+.sitemap-sublist .sitemap-link {
+    font-size: 0.95rem;
+    font-weight: 400;
+}
+
+.content-card {
+    transition: transform 0.3s ease;
+}
+
+.content-card:hover {
+    transform: translateY(-3px);
+}
+
+.section-title {
+    font-family: 'Bebas Neue Regular';
+    font-size: 1.8rem;
+    color: var(--dark-text);
+    border-bottom: 2px solid var(--primary-color);
+    padding-bottom: 0.5rem;
+}
+
+@media (max-width: 768px) {
+    .sitemap-list li {
+        padding-left: 1.2rem;
+        margin-bottom: 0.6rem;
+    }
+    
+    .sitemap-link {
+        font-size: 1rem;
+    }
+    
+    .section-title {
+        font-size: 1.5rem;
+    }
+}
+</style>
+{% endblock %}

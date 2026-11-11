@@ -1,0 +1,591 @@
+{% extends "base.html" %}
+
+{% block title %}Управление анкетами{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto px-4 py-8">
+    <!-- Хлебные крошки -->
+    <nav class="mb-6 text-sm text-gray-500 dark:text-gray-400" aria-label="Breadcrumb">
+        <ol class="flex flex-wrap gap-2">
+            <li><a href="{{ url_for('admin.admin_dashboard') }}" class="hover:text-orange-500 transition-colors">Админка</a></li>
+            <li>/</li>
+            <li class="text-gray-800 dark:text-gray-200 font-medium">Анкеты</li>
+        </ol>
+    </nav>
+
+    <!-- Заголовок и кнопка экспорта -->
+    <div class="flex flex-col sm:flex-row justify-between items-center mb-8 gap-4">
+        <h1 class="text-3xl md:text-4xl font-bold flex items-center gap-3">
+            <span class="iconify" data-icon="lucide:clipboard-list"></span>
+            Управление анкетами
+        </h1>
+        <button id="exportAnketasBtn" class="neu-btn px-5 py-2 rounded-xl text-sm font-medium flex items-center gap-2">
+            <span class="iconify" data-icon="lucide:download"></span>
+            Экспорт
+        </button>
+    </div>
+
+    <!-- Фильтры -->
+    <div class="neu-raised p-5 md:p-6 rounded-2xl mb-8">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-6 gap-4">
+            <div>
+                <label for="searchAnketas" class="block text-sm font-medium text-gray-600 dark:text-gray-300 mb-2">Поиск по имени/фамилии/UID</label>
+                <input type="text" id="searchAnketas" placeholder="Иван Иванов, 123456..."
+                       class="w-full px-4 py-2.5 rounded-xl text-sm text-gray-700 dark:text-gray-200 neu-inset bg-transparent focus:outline-none focus:ring-2 focus:ring-orange-500">
+            </div>
+            <div>
+                <label for="filterShift" class="block text-sm font-medium text-gray-600 dark:text-gray-300 mb-2">Смена</label>
+                <select id="filterShift" class="w-full px-4 py-2.5 rounded-xl text-sm text-gray-700 dark:text-gray-200 neu-inset bg-transparent focus:outline-none focus:ring-2 focus:ring-orange-500">
+                    <option value="">Все смены</option>
+                    <option value="1">1 смена</option>
+                    <option value="2">2 смена</option>
+                    <option value="3">3 смена</option>
+                    <option value="4">4 смена</option>
+                    <option value="5">5 смена</option>
+                </select>
+            </div>
+            <div>
+                <label for="filterMinBalls" class="block text-sm font-medium text-gray-600 dark:text-gray-300 mb-2">Общий балл (мин)</label>
+                <select id="filterMinBalls" class="w-full px-4 py-2.5 rounded-xl text-sm text-gray-700 dark:text-gray-200 neu-inset bg-transparent focus:outline-none focus:ring-2 focus:ring-orange-500">
+                    <option value="">Любые</option>
+                    <option value="5">5+</option>
+                    <option value="10">10+</option>
+                    <option value="15">15+</option>
+                    <option value="20">20+</option>
+                    <option value="25">25+</option>
+                    <option value="30">30+</option>
+                    <option value="35">35+</option>
+                </select>
+            </div>
+            <div>
+                <label for="sortBalls" class="block text-sm font-medium text-gray-600 dark:text-gray-300 mb-2">Сортировка по баллам</label>
+                <select id="sortBalls" class="w-full px-4 py-2.5 rounded-xl text-sm text-gray-700 dark:text-gray-200 neu-inset bg-transparent focus:outline-none focus:ring-2 focus:ring-orange-500">
+                    <option value="">Без сортировки</option>
+                    <option value="desc">По убыванию</option>
+                    <option value="asc">По возрастанию</option>
+                </select>
+            </div>
+            <div>
+                <label for="filterStatus" class="block text-sm font-medium text-gray-600 dark:text-gray-300 mb-2">Статус</label>
+                <select id="filterStatus" class="w-full px-4 py-2.5 rounded-xl text-sm text-gray-700 dark:text-gray-200 neu-inset bg-transparent focus:outline-none focus:ring-2 focus:ring-orange-500">
+                    <option value="">Все статусы</option>
+                    <option value="sent">Отправлена</option>
+                    <option value="under_review">На рассмотрении</option>
+                    <option value="stage1_passed">1 этап</option>
+                    <option value="stage2_passed">2 этап</option>
+                    <option value="stage3_passed">3 этап</option>
+                    <option value="stage4_passed">4 этап</option>
+                    <option value="approved">Одобрена</option>
+                    <option value="rejected">Отказано</option>
+                </select>
+            </div>
+            <div>
+                <label for="filterAnketaType" class="block text-sm font-medium text-gray-600 dark:text-gray-300 mb-2">Задание</label>
+                <select id="filterAnketaType" class="w-full px-4 py-2.5 rounded-xl text-sm text-gray-700 dark:text-gray-200 neu-inset bg-transparent focus:outline-none focus:ring-2 focus:ring-orange-500">
+                    <option value="">Все задания</option>
+                    <option value="1">Основная анкета</option>
+                    <option value="2">Задание 2</option>
+                    <option value="3">Задание 3</option>
+                    <option value="4">Задание 4</option>
+                </select>
+            </div>
+            <div>
+                <label for="filterAdminRating" class="block text-sm font-medium text-gray-600 dark:text-gray-300 mb-2">Оценка админа</label>
+                <select id="filterAdminRating" class="w-full px-4 py-2.5 rounded-xl text-sm text-gray-700 dark:text-gray-200 neu-inset bg-transparent focus:outline-none focus:ring-2 focus:ring-orange-500">
+                    <option value="">Все</option>
+                    {% for i in range(1,11) %}
+                    <option value="{{ i }}">{{ i }} ★</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div>
+                <label for="sortAge" class="block text-sm font-medium text-gray-600 dark:text-gray-300 mb-2">Сорт. по возрасту</label>
+                <select id="sortAge" class="w-full px-4 py-2.5 rounded-xl text-sm text-gray-700 dark:text-gray-200 neu-inset bg-transparent focus:outline-none focus:ring-2 focus:ring-orange-500">
+                    <option value="">Без сортировки</option>
+                    <option value="asc">По возрастанию</option>
+                    <option value="desc">По убыванию</option>
+                </select>
+            </div>
+            <div>
+                <label for="filterTelegram" class="block text-sm font-medium text-gray-600 dark:text-gray-300 mb-2">Telegram</label>
+                <input type="text" id="filterTelegram" placeholder="@ник"
+                       class="w-full px-4 py-2.5 rounded-xl text-sm text-gray-700 dark:text-gray-200 neu-inset bg-transparent focus:outline-none focus:ring-2 focus:ring-orange-500">
+            </div>
+            <div>
+                <label for="filterZubrenokVisits" class="block text-sm font-medium text-gray-600 dark:text-gray-300 mb-2">В Зубренке был(а)</label>
+                <select id="filterZubrenokVisits" class="w-full px-4 py-2.5 rounded-xl text-sm text-gray-700 dark:text-gray-200 neu-inset bg-transparent focus:outline-none focus:ring-2 focus:ring-orange-500">
+                    <option value="">Все</option>
+                    <option value="0">0 раз</option>
+                    <option value="1">1 раз</option>
+                    <option value="2">2 раза</option>
+                    <option value="3">3 раза</option>
+                    <option value="4">4 раза</option>
+                    <option value="5">5 раз</option>
+                    <option value="6">6 раз</option>
+                    <option value="7">7 раз и более</option>
+                </select>
+            </div>
+            <div class="flex items-end">
+                <button id="resetFilters" class="neu-btn w-full py-2.5 px-4 rounded-xl text-sm font-medium flex items-center justify-center gap-2">
+                    <span class="iconify" data-icon="lucide:rotate-ccw"></span>
+                    Сброс
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Таблица анкет -->
+    <div class="neu-raised rounded-2xl overflow-hidden">
+        <div class="p-5 border-b border-gray-200 dark:border-gray-700">
+            <h3 class="text-lg font-semibold">Список анкет (<span id="visibleCount">{{ responses|length }}</span>)</h3>
+        </div>
+        <div class="overflow-x-auto md:overflow-x-visible">
+            {% if responses %}
+            <table class="w-full text-sm min-w-[700px] md:min-w-0" id="anketasTable">
+                <thead class="border-b border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800/50">
+                    <tr>
+                        <th class="py-3 px-4 text-left font-medium text-gray-600 dark:text-gray-300">ID</th>
+                        <th class="py-3 px-4 text-left font-medium text-gray-600 dark:text-gray-300">Пользователь</th>
+                        <th class="py-3 px-4 text-left font-medium text-gray-600 dark:text-gray-300 shifts-column">Выбранные смены</th>
+                        <th class="py-3 px-4 text-left font-medium text-gray-600 dark:text-gray-300">Общий балл (0–50)</th>
+                        <th class="py-3 px-4 text-left font-medium text-gray-600 dark:text-gray-300">Оценка админа</th>
+                        <th class="py-3 px-4 text-left font-medium text-gray-600 dark:text-gray-300">Статус</th>
+                        <th class="py-3 px-4 text-left font-medium text-gray-600 dark:text-gray-300" width="120">Действия</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-gray-200 dark:divide-gray-700">
+                    {% for response in responses %}
+                    {% set anketa_data = response.response_data|from_json %}
+
+                    {# Получаем последние ответы по каждой анкете #}
+                    {% set second_resp = response.user.second_anketa_responses|sort(attribute='submitted_at', reverse=true)|first if response.user.second_anketa_responses else None %}
+                    {% set third_resp = response.user.third_anketa_responses|sort(attribute='submitted_at', reverse=true)|first if response.user.third_anketa_responses else None %}
+                    {% set fourth_resp = response.user.fourth_anketa_responses|sort(attribute='submitted_at', reverse=true)|first if response.user.fourth_anketa_responses else None %}
+                    {% set test_att = response.user.test_attempts|selectattr('completed_at', 'ne', None)|sort(attribute='completed_at', reverse=true)|first if response.user.test_attempts else None %}
+
+                    {# Общий балл (сумма ball из каждой анкеты, если оценена, иначе 0) #}
+                    {# default(0, true): второй аргумент = подставлять и при None (SQL NULL) #}
+                    {% set main_ball = response.ball|default(0, true) %}
+                    {% set second_ball = second_resp.ball|default(0, true) if second_resp else 0 %}
+                    {% set third_ball = third_resp.ball|default(0, true) if third_resp else 0 %}
+                    {% set fourth_ball = fourth_resp.ball|default(0, true) if fourth_resp else 0 %}
+                    {% set test_ball = test_att.score|default(0, true) if test_att and test_att.is_finished else 0 %}
+                    {% set total_balls = main_ball + second_ball + third_ball + fourth_ball + test_ball %}
+
+                    {# Оценка администратора #}
+                    {% set admin_rating = response.user.admin_rating %}
+                    {% set admin_comment = response.user.admin_comment %}
+
+                    {# Определяем класс для подсветки строки, если оценка 1 или 2 #}
+                    {% set row_class = 'bg-red-50 dark:bg-red-900/10' if admin_rating is not none and admin_rating <= 2 else '' %}
+
+                    {# Безопасное преобразование смен (для data-атрибутов) #}
+                    {% set desired_shifts_raw = anketa_data.desired_shifts if anketa_data.desired_shifts is defined else None %}
+                    {% set second_time_shifts_raw = anketa_data.second_time_shifts if anketa_data.second_time_shifts is defined else None %}
+                    {% set available_shifts_raw = anketa_data.available_shifts if anketa_data.available_shifts is defined else None %}
+                    {% set desired_shifts_list = [] %}
+                    {% set second_time_shifts_list = [] %}
+                    {% set available_shifts_list = [] %}
+
+                    {% if desired_shifts_raw is iterable and desired_shifts_raw is not string %}
+                        {% for shift in desired_shifts_raw %}
+                            {% set shift_str = shift|string %}
+                            {% if shift_str and shift_str != "None" %}
+                                {% set _ = desired_shifts_list.append(shift_str) %}
+                            {% endif %}
+                        {% endfor %}
+                    {% elif desired_shifts_raw is string %}
+                        {% for shift in desired_shifts_raw.split(',') %}
+                            {% set shift_trimmed = shift|trim %}
+                            {% if shift_trimmed %}{% set _ = desired_shifts_list.append(shift_trimmed) %}{% endif %}
+                        {% endfor %}
+                    {% elif desired_shifts_raw is number %}
+                        {% set _ = desired_shifts_list.append(desired_shifts_raw|string) %}
+                    {% endif %}
+
+                    {% if second_time_shifts_raw is iterable and second_time_shifts_raw is not string %}
+                        {% for shift in second_time_shifts_raw %}
+                            {% set shift_str = shift|string %}
+                            {% if shift_str and shift_str != "None" %}
+                                {% set _ = second_time_shifts_list.append(shift_str) %}
+                            {% endif %}
+                        {% endfor %}
+                    {% elif second_time_shifts_raw is string %}
+                        {% for shift in second_time_shifts_raw.split(',') %}
+                            {% set shift_trimmed = shift|trim %}
+                            {% if shift_trimmed %}{% set _ = second_time_shifts_list.append(shift_trimmed) %}{% endif %}
+                        {% endfor %}
+                    {% elif second_time_shifts_raw is number %}
+                        {% set _ = second_time_shifts_list.append(second_time_shifts_raw|string) %}
+                    {% endif %}
+
+                    {% if available_shifts_raw is iterable and available_shifts_raw is not string %}
+                        {% for shift in available_shifts_raw %}
+                            {% set shift_str = shift|string %}
+                            {% if shift_str and shift_str != "None" %}
+                                {% set _ = available_shifts_list.append(shift_str) %}
+                            {% endif %}
+                        {% endfor %}
+                    {% elif available_shifts_raw is string %}
+                        {% for shift in available_shifts_raw.split(',') %}
+                            {% set shift_trimmed = shift|trim %}
+                            {% if shift_trimmed %}{% set _ = available_shifts_list.append(shift_trimmed) %}{% endif %}
+                        {% endfor %}
+                    {% elif available_shifts_raw is number %}
+                        {% set _ = available_shifts_list.append(available_shifts_raw|string) %}
+                    {% endif %}
+
+                    {% set all_shifts = desired_shifts_list + second_time_shifts_list %}
+
+                    {# ---------- НОВОЕ: возраст и Telegram ---------- #}
+                    {% set age = anketa_data.full_years|int if anketa_data.full_years else None %}
+                    {% set telegram_nick = anketa_data.telegram_nick|default('') %}
+                    {# ------------------------------------------------ #}
+
+                    {# ---------- Нормализация количества посещений Зубренка ---------- #}
+                    {% set zubrenok_visits_raw = anketa_data.zubrenok_visits|default(0) %}
+                    {% set zubrenok_visits_norm = 0 %}
+                    {% if zubrenok_visits_raw is number %}
+                        {% if zubrenok_visits_raw >= 7 %}
+                            {% set zubrenok_visits_norm = 7 %}
+                        {% elif zubrenok_visits_raw >= 0 %}
+                            {% set zubrenok_visits_norm = zubrenok_visits_raw %}
+                        {% endif %}
+                    {% elif zubrenok_visits_raw is string %}
+                        {% set numeric_part = zubrenok_visits_raw|replace('+','')|replace('более','')|replace(' ','') %}
+                        {% if numeric_part.isdigit() %}
+                            {% set num = numeric_part|int %}
+                            {% if num >= 7 %}
+                                {% set zubrenok_visits_norm = 7 %}
+                            {% elif num >= 0 %}
+                                {% set zubrenok_visits_norm = num %}
+                            {% endif %}
+                        {% else %}
+                            {% if '7' in zubrenok_visits_raw or 'более' in zubrenok_visits_raw or '+' in zubrenok_visits_raw %}
+                                {% set zubrenok_visits_norm = 7 %}
+                            {% else %}
+                                {% set zubrenok_visits_norm = 0 %}
+                            {% endif %}
+                        {% endif %}
+                    {% else %}
+                        {% set zubrenok_visits_norm = 0 %}
+                    {% endif %}
+                    {# ---------------------------------------------------------------------- #}
+
+                    <tr data-user-id="{{ response.user.id }}"
+                        data-shifts="{{ all_shifts|join(',') }}"
+                        data-available-shifts="{{ available_shifts_list|join(',') }}"
+                        data-status="{{ response.status }}"
+                        data-total-balls="{{ total_balls }}"
+                        data-admin-rating="{{ admin_rating if admin_rating is not none else '' }}"
+                        data-name="{{ response.user.first_name }} {{ response.user.last_name }} {{ response.user.uid }}"
+                        data-anketa-completed="{{ response.user.anketa_completed }}"
+                        data-second-completed="{{ response.user.second_anketa_completed }}"
+                        data-third-completed="{{ response.user.third_anketa_completed }}"
+                        data-fourth-completed="{{ response.user.fourth_anketa_completed }}"
+                        data-age="{{ age if age is not none else '' }}"
+                        data-telegram="{{ telegram_nick|lower }}"
+                        data-zubrenok-visits="{{ zubrenok_visits_norm }}"
+                        class="{{ row_class }} hover:bg-orange-50 dark:hover:bg-orange-900/10 transition-colors">
+                        <td class="py-3 px-4">{{ response.id }}</td>
+                        <td class="py-3 px-4">
+                            <strong>{{ response.user.first_name }} {{ response.user.last_name }}</strong>
+                            <br>
+                            <small class="text-gray-500 dark:text-gray-400">@{{ response.user.username }}</small>
+                        </td>
+                        <td class="py-3 px-4 shifts-column">
+                            {% set shifts_map = {'1':'1 смена','2':'2 смена','3':'3 смена','4':'4 смена','5':'5 смена'} %}
+
+                            {% set available_raw = anketa_data.available_shifts %}
+                            {% if available_raw is number %}
+                                {% set avail_list = [available_raw|string] %}
+                            {% elif available_raw is string %}
+                                {% set avail_list = available_raw.split(',')|map('trim')|list %}
+                            {% elif available_raw is iterable %}
+                                {% set avail_list = available_raw|list %}
+                            {% else %}
+                                {% set avail_list = [] %}
+                            {% endif %}
+
+                            {% set desired_raw = anketa_data.desired_shifts %}
+                            {% if desired_raw is number %}
+                                {% set desired_list = [desired_raw|string] %}
+                            {% elif desired_raw is string %}
+                                {% set desired_list = desired_raw.split(',')|map('trim')|list %}
+                            {% elif desired_raw is iterable %}
+                                {% set desired_list = desired_raw|list %}
+                            {% else %}
+                                {% set desired_list = [] %}
+                            {% endif %}
+
+                            {% set second_raw = anketa_data.second_time_shifts %}
+                            {% if second_raw is number %}
+                                {% set second_list = [second_raw|string] %}
+                            {% elif second_raw is string %}
+                                {% set second_list = second_raw.split(',')|map('trim')|list %}
+                            {% elif second_raw is iterable %}
+                                {% set second_list = second_raw|list %}
+                            {% else %}
+                                {% set second_list = [] %}
+                            {% endif %}
+
+                            {% set all_shifts = (desired_list + second_list + avail_list)|unique|list %}
+
+                            {% if all_shifts %}
+                                {% for shift in all_shifts %}
+                                    {% if shift in desired_list %}
+                                        <span class="inline-block px-2 py-1 rounded-full text-xs font-medium bg-green-100 dark:bg-green-900/50 text-green-700 dark:text-green-300 mr-1 mb-1" title="Основная смена">{{ shifts_map[shift] }}</span>
+                                    {% elif shift in second_list %}
+                                        <span class="inline-block px-2 py-1 rounded-full text-xs font-medium bg-blue-100 dark:bg-blue-900/50 text-blue-700 dark:text-blue-300 mr-1 mb-1" title="Смена для второго раза">{{ shifts_map[shift] }}</span>
+                                    {% else %}
+                                        <span class="inline-block px-2 py-1 rounded-full text-xs font-medium bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300 mr-1 mb-1" title="Доступная смена">{{ shifts_map[shift] }}</span>
+                                    {% endif %}
+                                {% endfor %}
+                            {% else %}
+                                <span class="text-gray-400">—</span>
+                            {% endif %}
+                        </td>
+                        <td class="py-3 px-4">
+                            {% if total_balls > 0 %}
+                                <span class="inline-block px-2 py-1 rounded-full text-xs font-medium bg-orange-100 dark:bg-orange-900/50 text-orange-700 dark:text-orange-300 text-base">{{ total_balls }}/50</span>
+                                <br>
+                                <small class="text-gray-400">
+                                    осн:{{ main_ball }} | 2:{{ second_ball }} | 3:{{ third_ball }} | 4:{{ fourth_ball }} | тест:{{ test_ball }}
+                                </small>
+                            {% else %}
+                                <span class="inline-block px-2 py-1 rounded-full text-xs font-medium bg-gray-100 dark:bg-gray-700 text-gray-500">Не оценено</span>
+                            {% endif %}
+                        </td>
+                        <td class="py-3 px-4">
+                            {% if admin_rating is not none %}
+                                <span class="inline-block px-2 py-1 rounded-full text-xs font-medium bg-yellow-100 dark:bg-yellow-900/50 text-yellow-700 dark:text-yellow-300">{{ admin_rating }} ★</span>
+                                {% if admin_comment %}
+                                    <span class="iconify text-blue-500 cursor-help ml-1" data-icon="lucide:message-circle" title="{{ admin_comment|e }}"></span>
+                                {% endif %}
+                            {% else %}
+                                <span class="text-gray-400">—</span>
+                            {% endif %}
+                        </td>
+                        <td class="py-3 px-4">
+                            {% if response.status == 'sent' %}
+                                <span class="inline-block px-2 py-1 rounded-full text-xs font-medium bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300">Отправлена</span>
+                            {% elif response.status == 'under_review' %}
+                                <span class="inline-block px-2 py-1 rounded-full text-xs font-medium bg-blue-100 dark:bg-blue-900/50 text-blue-700 dark:text-blue-300">На рассмотрении</span>
+                            {% elif response.status == 'stage1_passed' %}
+                                <span class="inline-block px-2 py-1 rounded-full text-xs font-medium bg-indigo-100 dark:bg-indigo-900/50 text-indigo-700 dark:text-indigo-300">1 этап</span>
+                            {% elif response.status == 'stage2_passed' %}
+                                <span class="inline-block px-2 py-1 rounded-full text-xs font-medium bg-indigo-100 dark:bg-indigo-900/50 text-indigo-700 dark:text-indigo-300">2 этап</span>
+                            {% elif response.status == 'stage3_passed' %}
+                                <span class="inline-block px-2 py-1 rounded-full text-xs font-medium bg-indigo-100 dark:bg-indigo-900/50 text-indigo-700 dark:text-indigo-300">3 этап</span>
+                            {% elif response.status == 'stage4_passed' %}
+                                <span class="inline-block px-2 py-1 rounded-full text-xs font-medium bg-indigo-100 dark:bg-indigo-900/50 text-indigo-700 dark:text-indigo-300">4 этап</span>
+                            {% elif response.status == 'approved' %}
+                                <span class="inline-block px-2 py-1 rounded-full text-xs font-medium bg-green-100 dark:bg-green-900/50 text-green-700 dark:text-green-300">Одобрена</span>
+                            {% elif response.status == 'rejected' %}
+                                <span class="inline-block px-2 py-1 rounded-full text-xs font-medium bg-red-100 dark:bg-red-900/50 text-red-700 dark:text-red-300">Отказано</span>
+                            {% elif response.status == 'evaluated' %}
+                                <span class="inline-block px-2 py-1 rounded-full text-xs font-medium bg-teal-100 dark:bg-teal-900/50 text-teal-700 dark:text-teal-300">Оценена</span>
+                            {% else %}
+                                <span class="inline-block px-2 py-1 rounded-full text-xs font-medium bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300">{{ response.status }}</span>
+                            {% endif %}
+                        </td>
+                        <td class="py-3 px-4">
+                            <div class="flex flex-wrap gap-2">
+                                <a href="{{ url_for('admin.anketa_detail', anketa_id=response.id) }}" class="neu-btn p-2 rounded-lg" title="Просмотр">
+                                    <span class="iconify" data-icon="lucide:eye"></span>
+                                </a>
+                                <a href="{{ url_for('admin.user_detail', user_id=response.user.id) }}" class="neu-btn p-2 rounded-lg" title="Профиль пользователя">
+                                    <span class="iconify" data-icon="lucide:user"></span>
+                                </a>
+                                <div class="relative group">
+                                    <button class="neu-btn p-2 rounded-lg" title="Предварительный список">
+                                        <span class="iconify" data-icon="lucide:list"></span>
+                                    </button>
+                                    <div class="absolute right-0 mt-1 w-44 neu-raised-sm rounded-xl shadow-lg opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 z-20">
+                                        {% for shift in range(1, 6) %}
+                                        <button class="block w-full text-left px-4 py-2 text-sm hover:bg-orange-50 dark:hover:bg-orange-900/30 add-preliminary-btn" data-user-id="{{ response.user.id }}" data-shift="{{ shift }}">
+                                            {{ shift }} летняя смена
+                                        </button>
+                                        {% endfor %}
+                                    </div>
+                                </div>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            {% else %}
+            <div class="text-center py-12">
+                <span class="iconify text-5xl text-gray-400 mb-3" data-icon="lucide:clipboard"></span>
+                <h4 class="text-lg font-medium text-gray-500">Анкеты не найдены</h4>
+                <p class="text-gray-400 mt-1">Пользователи еще не заполнили ни одной анкеты.</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<script>
+function addToPreliminary(userId, shift) {
+    fetch(`/api/admin/preliminary-shifts/${shift}/add-user`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'X-CSRFToken': getCsrfToken() },
+        body: JSON.stringify({ user_id: parseInt(userId) })
+    })
+    .then(res => res.json())
+    .then(data => {
+        if (data.success) {
+            alert(data.message);
+        } else {
+            alert('Ошибка: ' + data.message);
+        }
+    })
+    .catch(err => alert('Ошибка сети'));
+}
+
+function getCsrfToken() {
+    return document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
+}
+
+document.addEventListener('DOMContentLoaded', function() {
+    setupTableFilters();
+
+    // Обработчик для кнопок добавления в предварительный список
+    document.addEventListener('click', function(e) {
+        if (e.target.classList.contains('add-preliminary-btn') || e.target.closest('.add-preliminary-btn')) {
+            e.preventDefault();
+            const btn = e.target.classList.contains('add-preliminary-btn') ? e.target : e.target.closest('.add-preliminary-btn');
+            const userId = btn.dataset.userId;
+            const shift = btn.dataset.shift;
+            addToPreliminary(userId, shift);
+        }
+    });
+});
+
+function setupTableFilters() {
+    const searchInput = document.getElementById('searchAnketas');
+    const shiftFilter = document.getElementById('filterShift');
+    const statusFilter = document.getElementById('filterStatus');
+    const minBallsFilter = document.getElementById('filterMinBalls');
+    const sortBallsFilter = document.getElementById('sortBalls');
+    const adminRatingFilter = document.getElementById('filterAdminRating');
+    const anketaTypeFilter = document.getElementById('filterAnketaType');
+    const sortAge = document.getElementById('sortAge');
+    const filterTelegram = document.getElementById('filterTelegram');
+    const filterZubrenokVisits = document.getElementById('filterZubrenokVisits');
+    const resetBtn = document.getElementById('resetFilters');
+
+    const filters = [searchInput, shiftFilter, statusFilter, minBallsFilter, sortBallsFilter, adminRatingFilter, anketaTypeFilter, sortAge, filterTelegram, filterZubrenokVisits];
+    filters.forEach(filter => {
+        if (filter) {
+            filter.addEventListener('input', filterTable);
+            filter.addEventListener('change', filterTable);
+        }
+    });
+
+    if (resetBtn) {
+        resetBtn.addEventListener('click', function() {
+            if (searchInput) searchInput.value = '';
+            if (shiftFilter) shiftFilter.value = '';
+            if (statusFilter) statusFilter.value = '';
+            if (minBallsFilter) minBallsFilter.value = '';
+            if (sortBallsFilter) sortBallsFilter.value = '';
+            if (adminRatingFilter) adminRatingFilter.value = '';
+            if (anketaTypeFilter) anketaTypeFilter.value = '';
+            if (sortAge) sortAge.value = '';
+            if (filterTelegram) filterTelegram.value = '';
+            if (filterZubrenokVisits) filterZubrenokVisits.value = '';
+            filterTable();
+        });
+    }
+}
+
+function filterTable() {
+    const search = document.getElementById('searchAnketas')?.value.toLowerCase() || '';
+    const shift = document.getElementById('filterShift')?.value || '';
+    const status = document.getElementById('filterStatus')?.value || '';
+    const minBalls = parseInt(document.getElementById('filterMinBalls')?.value) || 0;
+    const sortBalls = document.getElementById('sortBalls')?.value || '';
+    const adminRating = document.getElementById('filterAdminRating')?.value || '';
+    const anketaType = document.getElementById('filterAnketaType')?.value || '';
+    const sortAge = document.getElementById('sortAge')?.value || '';
+    const telegram = document.getElementById('filterTelegram')?.value.toLowerCase().trim() || '';
+    const zubrenokVisitsFilter = document.getElementById('filterZubrenokVisits')?.value || '';
+
+    const rows = document.querySelectorAll('#anketasTable tbody tr');
+    let visibleRows = [];
+
+    rows.forEach(row => {
+        const rowData = row.dataset;
+        const userName = (rowData.name || '').toLowerCase();
+        const rowShifts = rowData.shifts || '';
+        const rowAvailableShifts = rowData.availableShifts || '';
+        const rowStatus = rowData.status || '';
+        const rowTotalBalls = parseInt(rowData.totalBalls) || 0;
+        const rowAdminRating = rowData.adminRating ? parseInt(rowData.adminRating) : null;
+        const rowTelegram = rowData.telegram ? rowData.telegram.toLowerCase() : '';
+        const rowZubrenokVisits = rowData.zubrenokVisits ? parseInt(rowData.zubrenokVisits) : 0;
+
+        let matchesSearch = !search || userName.includes(search);
+        let matchesShift = !shift || (rowShifts.split(',').includes(shift) || rowAvailableShifts.split(',').includes(shift));
+        let matchesStatus = !status ||
+            (status === 'sent' && (rowStatus === 'sent' || rowStatus === 'evaluated')) ||
+            (status !== 'sent' && rowStatus === status);
+        let matchesMinBalls = !minBalls || rowTotalBalls >= minBalls;
+        let matchesAdminRating = !adminRating || (rowAdminRating !== null && rowAdminRating == adminRating);
+        let matchesTelegram = !telegram || rowTelegram.includes(telegram);
+        let matchesZubrenokVisits = !zubrenokVisitsFilter || rowZubrenokVisits == zubrenokVisitsFilter;
+
+        let matchesAnketaType = true;
+        if (anketaType) {
+            const flagMap = {
+                '1': 'anketaCompleted',
+                '2': 'secondCompleted',
+                '3': 'thirdCompleted',
+                '4': 'fourthCompleted'
+            };
+            const dataAttr = flagMap[anketaType];
+            if (dataAttr) {
+                matchesAnketaType = rowData[dataAttr] === 'True';
+            }
+        }
+
+        if (matchesSearch && matchesShift && matchesStatus && matchesMinBalls && matchesAdminRating && matchesTelegram && matchesAnketaType && matchesZubrenokVisits) {
+            row.style.display = '';
+            visibleRows.push({row: row, balls: rowTotalBalls, age: rowData.age ? parseInt(rowData.age) : null});
+        } else {
+            row.style.display = 'none';
+        }
+    });
+
+    // Сортировка по возрасту
+    if (sortAge && visibleRows.length > 0) {
+        visibleRows.sort((a, b) => {
+            const ageA = a.age ?? -Infinity;
+            const ageB = b.age ?? -Infinity;
+            if (sortAge === 'asc') return ageA - ageB;
+            else return ageB - ageA;
+        });
+    }
+
+    // Сортировка по баллам
+    if (sortBalls && !sortAge && visibleRows.length > 0) {
+        visibleRows.sort((a, b) => {
+            if (sortBalls === 'desc') return b.balls - a.balls;
+            else return a.balls - b.balls;
+        });
+    }
+
+    // Перемещение строк в DOM
+    if ((sortAge || sortBalls) && visibleRows.length > 0) {
+        const tbody = document.querySelector('#anketasTable tbody');
+        visibleRows.forEach(item => tbody.appendChild(item.row));
+    }
+
+    // Обновляем счётчик
+    const counter = document.getElementById('visibleCount');
+    if (counter) counter.textContent = visibleRows.length;
+}
+</script>
+{% endblock %}

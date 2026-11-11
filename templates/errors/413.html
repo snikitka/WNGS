@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+
+{% block title %}Слишком большой запрос{% endblock %}
+
+{% block content %}
+<div class="max-w-2xl mx-auto mt-12 px-4">
+    <div class="neu-raised p-8 md:p-12 rounded-3xl text-center">
+        <div class="relative h-32 mb-8">
+            <div class="absolute inset-0 flex items-center justify-center">
+                <span class="iconify text-6xl text-orange-500" data-icon="lucide:file-warning"></span>
+            </div>
+        </div>
+
+        <h1 class="text-8xl font-extrabold bg-gradient-to-r from-purple-500 to-purple-700 bg-clip-text text-transparent mb-4">413</h1>
+        <h2 class="text-2xl font-bold mb-4">Файл слишком большой</h2>
+        <p class="text-gray-600 dark:text-gray-300 mb-8">
+            Размер загружаемого файла превышает допустимый лимит.
+            Попробуйте сжать файл или загрузить другой.
+        </p>
+        <div class="flex flex-wrap justify-center gap-3">
+            <a href="{{ url_for('index') }}" class="neu-btn px-6 py-3 rounded-xl font-medium text-white bg-gradient-to-br from-orange-500 to-orange-600 shadow-lg hover:shadow-xl transition">
+                <span class="iconify inline-block mr-2" data-icon="lucide:home"></span> На главную
+            </a>
+            <button onclick="history.back()" class="neu-btn px-6 py-3 rounded-xl font-medium">
+                <span class="iconify inline-block mr-2" data-icon="lucide:arrow-left"></span> Назад
+            </button>
+        </div>
+    </div>
+</div>
+{% endblock %}

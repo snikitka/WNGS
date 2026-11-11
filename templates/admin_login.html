@@ -1,0 +1,127 @@
+{% extends "base.html" %}
+
+{% block title %}Вход в административную панель - Волонтерский отряд «Крылья»{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-12 col-md-8 col-lg-6">
+            <div class="auth-card">
+                <div class="auth-header">
+                    <h2><i class="fas fa-shield-alt me-2"></i>Административный доступ</h2>
+                </div>
+
+                <div class="auth-body">
+                    <div class="text-center mb-4">
+                        <div class="admin-icon">
+                            <i class="fas fa-user-shield fa-3x text-primary"></i>
+                        </div>
+                        <h3 class="mt-3">Вход для администраторов</h3>
+                        <p class="text-muted">Используйте учетные данные администратора</p>
+                    </div>
+
+                    <form method="POST" action="{{ url_for('auth.admin_login') }}">
+                        {{ form.csrf_token }}
+
+                        <div class="form-group mb-3">
+                            <label for="username" class="form-label">
+                                <i class="fas fa-user me-2"></i>Логин
+                            </label>
+                            {{ form.username(class="form-control", placeholder="Введите логин") }}
+                            {% if form.username.errors %}
+                                <div class="form-error">{{ form.username.errors[0] }}</div>
+                            {% endif %}
+                        </div>
+
+                        <div class="form-group mb-4">
+                            <label for="password" class="form-label">
+                                <i class="fas fa-lock me-2"></i>Пароль
+                            </label>
+                            {{ form.password(class="form-control", placeholder="Введите пароль") }}
+                            {% if form.password.errors %}
+                                <div class="form-error">{{ form.password.errors[0] }}</div>
+                            {% endif %}
+                        </div>
+
+                        <div class="d-grid mb-3">
+                            <button type="submit" class="btn btn-primary btn-lg">
+                                <i class="fas fa-sign-in-alt me-2"></i>
+                                Войти
+                            </button>
+                        </div>
+
+                        <div class="text-center mt-4">
+                            <a href="{{ url_for('index') }}" class="btn btn-outline-secondary">
+                                <i class="fas fa-arrow-left me-2"></i>
+                                Вернуться на сайт
+                            </a>
+                        </div>
+                    </form>
+
+                    <div class="alert alert-info mt-4">
+                        <div class="d-flex align-items-start">
+                            <i class="fas fa-info-circle fa-lg me-3 mt-1"></i>
+                            <div>
+                                <h5 class="alert-heading">Информация</h5>
+                                <p class="mb-0 small">
+                                    Эта страница предназначена только для администраторов системы.
+                                    Если у вас нет учетных данных, обратитесь к главному администратору.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.admin-icon {
+    width: 80px;
+    height: 80px;
+    background: linear-gradient(135deg, rgba(33, 150, 243, 0.1), rgba(33, 150, 243, 0.2));
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto;
+    animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+    0% { box-shadow: 0 0 0 0 rgba(33, 150, 243, 0.4); }
+    70% { box-shadow: 0 0 0 10px rgba(33, 150, 243, 0); }
+    100% { box-shadow: 0 0 0 0 rgba(33, 150, 243, 0); }
+}
+
+.auth-card {
+    background: var(--light-bg);
+    border-radius: var(--border-radius);
+    box-shadow: var(--shadow);
+    backdrop-filter: blur(10px);
+    overflow: hidden;
+}
+
+.auth-header {
+    background: linear-gradient(135deg, #2196F3, #1976D2);
+    color: white;
+    padding: 1.5rem;
+    text-align: center;
+}
+
+.auth-header h2 {
+    margin: 0;
+    font-weight: 600;
+}
+
+.auth-body {
+    padding: 2rem;
+}
+
+.form-label {
+    font-weight: 600;
+    color: var(--dark-text);
+}
+</style>
+{% endblock %}

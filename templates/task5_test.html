@@ -1,0 +1,218 @@
+{% extends "base.html" %}
+
+{% block title %}Итоговый тест – Волонтёрский отряд «Крылья»{% endblock %}
+
+{% block content %}
+<div class="max-w-4xl mx-auto px-4 py-8" id="testContainer">
+    <!-- Шапка теста -->
+    <div class="neu-raised p-6 md:p-8 rounded-3xl mb-8 text-white bg-gradient-to-br from-purple-600 to-purple-800 text-center">
+        <h1 class="text-3xl md:text-4xl font-bold mb-4">Итоговый тест</h1>
+        <div class="inline-flex items-center gap-3 bg-white/20 px-6 py-3 rounded-full text-xl font-mono font-bold mb-4">
+            <span class="iconify" data-icon="lucide:clock"></span>
+            <span id="timer">15:00</span>
+        </div>
+        <p class="text-white/90 text-sm">Ответьте на все вопросы. После истечения времени тест будет автоматически завершен.</p>
+    </div>
+
+    <form id="testForm">
+        {% for question in questions %}
+        <div class="neu-raised p-5 md:p-6 rounded-2xl mb-4">
+            <div class="border-b border-gray-200 dark:border-gray-700 pb-3 mb-4">
+                <span class="font-semibold text-gray-500 dark:text-gray-400">Вопрос {{ loop.index }}</span>
+            </div>
+            <p class="text-lg font-medium mb-4">{{ question.text }}</p>
+            <div class="space-y-3">
+                {% for letter in ['A','B','C','D','E','F','G'] %}
+                {% set option_attr = 'option_' + letter|lower %}
+                {% if question[option_attr] %}
+                <label class="flex items-center gap-3 p-3 rounded-xl cursor-pointer transition-colors hover:bg-orange-50 dark:hover:bg-orange-900/20">
+                    <input type="radio" name="answer_{{ question.answer_id }}" value="{{ letter }}" class="accent-orange-500 w-5 h-5" required>
+                    <span class="w-8 h-8 rounded-full bg-orange-500 text-white flex items-center justify-center font-bold text-sm flex-shrink-0">{{ letter }}</span>
+                    <span class="text-gray-700 dark:text-gray-200">{{ question[option_attr] }}</span>
+                </label>
+                {% endif %}
+                {% endfor %}
+            </div>
+        </div>
+        {% endfor %}
+
+        <div class="text-center mt-8">
+            <button type="submit" id="submitBtn" class="neu-btn px-8 py-4 rounded-2xl font-bold text-lg text-white bg-gradient-to-br from-purple-500 to-purple-700 shadow-lg hover:shadow-xl transition">
+                <span class="iconify inline-block mr-2" data-icon="lucide:send"></span> Отправить тест
+            </button>
+        </div>
+    </form>
+</div>
+
+<!-- Модальное окно уведомлений -->
+<div id="testModal" class="hidden fixed inset-0 z-50 flex items-center justify-center">
+    <div class="absolute inset-0 bg-black/50 backdrop-blur-sm"></div>
+    <div class="relative neu-raised p-6 rounded-3xl max-w-sm mx-4 w-full text-center">
+        <h5 class="text-lg font-semibold mb-2" id="modalTitle"></h5>
+        <p class="text-gray-600 dark:text-gray-300 mb-4" id="modalMessage"></p>
+        <button id="modalOkBtn" class="neu-btn px-6 py-2 rounded-xl text-white bg-gradient-to-br from-orange-500 to-orange-600">OK</button>
+    </div>
+</div>
+
+<script>
+let remainingSeconds = {{ remaining_seconds }};
+const timerElement = document.getElementById('timer');
+const submitBtn = document.getElementById('submitBtn');
+const testForm = document.getElementById('testForm');
+const modal = document.getElementById('testModal');
+const modalTitle = document.getElementById('modalTitle');
+const modalMessage = document.getElementById('modalMessage');
+const modalOkBtn = document.getElementById('modalOkBtn');
+let isSubmitting = false;
+
+function updateTimer() {
+    const minutes = Math.floor(remainingSeconds / 60);
+    const seconds = remainingSeconds % 60;
+    timerElement.textContent = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+
+    if (remainingSeconds <= 60) {
+        timerElement.classList.add('text-red-400', 'animate-pulse');
+    }
+
+    if (remainingSeconds <= 0) {
+        expireTest();
+    } else {
+        remainingSeconds--;
+    }
+}
+
+const timerInterval = setInterval(updateTimer, 1000);
+updateTimer();
+
+function expireTest() {
+    clearInterval(timerInterval);
+    const inputs = testForm.querySelectorAll('input');
+    inputs.forEach(input => input.disabled = true);
+    submitBtn.disabled = true;
+    submitBtn.innerHTML = '<span class="iconify animate-spin mr-1" data-icon="lucide:loader-2"></span> Время истекло';
+
+    fetch('/api/task5/expire', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'X-CSRFToken': getCSRFToken()
+        }
+    })
+    .then(response => response.json())
+    .then(data => {
+        window.removeEventListener('beforeunload', beforeUnloadHandler);
+        showModal('Время истекло', 'Время на прохождение теста истекло. Ваши ответы сохранены.', () => {
+            window.location.href = '{{ url_for("profile") }}';
+        });
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        window.removeEventListener('beforeunload', beforeUnloadHandler);
+        showModal('Время истекло', 'Время на прохождение теста истекло.', () => {
+            window.location.href = '{{ url_for("profile") }}';
+        });
+    });
+}
+
+testForm.addEventListener('submit', function(e) {
+    e.preventDefault();
+    if (isSubmitting) return;
+
+    const formData = new FormData(testForm);
+    const answers = {};
+    for (let [key, value] of formData.entries()) {
+        const answerId = key.replace('answer_', '');
+        answers[answerId] = value;
+    }
+
+    if (Object.keys(answers).length < {{ questions|length }}) {
+        showModal('Внимание', 'Пожалуйста, ответьте на все вопросы перед отправкой теста.');
+        return;
+    }
+
+    isSubmitting = true;
+    submitBtn.disabled = true;
+    submitBtn.innerHTML = '<span class="iconify animate-spin mr-1" data-icon="lucide:loader-2"></span> Отправка...';
+    clearInterval(timerInterval);
+    window.removeEventListener('beforeunload', beforeUnloadHandler);
+
+    fetch('/api/task5/submit', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'X-CSRFToken': getCSRFToken()
+        },
+        body: JSON.stringify({ answers: answers })
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            showSuccessMessage();
+            setTimeout(() => {
+                window.location.href = data.redirect_url || '{{ url_for("profile") }}';
+            }, 2000);
+        } else {
+            showModal('Ошибка', data.message);
+            isSubmitting = false;
+            submitBtn.disabled = false;
+            submitBtn.innerHTML = '<span class="iconify mr-1" data-icon="lucide:send"></span> Отправить тест';
+            window.addEventListener('beforeunload', beforeUnloadHandler);
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        showModal('Ошибка', 'Ошибка при отправке теста. Попробуйте еще раз.');
+        isSubmitting = false;
+        submitBtn.disabled = false;
+        submitBtn.innerHTML = '<span class="iconify mr-1" data-icon="lucide:send"></span> Отправить тест';
+        window.addEventListener('beforeunload', beforeUnloadHandler);
+    });
+});
+
+function beforeUnloadHandler(e) {
+    e.preventDefault();
+    e.returnValue = '';
+}
+window.addEventListener('beforeunload', beforeUnloadHandler);
+
+function getCSRFToken() {
+    return document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') ||
+           document.querySelector('input[name="csrf_token"]')?.value;
+}
+
+function showModal(title, message, onOk) {
+    modalTitle.textContent = title;
+    modalMessage.textContent = message;
+    modal.classList.remove('hidden');
+    modalOkBtn.onclick = () => {
+        modal.classList.add('hidden');
+        if (onOk) onOk();
+    };
+    modal.querySelector('.absolute').onclick = () => modal.classList.add('hidden');
+}
+
+document.addEventListener('keydown', function(e) {
+    if (e.key === 'Escape' && !modal.classList.contains('hidden')) {
+        modal.classList.add('hidden');
+    }
+});
+
+function showSuccessMessage() {
+    const container = document.getElementById('testContainer');
+    if (container) {
+        container.innerHTML = `
+            <div class="neu-raised p-8 md:p-12 rounded-3xl text-center mt-8">
+                <div class="flex flex-col items-center">
+                    <span class="iconify text-6xl text-green-500 mb-4" data-icon="lucide:check-circle"></span>
+                    <h3 class="text-2xl font-bold text-green-600 dark:text-green-400">Тест успешно отправлен!</h3>
+                    <p class="text-gray-500 dark:text-gray-400 mt-2">Спасибо! Вы будете перенаправлены в личный кабинет.</p>
+                    <div class="mt-6 w-full max-w-xs h-1.5 rounded-full neu-inset overflow-hidden">
+                        <div class="h-full bg-gradient-to-r from-green-400 to-green-600 animate-pulse" style="width: 100%"></div>
+                    </div>
+                </div>
+            </div>
+        `;
+    }
+}
+</script>
+{% endblock %}

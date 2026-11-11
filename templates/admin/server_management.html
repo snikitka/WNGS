@@ -1,0 +1,255 @@
+{% extends "base.html" %}
+
+{% block title %}Управление сервером - Админ-панель{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="row">
+        <div class="col-12">
+            <h1 class="page-title mb-4">Управление сервером</h1>
+        </div>
+    </div>
+
+    <!-- Статистика в реальном времени -->
+    <div class="row mb-4">
+        <div class="col-md-3">
+            <div class="admin-card stat-card">
+                <div class="admin-card-body text-center">
+                    <h3 id="activeUsers">0</h3>
+                    <p class="text-muted">Активных пользователей</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="admin-card stat-card">
+                <div class="admin-card-body text-center">
+                    <h3 id="memoryUsage">0 MB</h3>
+                    <p class="text-muted">Использование памяти</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="admin-card stat-card">
+                <div class="admin-card-body text-center">
+                    <h3 id="cpuUsage">0%</h3>
+                    <p class="text-muted">Загрузка CPU</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="admin-card stat-card">
+                <div class="admin-card-body text-center">
+                    <h3 id="requestCount">0</h3>
+                    <p class="text-muted">Запросов/мин</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Управление сервером -->
+    <div class="row">
+        <div class="col-md-6">
+            <div class="admin-card">
+                <div class="admin-card-header">
+                    <h5 class="mb-0">Статус сервера</h5>
+                </div>
+                <div class="admin-card-body">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <span>Статус приложения:</span>
+                        <span id="serverStatus" class="badge bg-success">Активен</span>
+                    </div>
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <span>Время работы:</span>
+                        <span id="uptime">00:00:00</span>
+                    </div>
+                    <div class="d-flex justify-content-between align-items-center">
+                        <span>Версия:</span>
+                        <span>{{ version }}</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6">
+            <div class="admin-card">
+                <div class="admin-card-header">
+                    <h5 class="mb-0">Управление доступом</h5>
+                </div>
+                <div class="admin-card-body">
+                    <div class="alert alert-warning">
+                        <i class="fas fa-exclamation-triangle"></i>
+                        При отключении сервера обычные пользователи увидят страницу "Сервер недоступен"
+                    </div>
+                    <div class="d-grid gap-2">
+                        <button id="toggleServerBtn" class="btn btn-danger" onclick="toggleServerStatus()">
+                            <i class="fas fa-power-off"></i> Отключить сервер
+                        </button>
+                        <button class="btn btn-outline-primary" onclick="clearCache()">
+                            <i class="fas fa-broom"></i> Очистить кэш
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Графики нагрузки -->
+    <div class="row mt-4">
+        <div class="col-12">
+            <div class="admin-card">
+                <div class="admin-card-header">
+                    <h5 class="mb-0">Мониторинг нагрузки</h5>
+                </div>
+                <div class="admin-card-body">
+                    <canvas id="loadChart" height="100"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Подключаем Chart.js для графиков -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>
+let serverOnline = true;
+let startTime = Date.now();
+let requestCounter = 0;
+let loadChart;
+
+// Инициализация графика
+function initChart() {
+    const ctx = document.getElementById('loadChart').getContext('2d');
+    loadChart = new Chart(ctx, {
+        type: 'line',
+        data: {
+            labels: [],
+            datasets: [{
+                label: 'Активные пользователи',
+                data: [],
+                borderColor: '#3498db',
+                tension: 0.4
+            }, {
+                label: 'Запросы/мин',
+                data: [],
+                borderColor: '#e74c3c',
+                tension: 0.4
+            }]
+        },
+        options: {
+            responsive: true,
+            scales: {
+                y: {
+                    beginAtZero: true
+                }
+            }
+        }
+    });
+}
+
+// Обновление статистики
+function updateStats() {
+    // Активные пользователи (примерная логика)
+    const activeUsers = Math.floor(Math.random() * 50) + 10;
+    
+    // Использование памяти
+    const memoryUsage = (process.memoryUsage?.().heapUsed / 1024 / 1024).toFixed(2) || 
+                       (Math.random() * 100 + 50).toFixed(2);
+    
+    // Загрузка CPU
+    const cpuUsage = (Math.random() * 30 + 10).toFixed(1);
+    
+    // Время работы
+    const uptime = Math.floor((Date.now() - startTime) / 1000);
+    const hours = Math.floor(uptime / 3600);
+    const minutes = Math.floor((uptime % 3600) / 60);
+    const seconds = uptime % 60;
+    
+    document.getElementById('activeUsers').textContent = activeUsers;
+    document.getElementById('memoryUsage').textContent = memoryUsage + ' MB';
+    document.getElementById('cpuUsage').textContent = cpuUsage + '%';
+    document.getElementById('requestCount').textContent = requestCounter;
+    document.getElementById('uptime').textContent = 
+        `${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+    
+    // Обновление графика
+    if (loadChart) {
+        const now = new Date().toLocaleTimeString();
+        loadChart.data.labels.push(now);
+        loadChart.data.datasets[0].data.push(activeUsers);
+        loadChart.data.datasets[1].data.push(requestCounter);
+        
+        if (loadChart.data.labels.length > 10) {
+            loadChart.data.labels.shift();
+            loadChart.data.datasets[0].data.shift();
+            loadChart.data.datasets[1].data.shift();
+        }
+        
+        loadChart.update();
+    }
+    
+    requestCounter = 0;
+}
+
+// Переключение статуса сервера
+function toggleServerStatus() {
+    const btn = document.getElementById('toggleServerBtn');
+    const status = document.getElementById('serverStatus');
+    
+    serverOnline = !serverOnline;
+    
+    fetch('/api/admin/toggle-server', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'X-CSRFToken': getCSRFToken()
+        },
+        body: JSON.stringify({ status: serverOnline })
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            if (serverOnline) {
+                btn.innerHTML = '<i class="fas fa-power-off"></i> Отключить сервер';
+                btn.className = 'btn btn-danger';
+                status.className = 'badge bg-success';
+                status.textContent = 'Активен';
+            } else {
+                btn.innerHTML = '<i class="fas fa-power-off"></i> Включить сервер';
+                btn.className = 'btn btn-success';
+                status.className = 'badge bg-danger';
+                status.textContent = 'Отключен';
+            }
+        }
+    });
+}
+
+function clearCache() {
+    fetch('/api/admin/clear-cache', {
+        method: 'POST',
+        headers: {
+            'X-CSRFToken': getCSRFToken()
+        }
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            alert('Кэш очищен');
+        }
+    });
+}
+
+// Счетчик запросов
+document.addEventListener('DOMContentLoaded', function() {
+    initChart();
+    setInterval(updateStats, 5000);
+    
+    // Считаем все AJAX запросы
+    const originalFetch = window.fetch;
+    window.fetch = function(...args) {
+        requestCounter++;
+        return originalFetch.apply(this, args);
+    };
+});
+</script>
+{% endblock %}

@@ -1,0 +1,209 @@
+{% extends "base.html" %}
+
+{% block title %}Задание 4 «Крылья»{% endblock %}
+
+{% block content %}
+<div class="max-w-4xl mx-auto px-4 py-8">
+    <div class="neu-raised p-6 md:p-8 rounded-3xl">
+        <h2 class="text-2xl font-semibold mb-2">Задание №4 | «Крылья»</h2>
+        <p class="text-gray-500 dark:text-gray-400 mb-6">Вам необходимо написать сценарий проведения вечернего огонька для самых маленьких ребят-зубрят (6-9 лет).</p>
+
+        <div class="p-4 bg-blue-50 dark:bg-blue-900/30 rounded-xl border-l-4 border-blue-500 text-sm text-blue-800 dark:text-blue-200 mb-6">
+            <h5 class="font-semibold flex items-center gap-2 mb-2">
+                <span class="iconify" data-icon="lucide:info"></span> Важная информация
+            </h5>
+            <ul class="list-disc list-inside space-y-1">
+                <li>Сценарий можно написать только один раз</li>
+                <li>Максимальный объем - 5000 символов</li>
+                <li>После отправки изменить содержимое будет невозможно</li>
+                <li>Пожалуйста, не используйте эмодзи (смайлики) — они не поддерживаются.</li>
+            </ul>
+        </div>
+
+        <form method="POST" id="fourthAnketaForm" class="space-y-6">
+            {{ form.hidden_tag() }}
+
+            <div class="neu-raised p-5 rounded-2xl">
+                <div class="p-3 bg-yellow-50 dark:bg-yellow-900/20 rounded-xl border-l-4 border-yellow-500 text-sm text-yellow-800 dark:text-yellow-200 mb-4">
+                    Сценарий проведения вечернего огонька для самых маленьких ребят-зубрят
+                </div>
+
+                <label for="essay" class="block text-sm font-medium text-gray-600 dark:text-gray-300 mb-2">
+                    Ответ *
+                </label>
+                {{ form.essay(class="w-full px-4 py-3 rounded-xl text-sm text-gray-700 dark:text-gray-200 placeholder-gray-400 neu-inset bg-transparent focus:outline-none focus:ring-2 focus:ring-orange-500", rows="12", placeholder="ТЕКСТ", maxlength="5000") }}
+                <div class="text-xs text-gray-500 mt-1">
+                    <span id="charCount">0</span> / 5000 символов (минимум 10)
+                </div>
+                <div id="lengthError" class="hidden text-red-500 text-sm mt-2 flex items-center gap-1">
+                    <span class="iconify" data-icon="lucide:alert-triangle"></span>
+                    Превышен лимит в 5000 символов. Сократите текст.
+                </div>
+                <div id="emojiError" class="hidden text-red-500 text-sm mt-2 flex items-center gap-1">
+                    <span class="iconify" data-icon="lucide:alert-triangle"></span>
+                    Текст содержит эмодзи. Пожалуйста, удалите их.
+                </div>
+                {% if form.essay.errors %}
+                <div class="text-red-500 text-sm mt-2">
+                    {% for error in form.essay.errors %}
+                    <p>{{ error }}</p>
+                    {% endfor %}
+                </div>
+                {% endif %}
+            </div>
+
+            <button type="submit" class="w-full py-3 px-6 rounded-xl text-sm font-medium text-white bg-gradient-to-br from-orange-500 to-orange-600 shadow-lg hover:shadow-xl transition neu-btn disabled:opacity-50 disabled:cursor-not-allowed">
+                <span class="iconify inline-block mr-2" data-icon="lucide:send"></span> Отправить сочинение
+            </button>
+        </form>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const token = '{{ token }}';
+    const essayField = document.getElementById('essay');
+    const charCount = document.getElementById('charCount');
+    const lengthErrorDiv = document.getElementById('lengthError');
+    const emojiErrorDiv = document.getElementById('emojiError');
+
+    function containsEmoji(str) {
+        for (let ch of str) {
+            if (ch.codePointAt(0) > 0xFFFF) return true;
+        }
+        return false;
+    }
+
+    function updateCounter() {
+        const length = essayField.value.length;
+        charCount.textContent = length;
+
+        if (length < 10) {
+            charCount.className = 'text-red-500';
+        } else if (length > 5000) {
+            charCount.className = 'text-red-500';
+            lengthErrorDiv.classList.remove('hidden');
+        } else if (length > 4800) {
+            charCount.className = 'text-yellow-500';
+            lengthErrorDiv.classList.add('hidden');
+        } else {
+            charCount.className = 'text-green-500';
+            lengthErrorDiv.classList.add('hidden');
+        }
+
+        emojiErrorDiv.classList.toggle('hidden', !containsEmoji(essayField.value));
+    }
+
+    essayField.addEventListener('input', updateCounter);
+    updateCounter();
+
+    document.getElementById('fourthAnketaForm').addEventListener('submit', function(e) {
+        e.preventDefault();
+
+        if (essayField.value.length > 5000) {
+            showErrorMessage('Сценарий не должен превышать 5000 символов. Пожалуйста, сократите текст.');
+            lengthErrorDiv.classList.remove('hidden');
+            essayField.focus();
+            return;
+        }
+
+        if (containsEmoji(essayField.value)) {
+            showErrorMessage('Текст содержит эмодзи. Пожалуйста, удалите их перед отправкой.');
+            emojiErrorDiv.classList.remove('hidden');
+            essayField.focus();
+            return;
+        }
+
+        const submitBtn = this.querySelector('button[type="submit"]');
+        const originalHTML = submitBtn.innerHTML;
+        submitBtn.innerHTML = '<span class="iconify animate-spin mr-1" data-icon="lucide:loader-2"></span> Отправка...';
+        submitBtn.disabled = true;
+
+        const formData = new FormData(this);
+        const jsonData = {};
+        for (let [key, value] of formData.entries()) {
+            if (key === 'csrf_token') continue;
+            jsonData[key] = value;
+        }
+        jsonData['one_time_token'] = token;
+
+        const csrfToken = document.querySelector('meta[name="csrf-token"]').getAttribute('content');
+        fetch('/api/fourth-anketa?token=' + encodeURIComponent(token), {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': csrfToken
+            },
+            body: JSON.stringify(jsonData)
+        })
+        .then(response => {
+            if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
+            return response.json();
+        })
+        .then(data => {
+            if (data.success) {
+                showSuccessMessage();
+                setTimeout(() => window.location.href = data.redirect || '/profile', 2000);
+            } else {
+                throw new Error(data.message || 'Неизвестная ошибка');
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            showErrorMessage(error.message || 'Ошибка при отправке задания');
+            submitBtn.innerHTML = originalHTML;
+            submitBtn.disabled = false;
+        });
+    });
+
+    let formSubmitted = false;
+    window.addEventListener('beforeunload', function(e) {
+        if (!formSubmitted) {
+            e.preventDefault();
+            e.returnValue = 'Вы не завершили задание. Все данные будут потеряны.';
+        }
+    });
+    document.getElementById('fourthAnketaForm').addEventListener('submit', function() {
+        formSubmitted = true;
+    });
+});
+
+function showSuccessMessage() {
+    const container = document.querySelector('.auth-body');
+    if (container) {
+        container.innerHTML = `
+            <div class="text-center py-12">
+                <div class="flex flex-col items-center">
+                    <span class="iconify text-6xl text-green-500 mb-4" data-icon="lucide:check-circle"></span>
+                    <h3 class="text-xl font-semibold text-green-600 dark:text-green-400">Задание успешно отправлено!</h3>
+                    <p class="text-gray-500 dark:text-gray-400 mt-2">Спасибо! Вы будете перенаправлены в личный кабинет.</p>
+                    <div class="mt-4 w-full max-w-xs h-1.5 rounded-full neu-inset overflow-hidden">
+                        <div class="h-full bg-gradient-to-r from-green-400 to-green-600 animate-pulse" style="width: 100%"></div>
+                    </div>
+                    <a href="/profile" class="mt-6 inline-block neu-btn px-6 py-3 rounded-xl text-white bg-gradient-to-br from-green-500 to-green-600">Перейти в профиль сейчас</a>
+                </div>
+            </div>`;
+    }
+}
+
+function showErrorMessage(message) {
+    const existingAlerts = document.querySelectorAll('.alert-error');
+    existingAlerts.forEach(alert => alert.remove());
+
+    const alertDiv = document.createElement('div');
+    alertDiv.className = 'alert-error p-4 bg-red-50 dark:bg-red-900/20 rounded-xl border-l-4 border-red-500 text-red-600 dark:text-red-400 mb-4';
+    alertDiv.innerHTML = `<h5 class="font-semibold flex items-center gap-2"><span class="iconify" data-icon="lucide:alert-circle"></span> Ошибка!</h5><p class="mt-1">${escapeHtml(message)}</p>`;
+
+    const container = document.querySelector('.neu-raised.p-6');
+    if (container) {
+        container.insertBefore(alertDiv, container.firstChild);
+        alertDiv.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+}
+
+function escapeHtml(str) {
+    if (!str) return '';
+    return str.replace(/[&<>]/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;'}[m]));
+}
+</script>
+{% endblock %}

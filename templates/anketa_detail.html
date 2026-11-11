@@ -1,0 +1,1163 @@
+{% extends "base.html" %}
+
+{% block title %}Анкета #{{ response.id }}{% endblock %}
+
+{% block content %}
+<div class="admin-anketa-page">
+<div class="container-fluid py-4">
+    <div class="row">
+        <div class="col-12">
+            <nav aria-label="breadcrumb" class="mb-4">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a href="{{ url_for('admin.admin_dashboard') }}">Админка</a></li>
+                    <li class="breadcrumb-item"><a href="{{ url_for('admin.anketas_list') }}">Анкеты</a></li>
+                    <li class="breadcrumb-item active">Анкета #{{ response.id }}</li>
+                </ol>
+            </nav>
+            {% if response.user.admin_rating or response.user.admin_comment %}
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="admin-card
+            {% if response.user.admin_rating == 1 %}border-danger bg-danger bg-opacity-10{% endif %}
+            {% if response.user.admin_rating == 2 %}border-warning bg-warning bg-opacity-10{% endif %}
+            {% if response.user.admin_rating == 3 %}border-info bg-info bg-opacity-10{% endif %}
+            {% if response.user.admin_rating == 4 %}border-success bg-success bg-opacity-10{% endif %}
+            {% if response.user.admin_rating == 5 %}border-success bg-success bg-opacity-25{% endif %}
+        ">
+            <div class="admin-card-body">
+                <div class="d-flex justify-content-between align-items-start">
+                    <div>
+                        <h5 class="mb-1">
+                            <i class="fas fa-user-check"></i> Оценка администратора
+                        </h5>
+                        {% if response.user.admin_rating %}
+                        <div class="mt-2">
+                            <span class="fw-bold">Оценка:</span>
+                            <span class="badge
+                                {% if response.user.admin_rating == 1 %}bg-danger{% endif %}
+                                {% if response.user.admin_rating == 2 %}bg-warning{% endif %}
+                                {% if response.user.admin_rating == 3 %}bg-info{% endif %}
+                                {% if response.user.admin_rating == 4 %}bg-success{% endif %}
+                                {% if response.user.admin_rating == 5 %}bg-success{% endif %}
+                            ">{{ response.user.admin_rating }} / 5</span>
+                        </div>
+                        {% endif %}
+                        {% if response.user.admin_comment %}
+                        <div class="mt-2">
+                            <span class="fw-bold">Комментарий:</span>
+                            <p class="mt-1 mb-0">{{ response.user.admin_comment|nl2br }}</p>
+                        </div>
+                        {% endif %}
+                    </div>
+                    <a href="{{ url_for('admin.user_detail', user_id=response.user.id) }}" class="btn btn-sm btn-outline-secondary">
+                        <i class="fas fa-edit"></i> Редактировать
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h1 class="page-title">
+                    <i class="fas fa-clipboard-check"></i> Анкета #{{ response.id }}
+                </h1>
+                <div class="admin-actions">
+                    <button class="btn btn-outline-secondary neu-btn neu-inset" onclick="history.back()">
+                        <i class="fas fa-arrow-left"></i> Назад
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- Информация о пользователе -->
+        <div class="col-lg-4 mb-4">
+            <div class="admin-card">
+                <div class="admin-card-header">
+                    <h3><i class="fas fa-user"></i> Информация о пользователе</h3>
+                </div>
+                <div class="admin-card-body">
+                    <div class="user-info">
+                        <div class="info-item">
+                            <label>Имя:</label>
+                            <span>{{ response.user.first_name }} {{ response.user.last_name }}</span>
+                        </div>
+                        <div class="info-item">
+                            <label>Username:</label>
+                            <span>@{{ response.user.username }}</span>
+                        </div>
+<!--                        <div class="info-item">-->
+<!--                            <label>UID:</label>-->
+<!--                            <span class="uid-value">{{ response.user.id }}</span>-->
+<!--                        </div>-->
+                        <div class="info-item">
+                            <label>Город:</label>
+                            <span>{{ response.user.city }}</span>
+                        </div>
+                        <div class="info-item">
+                            <label>Дата регистрации:</label>
+                            <span>{{ response.user.created_at.strftime('%d.%m.%Y %H:%M') }}</span>
+                        </div>
+                        <div class="info-item">
+                            <label>Дата заполнения:</label>
+                            <span>{{ response.submitted_at.strftime('%d.%m.%Y %H:%M') }}</span>
+                        </div>
+                        <div class="info-item">
+                            <label>Статус анкет:</label>
+                            <span>
+                                {% if response.user.anketa_completed %}
+                                <span class="badge bg-success">Основная заполнена</span>
+                                {% else %}
+                                <span class="badge bg-warning">Основная не заполнена</span>
+                                {% endif %}
+                                {% if response.user.second_anketa_completed %}
+                                <span class="badge bg-success mt-1">2 анкета заполнена</span>
+                                {% else %}
+                                <span class="badge bg-warning mt-1">2 анкета не заполнена</span>
+                                {% endif %}
+                                {% if response.user.third_anketa_completed %}
+                                <span class="badge bg-success mt-1">3 анкета заполнена</span>
+                                {% else %}
+                                <span class="badge bg-warning mt-1">3 анкета не заполнена</span>
+                                {% endif %}
+                                {% if response.user.fourth_anketa_completed %}
+                                <span class="badge bg-success mt-1">4 анкета заполнена</span>
+                                {% else %}
+                                <span class="badge bg-warning mt-1">4 анкета не заполнена</span>
+                                {% endif %}
+                            </span>
+                        </div>
+                    </div>
+
+                    <div class="user-actions mt-3">
+                        <a href="{{ url_for('admin.user_detail', user_id=response.user.id) }}"
+                           class="btn btn-primary w-100 neu-btn neu-raised-sm">
+                            <i class="fas fa-user-edit"></i> Перейти к профилю
+                        </a>
+
+                        {% if response.user.telegram_linked %}
+                        <button class="btn btn-outline-info w-100 mt-2 neu-btn" onclick="sendTelegramMessage({{ response.user.id }})">
+                            <i class="fab fa-telegram"></i> Написать в Telegram
+                        </button>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            <!-- Баллы второй анкеты -->
+            {% if response.user.second_anketa_completed %}
+            <div class="admin-card">
+                <div class="admin-card-header">
+                    <h3><i class="fas fa-star"></i> Оценки второй анкеты</h3>
+                </div>
+                <div class="admin-card-body">
+                    {% set second_response = response.user.second_anketa_responses|sort(attribute='submitted_at', reverse=true)|first %}
+                    {% if second_response %}
+                        {% if second_response.status == 'evaluated' %}
+                            <div class="score-summary">
+                                <h5>Общий балл: <span class="total-score text-primary">{{ second_response.ball_1 + second_response.ball_2 + second_response.ball_3 }}/15</span></h5>
+                                <div class="row text-center mt-3">
+                                    <div class="col-6 mb-3">
+                                        <div class="fw-bold text-primary">{{ second_response.ball_1 }}/5</div>
+                                        <small class="text-muted">Вопрос 1</small>
+                                    </div>
+                                    <div class="col-6 mb-3">
+                                        <div class="fw-bold text-primary">{{ second_response.ball_2 }}/5</div>
+                                        <small class="text-muted">Вопрос 2</small>
+                                    </div>
+                                    <div class="col-6">
+                                        <div class="fw-bold text-primary">{{ second_response.ball_3 }}/5</div>
+                                        <small class="text-muted">Вопрос 3</small>
+                                    </div>
+
+                                </div>
+                                {% if second_response.evaluated_at %}
+                                <div class="mt-3 text-center">
+                                    <small class="text-muted">Оценено: {{ second_response.evaluated_at.strftime('%d.%m.%Y %H:%M') }}</small>
+                                </div>
+                                {% endif %}
+                            </div>
+                        {% else %}
+                            <div class="text-center py-3">
+                                <i class="fas fa-clock text-warning fa-2x mb-2"></i>
+                                <p class="text-muted">Вторая анкета ожидает оценки</p>
+                            </div>
+                        {% endif %}
+                    {% else %}
+                        <div class="text-center py-3">
+                            <i class="fas fa-exclamation-triangle text-warning fa-2x mb-2"></i>
+                            <p class="text-muted">Данные второй анкеты не найдены</p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- Баллы третьей анкеты -->
+            {% if response.user.third_anketa_completed %}
+            <div class="admin-card">
+                <div class="admin-card-header">
+                    <h3><i class="fas fa-star"></i> Оценки третьей анкеты</h3>
+                </div>
+                <div class="admin-card-body">
+                    {% set third_response = response.user.third_anketa_responses|sort(attribute='submitted_at', reverse=true)|first %}
+                    {% if third_response %}
+                        {% if third_response.status == 'evaluated' %}
+                            <div class="score-summary">
+                                <h5>Общий балл: <span class="total-score text-primary">{{ third_response.ball_1 }}/5</span></h5>
+                                <div class="row text-center mt-3">
+                                    <div class="col-6 mb-3">
+                                        <div class="fw-bold text-primary">{{ third_response.ball_1 }}/5</div>
+                                        <small class="text-muted">Игровой проект</small>
+                                    </div>
+
+                                </div>
+                                {% if third_response.evaluated_at %}
+                                <div class="mt-3 text-center">
+                                    <small class="text-muted">Оценено: {{ third_response.evaluated_at.strftime('%d.%m.%Y %H:%M') }}</small>
+                                </div>
+                                {% endif %}
+                            </div>
+                        {% else %}
+                            <div class="text-center py-3">
+                                <i class="fas fa-clock text-warning fa-2x mb-2"></i>
+                                <p class="text-muted">Второе задание ожидает оценки</p>
+                            </div>
+                        {% endif %}
+                    {% else %}
+                        <div class="text-center py-3">
+                            <i class="fas fa-exclamation-triangle text-warning fa-2x mb-2"></i>
+                            <p class="text-muted">Данные второго задания не найдены</p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- Баллы четвертой анкеты -->
+            {% if response.user.fourth_anketa_completed %}
+            <div class="admin-card">
+                <div class="admin-card-header">
+                    <h3><i class="fas fa-star"></i> Оценки финального задания</h3>
+                </div>
+                <div class="admin-card-body">
+                    {% set fourth_response = response.user.fourth_anketa_responses|sort(attribute='submitted_at', reverse=true)|first %}
+                    {% if fourth_response %}
+                        {% if fourth_response.status == 'evaluated' %}
+                            <div class="score-summary">
+                                <h5>Общий балл: <span class="total-score text-primary">{{ fourth_response.ball_1 + fourth_response.ball_2 + fourth_response.ball_3 + fourth_response.ball_4 }}/20</span></h5>
+                                <div class="row text-center mt-3">
+                                    <div class="col-6 mb-3">
+                                        <div class="fw-bold text-primary">{{ fourth_response.ball_1 }}/5</div>
+                                        <small class="text-muted">Критерий 1</small>
+                                    </div>
+                                    <div class="col-6 mb-3">
+                                        <div class="fw-bold text-primary">{{ fourth_response.ball_2 }}/5</div>
+                                        <small class="text-muted">Критерий 2</small>
+                                    </div>
+                                    <div class="col-6">
+                                        <div class="fw-bold text-primary">{{ fourth_response.ball_3 }}/5</div>
+                                        <small class="text-muted">Критерий 3</small>
+                                    </div>
+                                    <div class="col-6">
+                                        <div class="fw-bold text-primary">{{ fourth_response.ball_4 }}/5</div>
+                                        <small class="text-muted">Критерий 4</small>
+                                    </div>
+                                </div>
+                                {% if fourth_response.evaluated_at %}
+                                <div class="mt-3 text-center">
+                                    <small class="text-muted">Оценено: {{ fourth_response.evaluated_at.strftime('%d.%m.%Y %H:%M') }}</small>
+                                </div>
+                                {% endif %}
+                            </div>
+                        {% else %}
+                            <div class="text-center py-3">
+                                <i class="fas fa-clock text-warning fa-2x mb-2"></i>
+                                <p class="text-muted">Сочинение ожидает оценки</p>
+                            </div>
+                        {% endif %}
+                    {% else %}
+                        <div class="text-center py-3">
+                            <i class="fas fa-exclamation-triangle text-warning fa-2x mb-2"></i>
+                            <p class="text-muted">Данные сочинения анкеты не найдены</p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- Управление статусом -->
+           <!-- Управление статусом -->
+<div class="admin-card">
+    <div class="admin-card-header">
+        <h3><i class="fas fa-tasks"></i> Управление статусом</h3>
+    </div>
+    <div class="admin-card-body">
+        <form id="statusForm" data-anketa-id="{{ response.id }}">
+            <!-- ДОБАВЛЕНО: скрытое поле с anketa_id -->
+            <input type="hidden" name="anketa_id" value="{{ response.id }}">
+
+            <div class="form-group">
+                <label class="form-label fw-bold">Статус заявки</label>
+                <select class="form-select neu-inset neu-focus" name="status" id="statusSelect">
+                    <option value="sent" {% if response.status == 'sent' %}selected{% endif %}>Отправлена</option>
+                    <option value="under_review" {% if response.status == 'under_review' %}selected{% endif %}>На рассмотрении</option>
+                    <option value="stage1_passed" {% if response.status == 'stage1_passed' %}selected{% endif %}>Пройден 1 этап</option>
+                    <option value="stage2_passed" {% if response.status == 'stage2_passed' %}selected{% endif %}>Пройден 2 этап</option>
+                    <option value="stage3_passed" {% if response.status == 'stage3_passed' %}selected{% endif %}>Пройден 3 этап</option>
+                    <option value="stage4_passed" {% if response.status == 'stage4_passed' %}selected{% endif %}>Пройден 4 этап</option>
+                    <option value="approved" {% if response.status == 'approved' %}selected{% endif %}>Одобрена</option>
+                    <option value="rejected" {% if response.status == 'rejected' %}selected{% endif %}>Отказано</option>
+                </select>
+            </div>
+
+            <div class="form-group mt-3" id="rejectionReason" style="display: {% if response.status == 'rejected' %}block{% else %}none{% endif %};">
+                <label class="form-label fw-bold">Причина отказа</label>
+                <textarea class="form-control neu-inset neu-focus" name="rejection_reason" rows="3" placeholder="Укажите причину отказа...">{{ response.rejection_reason or '' }}</textarea>
+            </div>
+
+            <button type="submit" class="btn btn-primary mt-3 neu-btn neu-raised-sm">
+                <i class="fas fa-save"></i> Сохранить статус
+            </button>
+        </form>
+    </div>
+</div>
+
+            <!-- Оценка второй анкеты -->
+            {% if response.user.second_anketa_completed %}
+            {% set second_response = response.user.second_anketa_responses|sort(attribute='submitted_at', reverse=true)|first %}
+            {% if second_response %}
+            <div class="admin-card">
+                <div class="admin-card-header">
+                    <h3><i class="fas fa-edit"></i> Оценка второй анкеты</h3>
+                </div>
+                <div class="admin-card-body">
+                    <form id="secondAnketaScoresForm">
+                        <input type="hidden" name="anketa_id" value="{{ second_response.id }}">
+
+                        <div class="form-group mb-3">
+                            <label class="form-label fw-bold">Вопрос 1: Характеристика</label>
+                            <select class="form-select neu-inset neu-focus" name="ball_1">
+                                <option value="0" {% if second_response.ball_1 == 0 %}selected{% endif %}>Не оценено</option>
+                                <option value="1" {% if second_response.ball_1 == 1 %}selected{% endif %}>1 балл</option>
+                                <option value="2" {% if second_response.ball_1 == 2 %}selected{% endif %}>2 балла</option>
+                                <option value="3" {% if second_response.ball_1 == 3 %}selected{% endif %}>3 балла</option>
+                                <option value="4" {% if second_response.ball_1 == 4 %}selected{% endif %}>4 балла</option>
+                                <option value="5" {% if second_response.ball_1 == 5 %}selected{% endif %}>5 баллов</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group mb-3">
+                            <label class="form-label fw-bold">Вопрос 2: Победы/достижения</label>
+                            <select class="form-select neu-inset neu-focus" name="ball_2">
+                                <option value="0" {% if second_response.ball_2 == 0 %}selected{% endif %}>Не оценено</option>
+                                <option value="1" {% if second_response.ball_2 == 1 %}selected{% endif %}>1 балл</option>
+                                <option value="2" {% if second_response.ball_2 == 2 %}selected{% endif %}>2 балла</option>
+                                <option value="3" {% if second_response.ball_2 == 3 %}selected{% endif %}>3 балла</option>
+                                <option value="4" {% if second_response.ball_2 == 4 %}selected{% endif %}>4 балла</option>
+                                <option value="5" {% if second_response.ball_2 == 5 %}selected{% endif %}>5 баллов</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group mb-3">
+                            <label class="form-label fw-bold">Вопрос 3: Волонтёрская деятельность</label>
+                            <select class="form-select neu-inset neu-focus" name="ball_3">
+                                <option value="0" {% if second_response.ball_3 == 0 %}selected{% endif %}>Не оценено</option>
+                                <option value="1" {% if second_response.ball_3 == 1 %}selected{% endif %}>1 балл</option>
+                                <option value="2" {% if second_response.ball_3 == 2 %}selected{% endif %}>2 балла</option>
+                                <option value="3" {% if second_response.ball_3 == 3 %}selected{% endif %}>3 балла</option>
+                                <option value="4" {% if second_response.ball_3 == 4 %}selected{% endif %}>4 балла</option>
+                                <option value="5" {% if second_response.ball_3 == 5 %}selected{% endif %}>5 баллов</option>
+                            </select>
+                        </div>
+
+
+                        <button type="submit" class="btn btn-success w-100 neu-btn neu-raised-sm">
+                            <i class="fas fa-save"></i> Сохранить оценки
+                        </button>
+                    </form>
+                </div>
+            </div>
+            {% endif %}
+            {% endif %}
+
+            <!-- Оценка третьей анкеты -->
+            {% if response.user.third_anketa_completed %}
+            {% set third_response = response.user.third_anketa_responses|sort(attribute='submitted_at', reverse=true)|first %}
+            {% if third_response %}
+            <div class="admin-card">
+                <div class="admin-card-header">
+                    <h3><i class="fas fa-edit"></i> Оценка третьей анкеты</h3>
+                </div>
+                <div class="admin-card-body">
+                    <form id="thirdAnketaScoresForm">
+                        <input type="hidden" name="anketa_id" value="{{ third_response.id }}">
+
+                        <div class="form-group mb-3">
+                            <label class="form-label fw-bold">Вопрос 1: Навыки и умения</label>
+                            <select class="form-select neu-inset neu-focus" name="ball_1">
+                                <option value="0" {% if third_response.ball_1 == 0 %}selected{% endif %}>Не оценено</option>
+                                <option value="1" {% if third_response.ball_1 == 1 %}selected{% endif %}>1 балл</option>
+                                <option value="2" {% if third_response.ball_1 == 2 %}selected{% endif %}>2 балла</option>
+                                <option value="3" {% if third_response.ball_1 == 3 %}selected{% endif %}>3 балла</option>
+                                <option value="4" {% if third_response.ball_1 == 4 %}selected{% endif %}>4 балла</option>
+                                <option value="5" {% if third_response.ball_1 == 5 %}selected{% endif %}>5 баллов</option>
+                            </select>
+                        </div>
+
+<!--                        <div class="form-group mb-3">-->
+<!--                            <label class="form-label fw-bold">Вопрос 2: Развитие в отряде</label>-->
+<!--                            <select class="form-select neu-inset neu-focus" name="ball_2">-->
+<!--                                <option value="0" {% if third_response.ball_2 == 0 %}selected{% endif %}>Не оценено</option>-->
+<!--                                <option value="1" {% if third_response.ball_2 == 1 %}selected{% endif %}>1 балл</option>-->
+<!--                                <option value="2" {% if third_response.ball_2 == 2 %}selected{% endif %}>2 балла</option>-->
+<!--                                <option value="3" {% if third_response.ball_2 == 3 %}selected{% endif %}>3 балла</option>-->
+<!--                                <option value="4" {% if third_response.ball_2 == 4 %}selected{% endif %}>4 балла</option>-->
+<!--                                <option value="5" {% if third_response.ball_2 == 5 %}selected{% endif %}>5 баллов</option>-->
+<!--                            </select>-->
+<!--                        </div>-->
+
+<!--                        <div class="form-group mb-3">-->
+<!--                            <label class="form-label fw-bold">Вопрос 3: Решение конфликтов</label>-->
+<!--                            <select class="form-select neu-inset neu-focus" name="ball_3">-->
+<!--                                <option value="0" {% if third_response.ball_3 == 0 %}selected{% endif %}>Не оценено</option>-->
+<!--                                <option value="1" {% if third_response.ball_3 == 1 %}selected{% endif %}>1 балл</option>-->
+<!--                                <option value="2" {% if third_response.ball_3 == 2 %}selected{% endif %}>2 балла</option>-->
+<!--                                <option value="3" {% if third_response.ball_3 == 3 %}selected{% endif %}>3 балла</option>-->
+<!--                                <option value="4" {% if third_response.ball_3 == 4 %}selected{% endif %}>4 балла</option>-->
+<!--                                <option value="5" {% if third_response.ball_3 == 5 %}selected{% endif %}>5 баллов</option>-->
+<!--                            </select>-->
+<!--                        </div>-->
+
+<!--                        <div class="form-group mb-3">-->
+<!--                            <label class="form-label fw-bold">Вопрос 4: Понимание ценностей</label>-->
+<!--                            <select class="form-select neu-inset neu-focus" name="ball_4">-->
+<!--                                <option value="0" {% if third_response.ball_4 == 0 %}selected{% endif %}>Не оценено</option>-->
+<!--                                <option value="1" {% if third_response.ball_4 == 1 %}selected{% endif %}>1 балл</option>-->
+<!--                                <option value="2" {% if third_response.ball_4 == 2 %}selected{% endif %}>2 балла</option>-->
+<!--                                <option value="3" {% if third_response.ball_4 == 3 %}selected{% endif %}>3 балла</option>-->
+<!--                                <option value="4" {% if third_response.ball_4 == 4 %}selected{% endif %}>4 балла</option>-->
+<!--                                <option value="5" {% if third_response.ball_4 == 5 %}selected{% endif %}>5 баллов</option>-->
+<!--                            </select>-->
+<!--                        </div>-->
+
+                        <button type="submit" class="btn btn-success w-100 neu-btn neu-raised-sm">
+                            <i class="fas fa-save"></i> Сохранить оценки
+                        </button>
+                    </form>
+                </div>
+            </div>
+            {% endif %}
+            {% endif %}
+
+            <!-- Оценка четвертой анкеты -->
+            {% if response.user.fourth_anketa_completed %}
+            {% set fourth_response = response.user.fourth_anketa_responses|sort(attribute='submitted_at', reverse=true)|first %}
+            {% if fourth_response %}
+            <div class="admin-card">
+                <div class="admin-card-header">
+                    <h3><i class="fas fa-edit"></i> Оценка четвертой анкеты</h3>
+                </div>
+                <div class="admin-card-body">
+                    <form id="fourthAnketaScoresForm">
+                        <input type="hidden" name="anketa_id" value="{{ fourth_response.id }}">
+
+                        <div class="form-group mb-3">
+                            <label class="form-label fw-bold">Критерий 1: Глубина мысли и оригинальность</label>
+                            <select class="form-select neu-inset neu-focus" name="ball_1">
+                                <option value="0" {% if fourth_response.ball_1 == 0 %}selected{% endif %}>Не оценено</option>
+                                <option value="1" {% if fourth_response.ball_1 == 1 %}selected{% endif %}>1 балл</option>
+                                <option value="2" {% if fourth_response.ball_1 == 2 %}selected{% endif %}>2 балла</option>
+                                <option value="3" {% if fourth_response.ball_1 == 3 %}selected{% endif %}>3 балла</option>
+                                <option value="4" {% if fourth_response.ball_1 == 4 %}selected{% endif %}>4 балла</option>
+                                <option value="5" {% if fourth_response.ball_1 == 5 %}selected{% endif %}>5 баллов</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group mb-3">
+                            <label class="form-label fw-bold">Критерий 2: Логика и структура изложения</label>
+                            <select class="form-select neu-inset neu-focus" name="ball_2">
+                                <option value="0" {% if fourth_response.ball_2 == 0 %}selected{% endif %}>Не оценено</option>
+                                <option value="1" {% if fourth_response.ball_2 == 1 %}selected{% endif %}>1 балл</option>
+                                <option value="2" {% if fourth_response.ball_2 == 2 %}selected{% endif %}>2 балла</option>
+                                <option value="3" {% if fourth_response.ball_2 == 3 %}selected{% endif %}>3 балла</option>
+                                <option value="4" {% if fourth_response.ball_2 == 4 %}selected{% endif %}>4 балла</option>
+                                <option value="5" {% if fourth_response.ball_2 == 5 %}selected{% endif %}>5 баллов</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group mb-3">
+                            <label class="form-label fw-bold">Критерий 3: Грамотность и стиль</label>
+                            <select class="form-select neu-inset neu-focus" name="ball_3">
+                                <option value="0" {% if fourth_response.ball_3 == 0 %}selected{% endif %}>Не оценено</option>
+                                <option value="1" {% if fourth_response.ball_3 == 1 %}selected{% endif %}>1 балл</option>
+                                <option value="2" {% if fourth_response.ball_3 == 2 %}selected{% endif %}>2 балла</option>
+                                <option value="3" {% if fourth_response.ball_3 == 3 %}selected{% endif %}>3 балла</option>
+                                <option value="4" {% if fourth_response.ball_3 == 4 %}selected{% endif %}>4 балла</option>
+                                <option value="5" {% if fourth_response.ball_3 == 5 %}selected{% endif %}>5 баллов</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group mb-3">
+                            <label class="form-label fw-bold">Критерий 4: Эмоциональность и убедительность</label>
+                            <select class="form-select neu-inset neu-focus" name="ball_4">
+                                <option value="0" {% if fourth_response.ball_4 == 0 %}selected{% endif %}>Не оценено</option>
+                                <option value="1" {% if fourth_response.ball_4 == 1 %}selected{% endif %}>1 балл</option>
+                                <option value="2" {% if fourth_response.ball_4 == 2 %}selected{% endif %}>2 балла</option>
+                                <option value="3" {% if fourth_response.ball_4 == 3 %}selected{% endif %}>3 балла</option>
+                                <option value="4" {% if fourth_response.ball_4 == 4 %}selected{% endif %}>4 балла</option>
+                                <option value="5" {% if fourth_response.ball_4 == 5 %}selected{% endif %}>5 баллов</option>
+                            </select>
+                        </div>
+
+                        <button type="submit" class="btn btn-success w-100 neu-btn neu-raised-sm">
+                            <i class="fas fa-save"></i> Сохранить оценки
+                        </button>
+                    </form>
+                </div>
+            </div>
+            {% endif %}
+            {% endif %}
+        </div>
+
+        <!-- Данные анкеты -->
+        <div class="col-lg-8 mb-4">
+            <div class="admin-card">
+                <div class="admin-card-header d-flex justify-content-between align-items-center">
+                    <h3><i class="fas fa-clipboard-list"></i> Данные анкеты</h3>
+                    <button class="btn btn-danger btn-sm neu-btn neu-raised-sm" onclick="deleteAnketa({{ response.id }})">
+                        <i class="fas fa-trash"></i> Удалить анкету
+                    </button>
+                </div>
+                <div class="admin-card-body">
+                    {% if response.response_data %}
+                    <div class="anketa-details-content">
+    {% set anketa_data = response.response_data|from_json %}
+
+    <div class="row mb-4">
+        <div class="col-md-6">
+            <div class="info-card p-3 border rounded">
+                <h6 class="text-primary"><i class="fas fa-user"></i> Личные данные</h6>
+                <p><strong>Имя:</strong> {{ anketa_data.first_name|default('—') }} {{ anketa_data.last_name|default('—') }}</p>
+                <p><strong>Город/Область:</strong> {{ anketa_data.city|default('—') }}</p>
+                <p><strong>Дата рождения:</strong> {{ anketa_data.birth_date|default('—') }} ({{ anketa_data.full_years|default('—') }} лет)</p>
+                <p><strong>Telegram:</strong> {{ anketa_data.telegram_nick|default('—') }}</p>
+                <p><strong>Телефон:</strong> {{ anketa_data.phone|default('—') }}</p>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="info-card p-3 border rounded">
+                <h6 class="text-primary"><i class="fas fa-graduation-cap"></i> Образование</h6>
+                <p><strong>Место обучения:</strong> {{ anketa_data.education_place|default('—') }}</p>
+                <p><strong>Класс (закончил):</strong> {{ anketa_data.finished_class|default('—') }}</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="row mb-4">
+        <div class="col-md-6">
+            <div class="info-card p-3 border rounded">
+                <h6 class="text-primary"><i class="fas fa-users"></i> Родители</h6>
+                <p><strong>ФИО родителя:</strong> {{ anketa_data.parent_name|default('—') }}</p>
+                <p><strong>Телефон родителя:</strong> {{ anketa_data.parent_phone|default('—') }}</p>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="info-card p-3 border rounded">
+                <h6 class="text-primary"><i class="fas fa-calendar-alt"></i> Опыт в "Зубрёнке"</h6>
+                <p><strong>Был ранее:</strong> {{ 'Да' if anketa_data.was_in_zubrenok == 'yes' else 'Нет' }}</p>
+                {% if anketa_data.was_in_zubrenok == 'yes' %}
+                    <p><strong>Количество раз:</strong> {{ anketa_data.zubrenok_visits|default('—') }}</p>
+                    <p><strong>На каких сменах:</strong> {{ anketa_data.previous_shifts|default('—') }}</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <div class="mb-4">
+        <div class="info-card p-3 border rounded">
+            <h6 class="text-primary"><i class="fas fa-calendar-week"></i> Смены</h6>
+            {% set shifts_map = {'1':'1 смена','2':'2 смена','3':'3 смена','4':'4 смена','5':'5 смена'} %}
+            {% set available = anketa_data.available_shifts if anketa_data.available_shifts is iterable else [] %}
+            {% set desired = anketa_data.desired_shifts if anketa_data.desired_shifts is iterable else [] %}
+            {% set second = anketa_data.second_time_shifts if anketa_data.second_time_shifts is iterable else [] %}
+            {% set desired_str = desired|map('string')|list %}
+            {% set second_str = second|map('string')|list %}
+
+            <p><strong>Доступные смены:</strong></p>
+            <div>
+                {% if available %}
+                    {% for shift in available %}
+                        {% set shift_str = shift|string %}
+                        {% if shift_str in desired_str %}
+                            <span class="badge bg-success me-2 mb-2" style="font-size:0.9rem;">{{ shifts_map[shift_str] }} (основная)</span>
+                        {% elif shift_str in second_str %}
+                            <span class="badge bg-primary me-2 mb-2" style="font-size:0.9rem;">{{ shifts_map[shift_str] }} (второй раз)</span>
+                        {% else %}
+                            <span class="badge bg-secondary me-2 mb-2" style="font-size:0.9rem;">{{ shifts_map[shift_str] }}</span>
+                        {% endif %}
+                    {% endfor %}
+                {% else %}
+                    <span class="text-muted">Не указаны</span>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <div class="mb-4">
+        <div class="info-card p-3 border rounded">
+            <h6 class="text-primary"><i class="fas fa-star"></i> Рекомендации</h6>
+            <p>{{ anketa_data.recommenders|default('—') }}</p>
+        </div>
+    </div>
+</div>
+
+<!-- Данные второй анкеты -->
+{% if response.user.second_anketa_completed %}
+    {% set second_response = response.user.second_anketa_responses|sort(attribute='submitted_at', reverse=true)|first %}
+    {% if second_response %}
+        <div class="mt-5">
+            <h4 class="border-bottom pb-2 mb-4">
+                <i class="fas fa-clipboard-list text-primary"></i> Данные второй анкеты
+            </h4>
+
+            <div class="anketa-details-content">
+                {% set second_anketa_data = second_response.response_data|from_json %}
+
+                {# Проверяем, новая ли это анкета (есть characteristic_url) #}
+                {% if second_anketa_data.characteristic_url is defined %}
+                    {# Новая структура #}
+
+                    <!-- Характеристика -->
+                    <div class="anketa-field">
+                        <div class="anketa-field-label">Характеристика</div>
+                        <div class="anketa-field-value">
+                            <a href="{{ second_anketa_data.characteristic_url }}" target="_blank" class="btn btn-sm btn-outline-primary neu-btn">
+                                <i class="fas fa-file-pdf"></i> Просмотреть файл
+                            </a>
+                        </div>
+                        {% if second_response.ball_1 > 0 %}
+                        <div class="mt-2">
+                            <strong>Оценка за характеристику:</strong>
+                            <span class="badge bg-primary">{{ second_response.ball_1 }}/5</span>
+                        </div>
+                        {% endif %}
+                    </div>
+
+                    <!-- Дипломы (если есть) -->
+                   {% if second_anketa_data.diplomas_url %}
+<div class="anketa-field">
+    <div class="anketa-field-label">Дипломы / награды</div>
+    <div class="anketa-field-value">
+        {% if second_anketa_data.diplomas_url is iterable and second_anketa_data.diplomas_url is not string %}
+            {% for url in second_anketa_data.diplomas_url %}
+                <div class="mb-2">
+                    <a href="{{ url }}" target="_blank" class="btn btn-sm btn-outline-secondary neu-btn neu-inset">
+                        <i class="fas fa-file-alt"></i> Просмотреть файл {{ loop.index }}
+                    </a>
+                </div>
+            {% endfor %}
+        {% else %}
+            <a href="{{ second_anketa_data.diplomas_url }}" target="_blank" class="btn btn-sm btn-outline-secondary neu-btn neu-inset">
+                <i class="fas fa-file-alt"></i> Просмотреть файл
+            </a>
+        {% endif %}
+    </div>
+    {% if second_response.ball_2 > 0 %}
+    <div class="mt-2">
+        <strong>Оценка за дипломы:</strong>
+        <span class="badge bg-primary">{{ second_response.ball_2 }}/5</span>
+    </div>
+    {% endif %}
+</div>
+{% endif %}
+
+                    <!-- Описание волонтёрской деятельности -->
+                    <div class="anketa-field">
+                        <div class="anketa-field-label">Волонтёрская деятельность</div>
+                        <div class="anketa-field-value" style="white-space: pre-wrap; background: #f8f9fa; padding: 1rem; border-radius: 8px;">
+                            {{ second_anketa_data.volunteer_activity }}
+                        </div>
+                        {% if second_response.ball_3 > 0 %}
+                        <div class="mt-2">
+                            <strong>Оценка за деятельность:</strong>
+                            <span class="badge bg-primary">{{ second_response.ball_3 }}/5</span>
+                        </div>
+                        {% endif %}
+                    </div>
+
+                    <!-- Фото участника (если есть) -->
+                    <div class="anketa-field">
+                        <div class="anketa-field-label">Фото участника</div>
+                        <div class="anketa-field-value">
+                            {% if second_anketa_data.photo_url %}
+                                <a href="{{ second_anketa_data.photo_url }}" target="_blank">
+                                    <img src="{{ second_anketa_data.photo_url }}" alt="Фото участника" style="max-width: 200px; max-height: 200px; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.1);">
+                                </a>
+                                <br>
+                                <a href="{{ second_anketa_data.photo_url }}" target="_blank" class="btn btn-sm btn-outline-primary mt-2 neu-btn">
+                                    <i class="fas fa-external-link-alt"></i> Открыть в полном размере
+                                </a>
+                            {% else %}
+                                <span class="text-muted">Фото не загружено</span>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <!-- Если есть четвёртая оценка (общая) -->
+                    {% if second_response.ball_4 > 0 %}
+                    <div class="anketa-field">
+                        <div class="anketa-field-label">Общая оценка</div>
+                        <div class="mt-2">
+                            <span class="badge bg-primary">{{ second_response.ball_4 }}/5</span>
+                        </div>
+                    </div>
+                    {% endif %}
+
+                {% else %}
+                    {# Старая структура (вопрос 1-4) #}
+                    <div class="anketa-field">
+                        <div class="anketa-field-label">Вопрос 1: Опыт волонтерской деятельности</div>
+                        <div class="anketa-field-value" style="white-space: pre-wrap; background: #f8f9fa; padding: 1rem; border-radius: 8px;">
+                            {{ second_anketa_data.question_1 }}
+                        </div>
+                        {% if second_response.ball_1 > 0 %}
+                        <div class="mt-2">
+                            <strong>Оценка:</strong> <span class="badge bg-primary">{{ second_response.ball_1 }}/5</span>
+                        </div>
+                        {% endif %}
+                    </div>
+
+                    <div class="anketa-field">
+                        <div class="anketa-field-label">Вопрос 2: Качества для командной работы</div>
+                        <div class="anketa-field-value" style="white-space: pre-wrap; background: #f8f9fa; padding: 1rem; border-radius: 8px;">
+                            {{ second_anketa_data.question_2 }}
+                        </div>
+                        {% if second_response.ball_2 > 0 %}
+                        <div class="mt-2">
+                            <strong>Оценка:</strong> <span class="badge bg-primary">{{ second_response.ball_2 }}/5</span>
+                        </div>
+                        {% endif %}
+                    </div>
+
+                    <div class="anketa-field">
+                        <div class="anketa-field-label">Вопрос 3: Работа в стрессовых ситуациях</div>
+                        <div class="anketa-field-value" style="white-space: pre-wrap; background: #f8f9fa; padding: 1rem; border-radius: 8px;">
+                            {{ second_anketa_data.question_3 }}
+                        </div>
+                        {% if second_response.ball_3 > 0 %}
+                        <div class="mt-2">
+                            <strong>Оценка:</strong> <span class="badge bg-primary">{{ second_response.ball_3 }}/5</span>
+                        </div>
+                        {% endif %}
+                    </div>
+
+                    <div class="anketa-field">
+                        <div class="anketa-field-label">Вопрос 4: Мотивация для отряда</div>
+                        <div class="anketa-field-value" style="white-space: pre-wrap; background: #f8f9fa; padding: 1rem; border-radius: 8px;">
+                            {{ second_anketa_data.question_4 }}
+                        </div>
+                        {% if second_response.ball_4 > 0 %}
+                        <div class="mt-2">
+                            <strong>Оценка:</strong> <span class="badge bg-primary">{{ second_response.ball_4 }}/5</span>
+                        </div>
+                        {% endif %}
+                    </div>
+                {% endif %}
+
+                <!-- Общая информация о заполнении (одинаково для обоих типов) -->
+                <div class="anketa-field">
+                    <div class="anketa-field-label">Информация о заполнении</div>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <strong>Дата заполнения:</strong><br>
+                            <span>{{ second_response.submitted_at | minsk_time  }}</span>
+                        </div>
+                        <div class="col-md-6">
+                            <strong>Статус оценки:</strong><br>
+                            <span>
+                                {% if second_response.status == 'evaluated' %}
+                                <span class="badge bg-success">Оценена</span>
+                                {% else %}
+                                <span class="badge bg-warning">Ожидает оценки</span>
+                                {% endif %}
+                            </span>
+                        </div>
+                    </div>
+                    {% if second_response.evaluated_at %}
+                    <div class="row mt-2">
+                        <div class="col-12">
+                            <strong>Дата оценки:</strong><br>
+                            <span>{{ second_response.evaluated_at | minsk_time  }}</span>
+                        </div>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    {% endif %}
+{% endif %}
+
+                    <!-- Данные третьей анкеты -->
+                    {% if response.user.third_anketa_completed %}
+                    {% set third_response = response.user.third_anketa_responses|sort(attribute='submitted_at', reverse=true)|first %}
+                    {% if third_response %}
+                    <div class="mt-5">
+                        <h4 class="border-bottom pb-2 mb-4">
+                            <i class="fas fa-clipboard-list text-success"></i> Данные третьей анкеты
+                        </h4>
+
+                        <div class="anketa-details-content">
+                            {% set third_anketa_data = third_response.response_data|from_json %}
+
+                            <div class="anketa-field">
+                                <div class="anketa-field-label">Игровой проект</div>
+                                <div class="anketa-field-value" style="white-space: pre-wrap; background: #f8f9fa; padding: 1rem; border-radius: 8px;">
+                                    {{ third_anketa_data.question_1 }}
+                                </div>
+                                {% if third_response.ball_1 > 0 %}
+                                <div class="mt-2">
+                                    <strong>Оценка:</strong> <span class="badge bg-primary">{{ third_response.ball_1 }}/5</span>
+                                </div>
+                                {% endif %}
+                            </div>
+
+<!--                            <div class="anketa-field">-->
+<!--                                <div class="anketa-field-label">Вопрос 2: Развитие в отряде</div>-->
+<!--                                <div class="anketa-field-value" style="white-space: pre-wrap; background: #f8f9fa; padding: 1rem; border-radius: 8px;">-->
+<!--                                    {{ third_anketa_data.question_2 }}-->
+<!--                                </div>-->
+<!--                                {% if third_response.ball_2 > 0 %}-->
+<!--                                <div class="mt-2">-->
+<!--                                    <strong>Оценка:</strong> <span class="badge bg-primary">{{ third_response.ball_2 }}/5</span>-->
+<!--                                </div>-->
+<!--                                {% endif %}-->
+<!--                            </div>-->
+
+<!--                            <div class="anketa-field">-->
+<!--                                <div class="anketa-field-label">Вопрос 3: Решение конфликтов</div>-->
+<!--                                <div class="anketa-field-value" style="white-space: pre-wrap; background: #f8f9fa; padding: 1rem; border-radius: 8px;">-->
+<!--                                    {{ third_anketa_data.question_3 }}-->
+<!--                                </div>-->
+<!--                                {% if third_response.ball_3 > 0 %}-->
+<!--                                <div class="mt-2">-->
+<!--                                    <strong>Оценка:</strong> <span class="badge bg-primary">{{ third_response.ball_3 }}/5</span>-->
+<!--                                </div>-->
+<!--                                {% endif %}-->
+<!--                            </div>-->
+
+<!--                            <div class="anketa-field">-->
+<!--                                <div class="anketa-field-label">Вопрос 4: Понимание ценностей</div>-->
+<!--                                <div class="anketa-field-value" style="white-space: pre-wrap; background: #f8f9fa; padding: 1rem; border-radius: 8px;">-->
+<!--                                    {{ third_anketa_data.question_4 }}-->
+<!--                                </div>-->
+<!--                                {% if third_response.ball_4 > 0 %}-->
+<!--                                <div class="mt-2">-->
+<!--                                    <strong>Оценка:</strong> <span class="badge bg-primary">{{ third_response.ball_4 }}/5</span>-->
+<!--                                </div>-->
+<!--                                {% endif %}-->
+<!--                            </div>-->
+
+                            <div class="anketa-field">
+                                <div class="anketa-field-label">Информация о заполнении</div>
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <strong>Дата заполнения:</strong><br>
+                                        <span>{{ third_response.submitted_at | minsk_time  }}</span>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <strong>Статус оценки:</strong><br>
+                                        <span>
+                                            {% if third_response.status == 'evaluated' %}
+                                            <span class="badge bg-success">Оценена</span>
+                                            {% else %}
+                                            <span class="badge bg-warning">Ожидает оценки</span>
+                                            {% endif %}
+                                        </span>
+                                    </div>
+                                </div>
+                                {% if third_response.evaluated_at %}
+                                <div class="row mt-2">
+                                    <div class="col-12">
+                                        <strong>Дата оценки:</strong><br>
+                                        <span>{{ third_response.evaluated_at | minsk_time  }}</span>
+                                    </div>
+                                </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                    {% endif %}
+                    {% endif %}
+
+                    <!-- Данные четвертой анкеты -->
+                    {% if response.user.fourth_anketa_completed %}
+                    {% set fourth_response = response.user.fourth_anketa_responses|sort(attribute='submitted_at', reverse=true)|first %}
+                    {% if fourth_response %}
+                    <div class="mt-5">
+                        <h4 class="border-bottom pb-2 mb-4">
+                            <i class="fas fa-edit text-info"></i> Данные четвертой анкеты (сочинение)
+                        </h4>
+
+                        <div class="anketa-details-content">
+                            {% set fourth_anketa_data = fourth_response.response_data|from_json %}
+
+                            <div class="anketa-field">
+                                <div class="anketa-field-label">Сочинение на тему: "Почему я хочу стать волонтером в отряде Крылья и что я могу дать детям?"</div>
+                                <div class="anketa-field-value" style="white-space: pre-wrap; background: #f8f9fa; padding: 1.5rem; border-radius: 8px; line-height: 1.6;">
+                                    {{ fourth_anketa_data.essay }}
+                                </div>
+                                {% if fourth_response.ball_1 > 0 or fourth_response.ball_2 > 0 or fourth_response.ball_3 > 0 or fourth_response.ball_4 > 0 %}
+                                <div class="mt-3">
+                                    <strong>Оценки:</strong>
+                                    <div class="row mt-2">
+                                        <div class="col-6 col-md-3">
+                                            <span class="badge bg-primary">{{ fourth_response.ball_1 }}/5</span>
+                                            <small class="text-muted d-block">Глубина мысли</small>
+                                        </div>
+                                        <div class="col-6 col-md-3">
+                                            <span class="badge bg-primary">{{ fourth_response.ball_2 }}/5</span>
+                                            <small class="text-muted d-block">Логика и структура</small>
+                                        </div>
+                                        <div class="col-6 col-md-3">
+                                            <span class="badge bg-primary">{{ fourth_response.ball_3 }}/5</span>
+                                            <small class="text-muted d-block">Грамотность и стиль</small>
+                                        </div>
+                                        <div class="col-6 col-md-3">
+                                            <span class="badge bg-primary">{{ fourth_response.ball_4 }}/5</span>
+                                            <small class="text-muted d-block">Эмоциональность</small>
+                                        </div>
+                                    </div>
+                                    <div class="mt-2">
+                                        <strong>Общий балл: {{ fourth_response.ball_1 + fourth_response.ball_2 + fourth_response.ball_3 + fourth_response.ball_4 }}/20</strong>
+                                    </div>
+                                </div>
+                                {% endif %}
+                            </div>
+
+                            <div class="anketa-field">
+                                <div class="anketa-field-label">Информация о заполнении</div>
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <strong>Дата заполнения:</strong><br>
+                                        <span>{{ fourth_response.submitted_at | minsk_time  }}</span>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <strong>Статус оценки:</strong><br>
+                                        <span>
+                                            {% if fourth_response.status == 'evaluated' %}
+                                            <span class="badge bg-success">Оценена</span>
+                                            {% else %}
+                                            <span class="badge bg-warning">Ожидает оценки</span>
+                                            {% endif %}
+                                        </span>
+                                    </div>
+                                </div>
+                                {% if fourth_response.evaluated_at %}
+                                <div class="row mt-2">
+                                    <div class="col-12">
+                                        <strong>Дата оценки:</strong><br>
+                                        <span>{{ fourth_response.evaluated_at | minsk_time  }}</span>
+                                    </div>
+                                </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                    {% endif %}
+                    {% endif %}
+
+                    <!-- Сырые данные (для отладки) -->
+                    <div class="mt-4">
+                        <button class="btn btn-outline-secondary btn-sm neu-btn neu-inset" onclick="toggleRawData()">
+                            <i class="fas fa-code"></i> Показать сырые данные
+                        </button>
+                        <div id="rawData" style="display: none; margin-top: 1rem;">
+                            <pre class="bg-dark text-light p-3 rounded"><code>{{ response.response_data }}</code></pre>
+                        </div>
+                    </div>
+                    {% else %}
+                    <div class="text-center py-4">
+                        <i class="fas fa-exclamation-triangle fa-2x text-warning mb-3"></i>
+                        <p class="text-muted">Данные анкеты не найдены или повреждены.</p>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+</div>
+<script>
+function toggleRawData() {
+    const rawData = document.getElementById('rawData');
+    if (rawData) {
+        rawData.style.display = rawData.style.display === 'none' ? 'block' : 'none';
+    }
+}
+
+function deleteAnketa(anketaId) {
+    if (!anketaId) return;
+    if (confirm('Вы уверены, что хотите удалить эту анкету? Это действие нельзя отменить.')) {
+        fetch('/api/admin/delete-anketa', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': getCSRFToken()
+            },
+            body: JSON.stringify({ user_id: {{ response.user.id }}})
+        })
+        .then(res => res.json())
+        .then(data => {
+            if (data.success) {
+                alert('Анкета успешно удалена');
+                window.location.href = "{{ url_for('admin.anketas_list') }}";
+            } else {
+                alert('Ошибка при удалении анкеты: ' + data.message);
+            }
+        })
+        .catch(err => {
+            console.error('Error:', err);
+            alert('Ошибка при удалении анкеты');
+        });
+    }
+}
+
+// Управление статусом основной анкеты
+const statusSelect = document.getElementById('statusSelect');
+if (statusSelect) {
+    statusSelect.addEventListener('change', function() {
+        const reasonDiv = document.getElementById('rejectionReason');
+        if (reasonDiv) {
+            reasonDiv.style.display = this.value === 'rejected' ? 'block' : 'none';
+        }
+    });
+}
+
+// Обработчик формы статуса основной анкеты
+const statusForm = document.getElementById('statusForm');
+if (statusForm) {
+    statusForm.addEventListener('submit', function(e) {
+        e.preventDefault();
+
+        const formData = new FormData(this);
+        const jsonData = {
+            anketa_id: parseInt(this.dataset.anketaId), // Берем из data-атрибута
+            status: formData.get('status'),
+            rejection_reason: formData.get('rejection_reason') || ''
+        };
+
+        console.log('Sending status update:', jsonData);
+
+        fetch('/api/admin/update-anketa-status', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': getCSRFToken()
+            },
+            body: JSON.stringify(jsonData)
+        })
+        .then(response => {
+            if (!response.ok) {
+                throw new Error(`HTTP error! status: ${response.status}`);
+            }
+            return response.json();
+        })
+        .then(data => {
+            if (data.success) {
+                alert('Статус успешно обновлен');
+                location.reload();
+            } else {
+                alert('Ошибка при обновлении статуса: ' + data.message);
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            alert('Ошибка при обновлении статуса: ' + error.message);
+        });
+    });
+}
+
+// Универсальная функция для отправки оценок анкет
+function handleAnketaScores(formId, url) {
+    const form = document.getElementById(formId);
+    if (!form) return;
+
+    form.addEventListener('submit', function(e) {
+        e.preventDefault();
+        const formData = new FormData(this);
+
+        // Создаем объект с данными
+        const jsonData = {
+            anketa_id: parseInt(formData.get('anketa_id')),
+            ball_1: parseInt(formData.get('ball_1') || 0),
+            ball_2: parseInt(formData.get('ball_2') || 0),
+            ball_3: parseInt(formData.get('ball_3') || 0),
+            ball_4: parseInt(formData.get('ball_4') || 0)
+        };
+
+        console.log('Sending scores:', jsonData);
+
+        fetch(url, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': getCSRFToken()
+            },
+            body: JSON.stringify(jsonData)
+        })
+        .then(response => {
+            if (!response.ok) {
+                throw new Error(`HTTP error! status: ${response.status}`);
+            }
+            return response.json();
+        })
+        .then(data => {
+            if (data.success) {
+                alert('Оценки успешно сохранены');
+                location.reload();
+            } else {
+                alert('Ошибка при сохранении оценок: ' + data.message);
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            alert('Ошибка при сохранении оценок: ' + error.message);
+        });
+    });
+}
+
+// Подключаем обработчики для всех форм оценок
+document.addEventListener('DOMContentLoaded', function() {
+    handleAnketaScores('secondAnketaScoresForm', '/api/admin/update-second-anketa-scores');
+    handleAnketaScores('thirdAnketaScoresForm', '/api/admin/update-third-anketa-scores');
+    handleAnketaScores('fourthAnketaScoresForm', '/api/admin/update-fourth-anketa-scores');
+});
+
+// Функция для получения CSRF токена
+function getCSRFToken() {
+    // Пробуем разные способы получения CSRF токена
+    const metaToken = document.querySelector('meta[name="csrf-token"]');
+    if (metaToken) return metaToken.getAttribute('content');
+
+    const inputToken = document.querySelector('input[name="csrf_token"]');
+    if (inputToken) return inputToken.value;
+
+    // Ищем в куках
+    const cookieValue = document.cookie
+        .split('; ')
+        .find(row => row.startsWith('csrf_token='))
+        ?.split('=')[1];
+
+    return cookieValue || '';
+}
+
+// Функция для отправки сообщения в Telegram (если нужно)
+function sendTelegramMessage(userId) {
+    alert('Функция отправки сообщения в Telegram будет реализована позже');
+}
+</script>
+
+{% endblock %}

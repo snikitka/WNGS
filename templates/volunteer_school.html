@@ -1,0 +1,330 @@
+{% extends "base.html" %}
+
+{% block title %}Школа волонтера – Волонтёрский отряд «Крылья»{% endblock %}
+
+{% block content %}
+<div class="max-w-6xl mx-auto px-4 py-8">
+    <h1 class="text-3xl md:text-4xl font-bold text-center mb-10">Школа волонтера</h1>
+
+    <!-- Условия участия -->
+    <div class="neu-raised p-6 md:p-8 rounded-3xl mb-8">
+        <h2 class="text-2xl font-semibold mb-4 text-center">Условия участия</h2>
+        <p class="text-center text-gray-600 dark:text-gray-300 mb-6">Для участия в Школе волонтера необходимо выполнить следующие задания в указанные сроки:</p>
+        <div class="grid md:grid-cols-2 gap-6">
+            <ul class="space-y-2">
+                <li class="flex items-center gap-2 text-gray-700 dark:text-gray-200">
+                    <span class="iconify text-green-500" data-icon="lucide:check-circle"></span>
+                    Изучить материалы каждого задания
+                </li>
+                <li class="flex items-center gap-2 text-gray-700 dark:text-gray-200">
+                    <span class="iconify text-green-500" data-icon="lucide:check-circle"></span>
+                    Выполнить все практические задания
+                </li>
+            </ul>
+        </div>
+        <div class="mt-6 p-4 bg-blue-50 dark:bg-blue-900/30 rounded-xl text-sm text-blue-800 dark:text-blue-200 flex items-start gap-2">
+            <span class="iconify text-blue-500 mt-0.5" data-icon="lucide:info"></span>
+            <span><strong>Важно:</strong> Все задания выполняются в установленной последовательности</span>
+        </div>
+    </div>
+
+    <!-- Задание 1 -->
+    <div class="neu-raised p-6 md:p-8 rounded-3xl mb-6">
+        <div class="flex flex-col md:flex-row md:items-center gap-4 mb-6">
+            <div class="w-12 h-12 rounded-full bg-gradient-to-br from-green-400 to-orange-500 text-white flex items-center justify-center text-xl font-bold shadow-lg">1</div>
+            <div>
+                <h3 class="text-xl font-semibold">Задание 1 – Основная информация</h3>
+                <p class="text-sm text-gray-500 dark:text-gray-400">{{ anketa_dates.one_start }} – {{ anketa_dates.one_stop }}</p>
+            </div>
+        </div>
+
+        {% if block_status.block1 %}
+            <p class="text-gray-700 dark:text-gray-300 mb-6">В этом задании вам необходимо заполнить анкету установленного образца</p>
+            <div class="text-center">
+                {% if current_user.is_authenticated %}
+                    {% if not current_user.anketa_completed %}
+                        <button onclick="generateAnketaLink()" class="neu-btn px-8 py-3 rounded-xl font-medium text-white bg-gradient-to-br from-orange-500 to-orange-600 shadow-lg hover:shadow-xl transition">
+                            <span class="iconify inline-block mr-2" data-icon="lucide:clipboard-list"></span> Заполнить анкету
+                        </button>
+                        <p class="text-sm text-gray-500 mt-2">Дедлайн: {{ anketa_dates.one_stop }}</p>
+                    {% else %}
+                        <div class="p-4 bg-green-50 dark:bg-green-900/30 rounded-xl text-green-800 dark:text-green-200">
+                            <span class="iconify inline-block mr-2" data-icon="lucide:check-circle"></span>
+                            <strong>Анкета заполнена!</strong>
+                            <p class="text-sm">Вы успешно завершили это задание</p>
+                        </div>
+                    {% endif %}
+                {% else %}
+                    <div class="p-4 bg-yellow-50 dark:bg-yellow-900/30 rounded-xl text-yellow-800 dark:text-yellow-200 mb-4">
+                        <span class="iconify inline-block mr-2" data-icon="lucide:alert-triangle"></span>
+                        Для заполнения анкеты необходимо авторизоваться
+                    </div>
+                    <div class="flex gap-3 justify-center">
+                        <a href="{{ url_for('auth.login') }}" class="neu-btn px-6 py-2 rounded-xl text-white bg-gradient-to-br from-orange-500 to-orange-600">Войти</a>
+                        <a href="{{ url_for('auth.register') }}" class="neu-btn px-6 py-2 rounded-xl border border-gray-300 dark:border-gray-600">Регистрация</a>
+                    </div>
+                {% endif %}
+            </div>
+        {% else %}
+            <div class="text-center py-8 flex flex-col items-center justify-center">
+                <span class="iconify text-4xl text-gray-400 mb-3" data-icon="lucide:clock"></span>
+                <h4 class="text-lg font-medium">Задание будет доступно с {{ anketa_dates.one_start }}</h4>
+                <p class="text-gray-500">Следите за обновлениями и готовьтесь к участию!</p>
+            </div>
+        {% endif %}
+    </div>
+
+    <!-- Задание 2 -->
+    <div class="neu-raised p-6 md:p-8 rounded-3xl mb-6">
+        <div class="flex flex-col md:flex-row md:items-center gap-4 mb-6">
+            <div class="w-12 h-12 rounded-full bg-gradient-to-br from-green-400 to-orange-500 text-white flex items-center justify-center text-xl font-bold shadow-lg">2</div>
+            <div>
+                <h3 class="text-xl font-semibold">Задание 2 – Достижения</h3>
+                <p class="text-sm text-gray-500 dark:text-gray-400">{{ anketa_dates.two_start }} – {{ anketa_dates.two_stop }}</p>
+            </div>
+        </div>
+
+        {% if block_status.block2 %}
+            <p class="text-gray-700 dark:text-gray-300 mb-6">Познакомимся с вами поближе и расскажем о дне волонтера</p>
+            <div class="text-center">
+                {% if current_user.is_authenticated %}
+                    {% if not current_user.second_anketa_completed %}
+                        <a href="{{ url_for('task2_description') }}" class="neu-btn px-8 py-3 rounded-xl font-medium text-white bg-gradient-to-br from-orange-500 to-orange-600 shadow-lg hover:shadow-xl transition inline-block">
+                            <span class="iconify inline-block mr-2" data-icon="lucide:clipboard-list"></span> Перейти
+                        </a>
+                        <p class="text-sm text-gray-500 mt-2">Дедлайн: {{ anketa_dates.two_stop }}</p>
+                    {% else %}
+                        <div class="p-4 bg-green-50 dark:bg-green-900/30 rounded-xl text-green-800 dark:text-green-200 mb-4">
+                            <span class="iconify inline-block mr-2" data-icon="lucide:check-circle"></span>
+                            <strong>Задание выполнено!</strong>
+                        </div>
+                        <a href="{{ url_for('task2_description') }}" class="neu-btn px-6 py-2 rounded-xl border border-gray-300 dark:border-gray-600">Посмотреть задание</a>
+                    {% endif %}
+                {% endif %}
+            </div>
+        {% else %}
+            <div class="text-center py-8 flex flex-col items-center justify-center">
+                <span class="iconify text-4xl text-gray-400 mb-3" data-icon="lucide:clock"></span>
+                <h4 class="text-lg font-medium">Задание будет доступно с {{ anketa_dates.two_start }}</h4>
+                <p class="text-gray-500">Следите за обновлениями и готовьтесь к участию!</p>
+            </div>
+        {% endif %}
+    </div>
+
+    <!-- Задание 3 -->
+    <div class="neu-raised p-6 md:p-8 rounded-3xl mb-6">
+        <div class="flex flex-col md:flex-row md:items-center gap-4 mb-6">
+            <div class="w-12 h-12 rounded-full bg-gradient-to-br from-green-400 to-orange-500 text-white flex items-center justify-center text-xl font-bold shadow-lg">3</div>
+            <div>
+                <h3 class="text-xl font-semibold">НДЦ «Зубренок» и волонтерский отряд «Крылья»</h3>
+                <p class="text-sm text-gray-500 dark:text-gray-400">{{ anketa_dates.three_start }} – {{ anketa_dates.three_stop }}</p>
+            </div>
+        </div>
+
+        {% if block_status.block3 %}
+            <p class="text-gray-700 dark:text-gray-300 mb-6">С Вами мы познакомились, а сейчас, расскажем о «Зубренке» и волонтерах</p>
+            <div class="text-center">
+                {% if current_user.is_authenticated %}
+                    {% if not current_user.third_anketa_completed %}
+                        <a href="{{ url_for('task3_description') }}" class="neu-btn px-8 py-3 rounded-xl font-medium text-white bg-gradient-to-br from-orange-500 to-orange-600 shadow-lg hover:shadow-xl transition inline-block">
+                            <span class="iconify inline-block mr-2" data-icon="lucide:clipboard-list"></span> Перейти
+                        </a>
+                        <p class="text-sm text-gray-500 mt-2">Дедлайн: {{ anketa_dates.three_stop }}</p>
+                    {% else %}
+                        <div class="p-4 bg-green-50 dark:bg-green-900/30 rounded-xl text-green-800 dark:text-green-200 mb-4">
+                            <span class="iconify inline-block mr-2" data-icon="lucide:check-circle"></span>
+                            <strong>Задание выполнено!</strong>
+                        </div>
+                        <a href="{{ url_for('task3_description') }}" class="neu-btn px-6 py-2 rounded-xl border border-gray-300 dark:border-gray-600">Посмотреть задание</a>
+                    {% endif %}
+                {% endif %}
+            </div>
+        {% else %}
+            <div class="text-center py-8 flex flex-col items-center justify-center">
+                <span class="iconify text-4xl text-gray-400 mb-3" data-icon="lucide:clock"></span>
+                <h4 class="text-lg font-medium">Задание будет доступно с {{ anketa_dates.three_start }}</h4>
+                <p class="text-gray-500">Следите за обновлениями и готовьтесь к участию!</p>
+            </div>
+        {% endif %}
+    </div>
+
+    <!-- Задание 4 -->
+    <div class="neu-raised p-6 md:p-8 rounded-3xl mb-6">
+        <div class="flex flex-col md:flex-row md:items-center gap-4 mb-6">
+            <div class="w-12 h-12 rounded-full bg-gradient-to-br from-green-400 to-orange-500 text-white flex items-center justify-center text-xl font-bold shadow-lg">4</div>
+            <div>
+                <h3 class="text-xl font-semibold">Задание 4 – Вечерний огонек</h3>
+                <p class="text-sm text-gray-500 dark:text-gray-400">{{ anketa_dates.four_start }} – {{ anketa_dates.four_stop }}</p>
+            </div>
+        </div>
+
+        {% if block_status.block4 %}
+            <p class="text-gray-700 dark:text-gray-300 mb-6">Расскажем Вам немного о вечерних огоньках, которые любят все ребята-зубрята за ту атмосферу, которая остается в памяти на долгие годы</p>
+            <div class="text-center">
+                {% if current_user.is_authenticated %}
+                    {% if not current_user.fourth_anketa_completed %}
+                        <a href="{{ url_for('task4_description') }}" class="neu-btn px-8 py-3 rounded-xl font-medium text-white bg-gradient-to-br from-orange-500 to-orange-600 shadow-lg hover:shadow-xl transition inline-block">
+                            <span class="iconify inline-block mr-2" data-icon="lucide:clipboard-list"></span> Перейти
+                        </a>
+                        <p class="text-sm text-gray-500 mt-2">Дедлайн: {{ anketa_dates.four_stop }}</p>
+                    {% else %}
+                        <div class="p-4 bg-green-50 dark:bg-green-900/30 rounded-xl text-green-800 dark:text-green-200 mb-4">
+                            <span class="iconify inline-block mr-2" data-icon="lucide:check-circle"></span>
+                            <strong>Задание выполнено!</strong>
+                        </div>
+                        <a href="{{ url_for('task4_description') }}" class="neu-btn px-6 py-2 rounded-xl border border-gray-300 dark:border-gray-600">Посмотреть задание</a>
+                    {% endif %}
+                {% endif %}
+            </div>
+        {% else %}
+            <div class="text-center py-8 flex flex-col items-center justify-center">
+                <span class="iconify text-4xl text-gray-400 mb-3" data-icon="lucide:clock"></span>
+                <h4 class="text-lg font-medium">Задание будет доступно с {{ anketa_dates.four_start }}</h4>
+                <p class="text-gray-500">Следите за обновлениями и готовьтесь к участию!</p>
+            </div>
+        {% endif %}
+    </div>
+
+    <!-- Задание 5 -->
+    <div class="neu-raised p-6 md:p-8 rounded-3xl mb-6">
+        <div class="flex flex-col md:flex-row md:items-center gap-4 mb-6">
+            <div class="w-12 h-12 rounded-full bg-gradient-to-br from-green-400 to-orange-500 text-white flex items-center justify-center text-xl font-bold shadow-lg">5</div>
+            <div>
+                <h3 class="text-xl font-semibold">Задание 5 – Итоговый тест</h3>
+                <p class="text-sm text-gray-500 dark:text-gray-400">{{ anketa_dates.five_start }} – {{ anketa_dates.five_stop }}</p>
+            </div>
+        </div>
+
+        {% if block_status.block5 %}
+            <p class="text-gray-700 dark:text-gray-300 mb-6">Проверим ваши знания по усвоенному материалу<br><br>Тест можно выполнить только один раз. Огранчение по времени — 15 минут.</p>
+            <div class="text-center">
+                {% if current_user.is_authenticated %}
+                    {% if not current_user.test_completed %}
+                        {% if current_user.anketa_completed and current_user.second_anketa_completed and current_user.third_anketa_completed and current_user.fourth_anketa_completed %}
+                            <button onclick="showTestWarning()" class="neu-btn px-8 py-3 rounded-xl font-medium text-white bg-gradient-to-br from-orange-500 to-orange-600 shadow-lg hover:shadow-xl transition">
+                                <span class="iconify inline-block mr-2" data-icon="lucide:clipboard-check"></span> Пройти итоговый тест
+                            </button>
+                            <p class="text-sm text-gray-500 mt-2">Дедлайн: {{ anketa_dates.five_stop }}</p>
+                        {% else %}
+                            <div class="p-4 bg-yellow-50 dark:bg-yellow-900/30 rounded-xl text-yellow-800 dark:text-yellow-200">
+                                <span class="iconify inline-block mr-2" data-icon="lucide:lock"></span>
+                                Сначала выполните задания 1 – 4
+                            </div>
+                        {% endif %}
+                    {% else %}
+                        <div class="p-4 bg-green-50 dark:bg-green-900/30 rounded-xl text-green-800 dark:text-green-200">
+                            <span class="iconify inline-block mr-2" data-icon="lucide:check-circle"></span>
+                            <strong>Тест пройден!</strong>
+                        </div>
+                    {% endif %}
+                {% endif %}
+            </div>
+        {% else %}
+            <div class="text-center py-8 flex flex-col items-center justify-center">
+                <span class="iconify text-4xl text-gray-400 mb-3" data-icon="lucide:clock"></span>
+                <h4 class="text-lg font-medium">Задание будет доступно с {{ anketa_dates.five_start }}</h4>
+                <p class="text-gray-500">Следите за обновлениями и готовьтесь к участию!</p>
+            </div>
+        {% endif %}
+    </div>
+
+    <!-- Прогресс -->
+    {% if current_user.is_authenticated %}
+    <div class="neu-raised p-6 rounded-2xl mt-8">
+        <h4 class="text-center text-lg font-semibold mb-4">Ваш прогресс</h4>
+        {% set total_blocks = 5 %}
+        {% set completed_blocks = [current_user.anketa_completed, current_user.second_anketa_completed, current_user.third_anketa_completed, current_user.fourth_anketa_completed, current_user.test_completed]|select|list|length %}
+        {% set progress_percentage = (completed_blocks / total_blocks * 100)|round %}
+        <div class="h-4 rounded-full overflow-hidden neu-inset" role="progressbar" aria-valuenow="{{ progress_percentage }}" aria-valuemin="0" aria-valuemax="100">
+            <div class="h-full rounded-full transition-all duration-300 bg-gradient-to-r from-green-400 to-orange-500" style="width: {{ progress_percentage }}%;"></div>
+        </div>
+        <p class="text-center text-gray-500 mt-2">Завершено заданий: {{ completed_blocks }}/{{ total_blocks }}</p>
+    </div>
+    {% endif %}
+</div>
+
+<!-- Модалка предупреждения перед тестом -->
+<div id="testWarningModal" class="hidden fixed inset-0 z-50 flex items-center justify-center">
+    <div class="absolute inset-0 bg-black/50 backdrop-blur-sm"></div>
+    <div class="relative neu-raised p-6 md:p-8 rounded-3xl max-w-md mx-4 w-full">
+        <div class="flex items-start gap-3 mb-4">
+            <span class="iconify text-yellow-500 text-2xl" data-icon="lucide:alert-triangle"></span>
+            <div>
+                <h5 class="text-lg font-semibold">Внимание!</h5>
+                <p class="text-sm text-gray-600 dark:text-gray-300">Тест состоит из 10 вопросов. После начала у вас будет ровно 15 минут.</p>
+            </div>
+        </div>
+        <ul class="space-y-2 text-sm text-gray-700 dark:text-gray-200 mb-6">
+            <li class="flex items-center gap-2"><span class="iconify text-red-500" data-icon="lucide:x-circle"></span> Прервать выполнение будет невозможно</li>
+            <li class="flex items-center gap-2"><span class="iconify text-blue-500" data-icon="lucide:wifi"></span> Убедитесь, что у вас есть стабильное интернет-соединение</li>
+            <li class="flex items-center gap-2"><span class="iconify text-blue-500" data-icon="lucide:clock"></span> Убедитесь, что у вас есть достаточно времени</li>
+        </ul>
+        <p class="text-xs text-gray-500 mb-4">После истечения времени тест будет автоматически завершен.</p>
+        <div class="flex gap-3 justify-end">
+            <button onclick="closeTestWarning()" class="py-2 px-4 rounded-xl border border-gray-300 dark:border-gray-600">Отмена</button>
+            <button onclick="startTest()" class="py-2 px-4 rounded-xl text-white bg-gradient-to-br from-orange-500 to-orange-600">Начать тест</button>
+        </div>
+    </div>
+</div>
+
+{% block scripts %}
+{{ super() }}
+<script>
+function showTestWarning() {
+    document.getElementById('testWarningModal').classList.remove('hidden');
+}
+function closeTestWarning() {
+    document.getElementById('testWarningModal').classList.add('hidden');
+}
+function startTest() {
+    closeTestWarning();
+    fetch('/api/task5/start', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'X-CSRFToken': getCSRFToken()
+        }
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            window.location.href = data.redirect_url;
+        } else {
+            alert('Ошибка: ' + data.message);
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        alert('Ошибка при начале теста');
+    });
+}
+
+function generateAnketaLink() {
+    fetch('/api/generate-anketa-token', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'X-CSRFToken': getCSRFToken()
+        }
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            window.location.href = data.anketa_url;
+        } else {
+            alert('Ошибка: ' + data.message);
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        alert('Ошибка при создании ссылки на анкету');
+    });
+}
+
+function getCSRFToken() {
+    return document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') ||
+           document.querySelector('input[name="csrf_token"]')?.value;
+}
+</script>
+{% endblock %}
+{% endblock %}

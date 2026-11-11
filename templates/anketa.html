@@ -1,0 +1,208 @@
+{% extends "base.html" %}
+
+{% block title %}Заполнение анкеты{% endblock %}
+
+{% block content %}
+<div class="container py-4 py-lg-5">
+    <div class="row justify-content-center">
+        <div class="col-12 col-lg-10">
+            <div class="auth-card">
+                <!-- Шапка формы -->
+                <div class="form-header" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 2rem; text-align: center; border-radius: var(--border-radius) var(--border-radius) 0 0;">
+                    <img src="{{ url_for('static', filename='images/1.png') }}" alt="Шапка анкеты" style="max-width: 100%; height: auto; border-radius: 8px;">
+                    <h2 style="margin-top: 1rem; margin-bottom: 0.5rem;">Анкета для участия в отряде "Крылья"</h2>
+                    <p style="opacity: 0.9; margin: 0;">Заполните все поля для подачи заявки</p>
+                </div>
+
+                <div class="auth-body">
+                    <div class="alert alert-info">
+                        <h5><i class="fas fa-info-circle"></i> Важная информация</h5>
+                        <ul class="mb-0">
+                            <li>Заполнить анкету можно только один раз</li>
+                            <li>Все данные проверяются администрацией</li>
+                            <li>После отправки изменить данные будет невозможно</li>
+                            <li>Страница доступна в течение 24 часов</li>
+                            <li><strong>Выше шанс попасть на 1 и 2 летнюю смену</strong></li>
+                        </ul>
+                    </div>
+
+                    <!-- Яндекс Форма -->
+                    <div class="yandex-form-container mt-4">
+                        <script src="https://forms.yandex.ru/_static/embed.js"></script>
+                        <iframe
+                            src="https://forms.yandex.ru/u/68f92a4a4936393b216275e0?iframe=1"
+                            frameborder="0"
+                            name="ya-form-68fa6b76505690485b2cc680"
+                            width="100%"
+                            height="2000"
+                            id="yandexForm"
+                            onload="onFormLoad()">
+                        </iframe>
+                    </div>
+
+                    <div class="text-center mt-4">
+                        <a href="{{ url_for('profile') }}" class="btn btn-outline-secondary">
+                            <i class="fas fa-arrow-left"></i> Вернуться в профиль
+                        </a>
+                    </div>
+
+                    <div class="security-notice mt-4">
+                        <i class="fas fa-shield-alt"></i>
+                        <strong>Безопасность:</strong> Любая попытка взлома или обхода системы будет преследоваться по закону.
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// Скрытый input для токена
+const tokenInput = document.createElement('input');
+tokenInput.type = 'hidden';
+tokenInput.name = 'one_time_token';
+tokenInput.value = '{{ token }}';
+document.body.appendChild(tokenInput);
+
+let formSubmitted = false;
+
+function onFormLoad() {
+    console.log('Yandex form loaded');
+
+    // Добавляем обработчик сообщений от формы
+    window.addEventListener('message', function(event) {
+        if (event.origin !== 'https://forms.yandex.ru') return;
+
+        console.log('Message from Yandex form:', event.data);
+
+        if (event.data && event.data.type === 'yandex-form-submit') {
+            handleFormSubmit(event.data);
+        }
+    });
+}
+
+function handleFormSubmit(formData) {
+    if (formSubmitted) return;
+
+    formSubmitted = true;
+    showLoadingIndicator();
+
+    fetch('/api/yandex-form-webhook', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'X-OneTime-Token': '{{ token }}'
+        },
+        body: JSON.stringify({
+            form_data: formData,
+            one_time_token: '{{ token }}',
+            submitted_at: new Date().toISOString()
+        })
+    })
+    .then(response => {
+        if (!response.ok) {
+            throw new Error('Network response was not ok');
+        }
+        return response.json();
+    })
+    .then(data => {
+        if (data.success) {
+            showSuccessMessage();
+            setTimeout(() => {
+                window.location.href = data.redirect || '{{ url_for("profile") }}';
+            }, 3000);
+        } else {
+            showErrorMessage(data.message || 'Ошибка при сохранении анкеты');
+            formSubmitted = false;
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        showErrorMessage('Ошибка при отправке анкеты');
+        formSubmitted = false;
+    });
+}
+
+function showLoadingIndicator() {
+    const formContainer = document.querySelector('.yandex-form-container');
+    if (formContainer) {
+        formContainer.innerHTML = `
+            <div class="text-center py-5">
+                <div class="spinner-border text-primary mb-3" role="status">
+                    <span class="visually-hidden">Загрузка...</span>
+                </div>
+                <h5>Обработка данных анкеты...</h5>
+                <p class="text-muted">Пожалуйста, подождите</p>
+            </div>
+        `;
+    }
+}
+
+function showSuccessMessage() {
+    const authBody = document.querySelector('.auth-body');
+    if (authBody) {
+        authBody.innerHTML = `
+            <div class="text-center py-5">
+                <div class="success-icon mb-3">
+                    <i class="fas fa-check-circle text-success" style="font-size: 4rem;"></i>
+                </div>
+                <h3 class="text-success">Анкета успешно отправлена!</h3>
+                <p class="mb-4">Спасибо за заполнение анкеты. Вы будете перенаправлены в личный кабинет через 3 секунды.</p>
+                <div class="progress mb-4" style="height: 6px;">
+                    <div class="progress-bar progress-bar-striped progress-bar-animated bg-success" style="width: 100%"></div>
+                </div>
+                <a href="{{ url_for('profile') }}" class="btn btn-success">
+                    <i class="fas fa-user"></i> Перейти в профиль сейчас
+                </a>
+            </div>
+        `;
+    }
+}
+
+function showErrorMessage(message) {
+    const authBody = document.querySelector('.auth-body');
+    if (authBody) {
+        const errorDiv = document.createElement('div');
+        errorDiv.className = 'alert alert-danger alert-dismissible fade show';
+        errorDiv.innerHTML = `
+            <h5><i class="fas fa-exclamation-circle"></i> Ошибка!</h5>
+            <p>${message}</p>
+            <p>Пожалуйста, попробуйте еще раз или обратитесь к администратору.</p>
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        `;
+        authBody.insertBefore(errorDiv, authBody.firstChild);
+    }
+}
+
+window.addEventListener('beforeunload', function(e) {
+    if (!formSubmitted) {
+        e.preventDefault();
+        e.returnValue = 'Вы не завершили заполнение анкеты. Все данные будут потеряны.';
+    }
+});
+
+document.addEventListener('DOMContentLoaded', function() {
+    const urlParams = new URLSearchParams(window.location.search);
+    if (urlParams.get('submitted') === 'true') {
+        handleFormSubmit({submitted: true});
+    }
+});
+</script>
+
+<style>
+.form-header img {
+    max-height: 200px;
+    object-fit: cover;
+}
+
+.success-icon {
+    animation: bounce 0.5s;
+}
+
+@keyframes bounce {
+    0%, 20%, 50%, 80%, 100% {transform: translateY(0);}
+    40% {transform: translateY(-10px);}
+    60% {transform: translateY(-5px);}
+}
+</style>
+{% endblock %}

@@ -1,0 +1,181 @@
+{% extends "base.html" %}
+{% block title %}Все волонтёры - Волонтёрский отряд «Крылья»{% endblock %}
+{% block content %}
+<div class="container py-4 py-lg-5">
+    <div class="row">
+        <div class="col-12 col-lg-10 mx-auto">
+            <!-- Заголовок -->
+            <div class="page-header-container mb-4 mb-lg-5">
+                <div class="row align-items-center">
+                    <div class="col-12 col-md-8 col-lg-9">
+                        <h1 class="page-title text-center text-md-start mb-3 mb-md-0">Все волонтёры</h1>
+                    </div>
+                    <div class="col-12 col-md-4 col-lg-3 text-center text-md-end">
+                        <a href="{{ url_for('index') }}" class="btn btn-primary btn-lg w-100 w-md-auto">
+                            <i class="fas fa-home me-2"></i>
+                            На главную
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Панель поиска и сортировки (без кнопки) -->
+            <div class="content-card mb-4 p-3">
+                <div class="row g-3">
+                    <div class="col-md-8">
+                        <label for="searchInput" class="form-label">Поиск по имени</label>
+                        <input type="text" class="form-control" id="searchInput" placeholder="Введите имя или фамилию..." autocomplete="off">
+                    </div>
+                    <div class="col-md-4">
+                        <label for="sortSelect" class="form-label">Сортировка</label>
+                        <select class="form-select" id="sortSelect">
+                            <option value="name_asc">Имя (А-Я)</option>
+                            <option value="name_desc">Имя (Я-А)</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="text-muted small mt-2" id="resultCount"></div>
+            </div>
+
+            <!-- Список волонтёров -->
+            <div id="volunteersList" class="list-group">
+                <!-- Будут загружены через JS -->
+                <div class="text-center py-5">
+                    <div class="spinner-border text-primary" role="status">
+                        <span class="visually-hidden">Загрузка...</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .volunteer-list-item {
+        background: rgba(255,255,255,0.95);
+        border: none;
+        border-radius: 8px;
+        margin-bottom: 10px;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        transition: all 0.2s ease;
+        display: flex;
+        align-items: center;
+        padding: 12px 20px;
+        text-decoration: none;
+        color: var(--dark-text);
+    }
+    .volunteer-list-item:hover {
+        transform: translateX(5px);
+        background: white;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    }
+    .volunteer-avatar {
+        width: 50px;
+        height: 50px;
+        border-radius: 50%;
+        object-fit: cover;
+        margin-right: 15px;
+        background: #e9ecef;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.8rem;
+        color: #6c757d;
+    }
+    .volunteer-name {
+        font-size: 1.2rem;
+        font-weight: 500;
+        flex-grow: 1;
+    }
+    .chevron-icon {
+        color: var(--primary-color);
+        opacity: 0.5;
+        transition: opacity 0.2s;
+    }
+    .volunteer-list-item:hover .chevron-icon {
+        opacity: 1;
+    }
+    #resultCount {
+        font-size: 0.9rem;
+    }
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const volunteersList = document.getElementById('volunteersList');
+    const searchInput = document.getElementById('searchInput');
+    const sortSelect = document.getElementById('sortSelect');
+    const resultCount = document.getElementById('resultCount');
+
+    let debounceTimer;
+
+    function loadVolunteers() {
+        clearTimeout(debounceTimer);
+        debounceTimer = setTimeout(() => {
+            const search = encodeURIComponent(searchInput.value.trim());
+            const sort = sortSelect.value;
+
+            let url = `/api/volunteers?sort=${sort}`;
+            if (search) {
+                url += `&search=${search}`;
+            }
+
+            // Показываем загрузку
+            volunteersList.innerHTML = `
+                <div class="text-center py-5">
+                    <div class="spinner-border text-primary" role="status">
+                        <span class="visually-hidden">Загрузка...</span>
+                    </div>
+                </div>
+            `;
+
+            fetch(url)
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success && data.volunteers) {
+                        renderVolunteers(data.volunteers);
+                        resultCount.textContent = `Найдено: ${data.volunteers.length}`;
+                    } else {
+                        volunteersList.innerHTML = '<div class="alert alert-warning">Ошибка загрузки данных</div>';
+                    }
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    volunteersList.innerHTML = '<div class="alert alert-danger">Ошибка соединения</div>';
+                });
+        }, 300); // debounce 300ms
+    }
+
+    function renderVolunteers(volunteers) {
+        if (volunteers.length === 0) {
+            volunteersList.innerHTML = '<div class="alert alert-info text-center">Ничего не найдено</div>';
+            return;
+        }
+
+        let html = '';
+        volunteers.forEach(v => {
+            const avatarHtml = v.photo_url
+                ? `<img src="${v.photo_url}" class="volunteer-avatar" alt="">`
+                : `<div class="volunteer-avatar"><i class="fas fa-user"></i></div>`;
+
+            html += `
+                <a href="/volunteer/${v.id}" class="volunteer-list-item">
+                    ${avatarHtml}
+                    <span class="volunteer-name">${v.full_name}</span>
+                    <i class="fas fa-chevron-right chevron-icon"></i>
+                </a>
+            `;
+        });
+
+        volunteersList.innerHTML = html;
+    }
+
+    // События
+    searchInput.addEventListener('input', loadVolunteers);
+    sortSelect.addEventListener('change', loadVolunteers);
+
+    // Первоначальная загрузка
+    loadVolunteers();
+});
+</script>
+{% endblock %}

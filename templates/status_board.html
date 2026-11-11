@@ -1,0 +1,754 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Статус систем - Волонтёрский отряд Крылья</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/all.min.css') }}">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #0f2027, #203a43, #2c5364);
+            color: #fff;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .status-container {
+            width: 100%;
+            max-width: 1200px;
+            background: rgba(255, 255, 255, 0.08);
+            backdrop-filter: blur(20px);
+            border-radius: 25px;
+            padding: 40px;
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        /* НАВИГАЦИЯ */
+        .status-nav {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            background: rgba(0, 0, 0, 0.8);
+            backdrop-filter: blur(10px);
+            padding: 15px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 1000;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .nav-left, .nav-right {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .nav-brand {
+            font-size: 1.4rem;
+            font-weight: 700;
+            color: #00b4db;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .nav-link {
+            color: #a0c8e0;
+            text-decoration: none;
+            padding: 8px 15px;
+            border-radius: 10px;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .nav-link:hover {
+            background: rgba(0, 180, 219, 0.2);
+            color: #88e2ff;
+        }
+
+        .nav-link.active {
+            background: rgba(0, 180, 219, 0.3);
+            color: #00b4db;
+        }
+
+        /* Основной контент */
+        .status-container {
+            width: 100%;
+            max-width: 1200px;
+            margin: 80px auto 30px;
+            background: rgba(255, 255, 255, 0.08);
+            backdrop-filter: blur(20px);
+            border-radius: 25px;
+            padding: 40px;
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        /* Остальные стили остаются без изменений */
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .header h1 {
+            font-size: 2.8rem;
+            margin-bottom: 10px;
+            background: linear-gradient(45deg, #00b4db, #0083b0);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0 5px 15px rgba(0, 180, 219, 0.2);
+        }
+
+        .header p {
+            color: #a0c8e0;
+            font-size: 1.1rem;
+        }
+
+        .timestamp {
+            text-align: center;
+            margin-bottom: 30px;
+            color: #88c7ff;
+            font-size: 0.9rem;
+        }
+
+        .status-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 25px;
+            margin-bottom: 40px;
+        }
+
+        .status-card {
+            background: linear-gradient(145deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.05));
+            border-radius: 20px;
+            padding: 25px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .status-card:hover {
+            transform: translateY(-8px);
+            border-color: rgba(255, 255, 255, 0.2);
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.2);
+        }
+
+        .status-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: linear-gradient(90deg, #00b4db, #0083b0);
+        }
+
+        .status-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .status-icon {
+            width: 60px;
+            height: 60px;
+            border-radius: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 20px;
+            font-size: 28px;
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .status-title {
+            font-size: 1.4rem;
+            font-weight: 600;
+        }
+
+        .status-value {
+            display: inline-block;
+            padding: 6px 15px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            margin-left: 10px;
+        }
+
+        .status-healthy {
+            background: linear-gradient(45deg, #00b09b, #96c93d);
+            color: white;
+        }
+
+        .status-warning {
+            background: linear-gradient(45deg, #f7971e, #ffd200);
+            color: #333;
+        }
+
+        .status-unhealthy {
+            background: linear-gradient(45deg, #ff416c, #ff4b2b);
+            color: white;
+        }
+
+        .status-disabled {
+            background: linear-gradient(45deg, #8e9eab, #eef2f3);
+            color: #333;
+        }
+
+        .status-details {
+            color: #c1d6e6;
+            font-size: 0.95rem;
+            line-height: 1.5;
+            margin-bottom: 20px;
+        }
+
+        .details-btn {
+            background: rgba(0, 180, 219, 0.2);
+            border: 1px solid rgba(0, 180, 219, 0.4);
+            color: #88e2ff;
+            padding: 10px 20px;
+            border-radius: 15px;
+            cursor: pointer;
+            font-size: 0.95rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.3s ease;
+            width: 100%;
+            justify-content: center;
+        }
+
+        .details-btn:hover {
+            background: rgba(0, 180, 219, 0.3);
+            transform: scale(1.03);
+        }
+
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            backdrop-filter: blur(10px);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .modal {
+            background: linear-gradient(135deg, #1a2a3a, #2c3e50);
+            border-radius: 25px;
+            padding: 40px;
+            max-width: 600px;
+            width: 100%;
+            max-height: 80vh;
+            overflow-y: auto;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 30px 60px rgba(0, 0, 0, 0.4);
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+
+        .modal-title {
+            font-size: 1.8rem;
+            background: linear-gradient(45deg, #00b4db, #0083b0);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .close-btn {
+            background: none;
+            border: none;
+            color: #88c7ff;
+            font-size: 2rem;
+            cursor: pointer;
+            transition: color 0.3s;
+        }
+
+        .close-btn:hover {
+            color: #ff416c;
+        }
+
+        .auth-form {
+            margin: 30px 0;
+        }
+
+        .auth-input {
+            width: 100%;
+            padding: 15px;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 15px;
+            color: white;
+            font-size: 1rem;
+            margin-bottom: 15px;
+        }
+
+        .auth-input:focus {
+            outline: none;
+            border-color: #00b4db;
+            box-shadow: 0 0 0 3px rgba(0, 180, 219, 0.2);
+        }
+
+        .auth-btn {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(45deg, #00b4db, #0083b0);
+            border: none;
+            border-radius: 15px;
+            color: white;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .auth-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(0, 180, 219, 0.3);
+        }
+
+        .detailed-info {
+            margin-top: 30px;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 15px;
+            padding: 20px;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9rem;
+            white-space: pre-wrap;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+
+        .system-info {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .info-card {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 15px;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .info-value {
+            font-size: 2rem;
+            font-weight: 700;
+            margin: 10px 0;
+            background: linear-gradient(45deg, #00b4db, #0083b0);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .info-label {
+            color: #a0c8e0;
+            font-size: 0.9rem;
+        }
+
+        .refresh-btn {
+            display: block;
+            margin: 30px auto;
+            padding: 12px 30px;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 15px;
+            color: #88c7ff;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .refresh-btn:hover {
+            background: rgba(255, 255, 255, 0.15);
+            transform: scale(1.05);
+        }
+
+        @media (max-width: 768px) {
+            .status-container {
+                padding: 20px;
+            }
+
+            .header h1 {
+                font-size: 2rem;
+            }
+
+            .status-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+ <nav class="status-nav">
+        <div class="nav-left">
+            <a href="{{ url_for('index') }}" class="nav-brand">
+                <i class="fas fa-home"></i>
+                <span>Крылья</span>
+            </a>
+            <a href="{{ url_for('status_board') }}" class="nav-link active">
+                <i class="fas fa-heartbeat"></i>
+                Статус систем
+            </a>
+        </div>
+
+        <div class="nav-right">
+            {% if current_user.is_authenticated %}
+                <a href="{{ url_for('profile') }}" class="nav-link">
+                    <i class="fas fa-user"></i>
+                    Профиль
+                </a>
+                <a href="{{ url_for('auth.logout') }}" class="nav-link">
+                    <i class="fas fa-sign-out-alt"></i>
+                    Выйти
+                </a>
+            {% else %}
+                <a href="{{ url_for('auth.login') }}" class="nav-link">
+                    <i class="fas fa-sign-in-alt"></i>
+                    Войти
+                </a>
+                <a href="{{ url_for('auth.register') }}" class="nav-link">
+                    <i class="fas fa-user-plus"></i>
+                    Регистрация
+                </a>
+            {% endif %}
+        </div>
+    </nav>
+    <div class="status-container">
+        <div class="header">
+            <h1><i class="fas fa-heartbeat"></i> Мониторинг систем</h1>
+            <p>Волонтёрский отряд "Крылья" - Статус работоспособности</p>
+        </div>
+
+        <div class="timestamp" id="timestamp">
+            Последнее обновление: загрузка...
+        </div>
+
+        <div class="system-info">
+            <div class="info-card">
+                <i class="fas fa-database info-icon"></i>
+                <div class="info-value" id="dbSize">-</div>
+                <div class="info-label">Размер БД</div>
+            </div>
+            <div class="info-card">
+                <i class="fas fa-users info-icon"></i>
+                <div class="info-value" id="userCount">-</div>
+                <div class="info-label">Пользователей</div>
+            </div>
+            <div class="info-card">
+                <i class="fas fa-check-circle info-icon"></i>
+                <div class="info-value" id="healthyServices">-</div>
+                <div class="info-label">Работает сервисов</div>
+            </div>
+            <div class="info-card">
+                <i class="fas fa-clock info-icon"></i>
+                <div class="info-value" id="responseTime">-</div>
+                <div class="info-label">Время ответа</div>
+            </div>
+        </div>
+
+        <div class="status-grid" id="statusGrid">
+            <!-- Статусы будут загружены через JavaScript -->
+        </div>
+
+        <button class="refresh-btn" onclick="loadStatusData()">
+            <i class="fas fa-sync-alt"></i> Обновить статус
+        </button>
+    </div>
+
+    <!-- Модальное окно для аутентификации -->
+    <div class="modal-overlay" id="authModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h2 class="modal-title">🔐 Требуется аутентификация</h2>
+                <button class="close-btn" onclick="closeAuthModal()">&times;</button>
+            </div>
+
+            <p>Для просмотра детальной информации введите пароль администратора:</p>
+
+            <div class="auth-form">
+                <input type="password"
+                       class="auth-input"
+                       id="adminPassword"
+                       placeholder="Введите пароль администратора"
+                       onkeypress="handlePasswordEnter(event)">
+                <button class="auth-btn" onclick="authenticateForDetails()">
+                    <i class="fas fa-unlock"></i> Показать детали
+                </button>
+            </div>
+
+            <div id="authError" style="color: #ff416c; text-align: center; margin-top: 10px; display: none;">
+                Неверный пароль
+            </div>
+
+            <div class="detailed-info" id="detailedInfo" style="display: none;">
+                <!-- Детальная информация будет здесь -->
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function getCSRFToken() {
+    return document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') ||
+           document.querySelector('input[name="csrf_token"]')?.value;
+}
+        let statusData = {};
+        let currentService = '';
+
+        // Загрузка данных статуса
+        async function loadStatusData() {
+            try {
+                const response = await fetch('/health/detailed');
+                headers: {
+            'X-CSRFToken': getCSRFToken()
+        },
+                const data = await response.json();
+                statusData = data;
+
+                updateStatusDisplay(data);
+                updateTimestamp();
+
+            } catch (error) {
+                console.error('Ошибка загрузки статуса:', error);
+                showError('Не удалось загрузить статус систем');
+            }
+        }
+
+        // Обновление отображения статуса
+        function updateStatusDisplay(data) {
+            const grid = document.getElementById('statusGrid');
+            grid.innerHTML = '';
+
+            const services = [
+                {
+                    key: 'database',
+                    title: 'База данных',
+                    icon: 'fas fa-database',
+                    description: 'Основная база данных MySQL'
+                },
+                {
+                    key: 'email',
+                    title: 'Почтовый сервис',
+                    icon: 'fas fa-envelope',
+                    description: 'SMTP сервер для отправки email'
+                },
+                {
+                    key: 'telegram',
+                    title: 'Telegram бот',
+                    icon: 'fab fa-paper-plane',
+                    description: 'Бот для уведомлений и аутентификации'
+                },
+                {
+                    key: 'system',
+                    title: 'Системные ресурсы',
+                    icon: 'fas fa-server',
+                    description: 'Загрузка CPU, памяти и диска'
+                }
+            ];
+
+            let healthyCount = 0;
+
+            services.forEach(service => {
+                const serviceData = data[service.key];
+                const status = serviceData ? serviceData.status : 'unhealthy';
+
+                if (status === 'healthy') healthyCount++;
+
+                const card = document.createElement('div');
+                card.className = 'status-card';
+
+                let statusClass = 'status-healthy';
+                let statusText = 'Работает';
+
+                switch (status) {
+                    case 'healthy':
+                        statusClass = 'status-healthy';
+                        statusText = 'Работает';
+                        break;
+                    case 'warning':
+                        statusClass = 'status-warning';
+                        statusText = 'Предупреждение';
+                        break;
+                    case 'unhealthy':
+                        statusClass = 'status-unhealthy';
+                        statusText = 'Не работает';
+                        break;
+                    case 'disabled':
+                        statusClass = 'status-disabled';
+                        statusText = 'Отключено';
+                        break;
+                }
+
+                card.innerHTML = `
+                    <div class="status-header">
+                        <div class="status-icon">
+                            <i class="${service.icon}"></i>
+                        </div>
+                        <div>
+                            <div class="status-title">${service.title}</div>
+                            <span class="status-value ${statusClass}">${statusText}</span>
+                        </div>
+                    </div>
+                    <div class="status-details">
+                        ${service.description}
+                        ${serviceData && serviceData.response_time ?
+                            `<br><small>Время ответа: ${serviceData.response_time}с</small>` : ''}
+                    </div>
+                    <button class="details-btn" onclick="showAuthModal('${service.key}')">
+                        <i class="fas fa-chart-bar"></i> Детальная информация
+                    </button>
+                `;
+
+                grid.appendChild(card);
+            });
+
+            // Обновляем общую статистику
+            document.getElementById('healthyServices').textContent =
+                `${healthyCount}/${services.length}`;
+
+            if (data.database && data.database.database_size) {
+                document.getElementById('dbSize').textContent =
+                    data.database.database_size;
+            }
+
+            if (data.database && data.database.response_time) {
+                document.getElementById('responseTime').textContent =
+                    data.database.response_time + 'с';
+            }
+        }
+
+        // Обновление системной информации
+        async function updateSystemInfo() {
+            try {
+                const response = await fetch('/api/status/system-info');
+                const data = await response.json();
+
+                if (data.user_count) {
+                    document.getElementById('userCount').textContent =
+                        data.user_count.toLocaleString();
+                }
+            } catch (error) {
+                console.error('Ошибка загрузки системной информации:', error);
+            }
+        }
+
+        // Обновление времени
+        function updateTimestamp() {
+            const now = new Date();
+            const timestamp = document.getElementById('timestamp');
+            timestamp.textContent =
+                `Последнее обновление: ${now.toLocaleTimeString()} ${now.toLocaleDateString()}`;
+        }
+
+        // Модальное окно аутентификации
+        function showAuthModal(serviceKey) {
+            currentService = serviceKey;
+            document.getElementById('authModal').style.display = 'flex';
+            document.getElementById('adminPassword').focus();
+            document.getElementById('authError').style.display = 'none';
+            document.getElementById('detailedInfo').style.display = 'none';
+        }
+
+        function closeAuthModal() {
+            document.getElementById('authModal').style.display = 'none';
+            document.getElementById('adminPassword').value = '';
+            document.getElementById('detailedInfo').style.display = 'none';
+        }
+
+        function handlePasswordEnter(event) {
+            if (event.key === 'Enter') {
+                authenticateForDetails();
+            }
+        }
+
+        async function authenticateForDetails() {
+            const password = document.getElementById('adminPassword').value;
+
+            try {
+                const response = await fetch('/api/status/authenticate', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ password: password })
+                });
+
+                const result = await response.json();
+
+                if (result.success) {
+                    showDetailedInfo(currentService);
+                } else {
+                    document.getElementById('authError').style.display = 'block';
+                }
+            } catch (error) {
+                console.error('Ошибка аутентификации:', error);
+                document.getElementById('authError').textContent = 'Ошибка сервера';
+                document.getElementById('authError').style.display = 'block';
+            }
+        }
+
+        function showDetailedInfo(serviceKey) {
+            const serviceData = statusData[serviceKey];
+            const infoDiv = document.getElementById('detailedInfo');
+
+            let infoHTML = `<h3>Детальная информация: ${serviceKey}</h3>`;
+
+            if (serviceData) {
+                infoHTML += '<pre>' + JSON.stringify(serviceData, null, 2) + '</pre>';
+            } else {
+                infoHTML += '<p>Данные не доступны</p>';
+            }
+
+            infoDiv.innerHTML = infoHTML;
+            infoDiv.style.display = 'block';
+        }
+
+        // Показ ошибки
+        function showError(message) {
+            const grid = document.getElementById('statusGrid');
+            grid.innerHTML = `
+                <div style="text-align: center; grid-column: 1 / -1; padding: 40px;">
+                    <i class="fas fa-exclamation-triangle" style="font-size: 3rem; color: #ff416c; margin-bottom: 20px;"></i>
+                    <h3>${message}</h3>
+                    <button class="refresh-btn" onclick="loadStatusData()">
+                        <i class="fas fa-redo"></i> Попробовать снова
+                    </button>
+                </div>
+            `;
+        }
+
+        // Инициализация
+        document.addEventListener('DOMContentLoaded', () => {
+            loadStatusData();
+            updateSystemInfo();
+
+            // Автоматическое обновление каждые 30 секунд
+            setInterval(loadStatusData, 30000);
+            setInterval(updateSystemInfo, 60000);
+        });
+    </script>
+</body>
+</html>

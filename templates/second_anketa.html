@@ -1,0 +1,433 @@
+{% extends "base.html" %}
+
+{% block title %}Задание №2 | «Крылья»{% endblock %}
+
+{% block content %}
+<div class="max-w-4xl mx-auto px-4 py-8">
+    <div class="neu-raised p-6 md:p-8 rounded-3xl">
+        <h2 class="text-2xl font-semibold mb-2">Задание №2 | «Крылья»</h2>
+        <p class="text-gray-500 dark:text-gray-400 mb-6">Загрузите документы и опишите свой опыт</p>
+
+        <div class="p-4 bg-blue-50 dark:bg-blue-900/30 rounded-xl border-l-4 border-blue-500 text-sm text-blue-800 dark:text-blue-200 mb-6">
+            <h5 class="font-semibold flex items-center gap-2 mb-2">
+                <span class="iconify" data-icon="lucide:info"></span> Важная информация
+            </h5>
+            <ul class="list-disc list-inside space-y-1">
+                <li>Максимальный размер каждого файла: <strong>10 МБ</strong></li>
+                <li>Допустимые форматы: PDF, DOC, DOCX, JPG, PNG</li>
+                <li>После отправки изменить данные будет невозможно</li>
+                <li>Для дипломов и наград можно загрузить несколько файлов</li>
+            </ul>
+        </div>
+
+        <form method="POST" id="secondAnketaForm" class="space-y-6">
+            {{ form.hidden_tag() }}
+            <input type="hidden" name="characteristic_url" id="characteristic_url" value="">
+            <input type="hidden" name="diplomas_url" id="diplomas_url" value="">
+            <input type="hidden" name="photo_url" id="photo_url" value="">
+
+            <!-- Характеристика -->
+            <div class="neu-raised p-5 rounded-2xl">
+                <h5 class="font-semibold text-lg mb-3">Характеристика <span class="text-red-500">*</span></h5>
+                <div class="flex flex-wrap gap-2">
+                    <input type="file" id="characteristic_file" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png" class="hidden" required>
+                    <button type="button" id="choose_characteristic_btn" class="neu-btn px-4 py-2 rounded-xl text-sm">
+                        <span class="iconify mr-1" data-icon="lucide:folder-open"></span> Выбрать файл
+                    </button>
+                    <span id="characteristic_file_name" class="text-sm self-center"></span>
+                </div>
+                <div id="characteristic_progress_container" class="hidden mt-2">
+                    <div class="h-3 rounded-full neu-inset overflow-hidden">
+                        <div id="characteristic_progress" class="h-full bg-gradient-to-r from-orange-500 to-orange-600 transition-all" style="width: 0%"></div>
+                    </div>
+                </div>
+                <div id="characteristic_status" class="text-sm mt-2"></div>
+            </div>
+
+            <!-- Дипломы -->
+            <div class="neu-raised p-5 rounded-2xl">
+                <h5 class="font-semibold text-lg mb-3">Дипломы / награды</h5>
+                <div class="flex flex-wrap gap-2 mb-3">
+                    <input type="file" id="diplomas_file" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png" multiple class="hidden">
+                    <button type="button" id="choose_diplomas_btn" class="neu-btn px-4 py-2 rounded-xl text-sm">
+                        <span class="iconify mr-1" data-icon="lucide:folder-open"></span> Выбрать файлы
+                    </button>
+                </div>
+                <div id="diplomas_list" class="text-sm">
+                    <p class="text-gray-500 mb-1">Загруженные файлы:</p>
+                    <ul id="diplomas_items" class="space-y-1"></ul>
+                </div>
+                <div id="diplomas_progress_container" class="hidden mt-2">
+                    <div class="h-3 rounded-full neu-inset overflow-hidden">
+                        <div id="diplomas_progress" class="h-full bg-gradient-to-r from-orange-500 to-orange-600 transition-all" style="width: 0%"></div>
+                    </div>
+                </div>
+                <div id="diplomas_status" class="text-sm mt-2"></div>
+            </div>
+
+            <!-- Фото -->
+            <div class="neu-raised p-5 rounded-2xl">
+                <h5 class="font-semibold text-lg mb-3">Фотография участника</h5>
+                <div class="flex flex-wrap gap-2">
+                    <input type="file" id="photo_file" accept=".jpg,.jpeg,.png" class="hidden">
+                    <button type="button" id="choose_photo_btn" class="neu-btn px-4 py-2 rounded-xl text-sm">
+                        <span class="iconify mr-1" data-icon="lucide:camera"></span> Выбрать фото
+                    </button>
+                    <span id="photo_file_name" class="text-sm self-center"></span>
+                </div>
+                <div id="photo_progress_container" class="hidden mt-2">
+                    <div class="h-3 rounded-full neu-inset overflow-hidden">
+                        <div id="photo_progress" class="h-full bg-gradient-to-r from-orange-500 to-orange-600 transition-all" style="width: 0%"></div>
+                    </div>
+                </div>
+                <div id="photo_status" class="text-sm mt-2"></div>
+            </div>
+
+            <!-- Текстовая область -->
+            <div class="neu-raised p-5 rounded-2xl">
+                <h5 class="font-semibold text-lg mb-3">Волонтерская деятельность</h5>
+                <textarea id="volunteer_activity" name="volunteer_activity" rows="6" maxlength="2000"
+                          placeholder="Расскажите, где и как вы занимались волонтерством..."
+                          class="w-full px-4 py-3 rounded-xl neu-inset bg-transparent text-sm focus:outline-none focus:ring-2 focus:ring-orange-500"></textarea>
+                <div class="text-xs text-gray-500 mt-1"><span id="charCount">0</span> / 2000 символов</div>
+            </div>
+
+            <button type="submit" id="submitBtn" disabled
+                    class="w-full py-3 px-6 rounded-xl text-sm font-medium text-white bg-gradient-to-br from-orange-500 to-orange-600 shadow-lg hover:shadow-xl transition neu-btn disabled:opacity-50 disabled:cursor-not-allowed">
+                <span class="iconify inline-block mr-2" data-icon="lucide:send"></span> Завершить второе задание
+            </button>
+        </form>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const token = '{{ token }}';
+    const csrfToken = document.querySelector('meta[name="csrf-token"]').getAttribute('content');
+
+    const characteristicFile = document.getElementById('characteristic_file');
+    const diplomasFile = document.getElementById('diplomas_file');
+    const photoFile = document.getElementById('photo_file');
+    const characteristicUrl = document.getElementById('characteristic_url');
+    const diplomasUrl = document.getElementById('diplomas_url');
+    const photoUrl = document.getElementById('photo_url');
+    const volunteerActivity = document.getElementById('volunteer_activity');
+    const submitBtn = document.getElementById('submitBtn');
+    const form = document.getElementById('secondAnketaForm');
+
+    let diplomasUrls = [];
+    let activeUploads = new Map();
+    let characteristicUploaded = false;
+
+    function updateSubmitButton() {
+        submitBtn.disabled = !characteristicUploaded;
+    }
+    function updateDiplomasHiddenField() {
+        diplomasUrl.value = JSON.stringify(diplomasUrls);
+    }
+    function addDiplomaUrl(url, fileName) {
+        diplomasUrls.push(url);
+        updateDiplomasHiddenField();
+        addDiplomaListItem(fileName, url);
+    }
+    function removeDiplomaUrl(url, listItemId) {
+        diplomasUrls = diplomasUrls.filter(u => u !== url);
+        updateDiplomasHiddenField();
+        const item = document.getElementById(listItemId);
+        if (item) item.remove();
+    }
+    function addDiplomaListItem(fileName, url) {
+        const list = document.getElementById('diplomas_items');
+        const itemId = 'diploma_' + Date.now() + '_' + Math.random().toString(36).substr(2, 8);
+        const li = document.createElement('li');
+        li.id = itemId;
+        li.className = 'flex items-center justify-between py-2 px-3 rounded-lg bg-gray-50 dark:bg-gray-800 text-sm';
+        li.innerHTML = `<span><span class="iconify text-orange-500 mr-2" data-icon="lucide:file-text"></span>${escapeHtml(fileName)}</span>
+                        <button type="button" class="text-red-500 hover:text-red-700" data-url="${url}" data-item="${itemId}">
+                            <span class="iconify" data-icon="lucide:trash-2"></span>
+                        </button>`;
+        list.appendChild(li);
+        li.querySelector('button').addEventListener('click', function() {
+            removeDiplomaUrl(url, itemId);
+        });
+    }
+
+    function uploadDiplomaFile(file) {
+        return new Promise((resolve, reject) => {
+            if (file.size > 10 * 1024 * 1024) return reject(new Error(`Файл "${file.name}" слишком большой`));
+            const allowed = ['application/pdf','application/msword','application/vnd.openxmlformats-officedocument.wordprocessingml.document','image/jpeg','image/png'];
+            if (!allowed.includes(file.type)) return reject(new Error(`Недопустимый тип файла "${file.name}"`));
+
+            if (activeUploads.has(file.name)) {
+                activeUploads.get(file.name).abort();
+                activeUploads.delete(file.name);
+            }
+            const controller = new AbortController();
+            activeUploads.set(file.name, controller);
+
+            const formData = new FormData();
+            formData.append('file', file);
+            formData.append('type', 'diplomas');
+
+            fetch('/api/upload-second-anketa-file?token=' + encodeURIComponent(token), {
+                method: 'POST',
+                headers: {'X-CSRFToken': csrfToken},
+                body: formData,
+                signal: controller.signal
+            })
+            .then(r => r.json())
+            .then(data => {
+                activeUploads.delete(file.name);
+                if (data.success) resolve(data.url);
+                else reject(new Error(data.message || 'Ошибка загрузки'));
+            })
+            .catch(err => {
+                activeUploads.delete(file.name);
+                if (err.name === 'AbortError') return;
+                reject(err);
+            });
+        });
+    }
+
+    function uploadCharacteristicFile(file) {
+        return new Promise((resolve, reject) => {
+            if (file.size > 10 * 1024 * 1024) return reject(new Error('Файл слишком большой'));
+            const allowed = ['application/pdf','application/msword','application/vnd.openxmlformats-officedocument.wordprocessingml.document','image/jpeg','image/png'];
+            if (!allowed.includes(file.type)) return reject(new Error('Недопустимый тип файла'));
+
+            const progressCont = document.getElementById('characteristic_progress_container');
+            const progressBar = document.getElementById('characteristic_progress');
+            const statusDiv = document.getElementById('characteristic_status');
+            progressCont.classList.remove('hidden');
+            progressBar.style.width = '0%';
+            statusDiv.innerHTML = '';
+
+            const formData = new FormData();
+            formData.append('file', file);
+            formData.append('type', 'characteristic');
+
+            const xhr = new XMLHttpRequest();
+            xhr.open('POST', '/api/upload-second-anketa-file?token=' + encodeURIComponent(token));
+            xhr.setRequestHeader('X-CSRFToken', csrfToken);
+            xhr.upload.onprogress = e => {
+                if (e.lengthComputable) {
+                    const pct = Math.round(e.loaded/e.total*100);
+                    progressBar.style.width = pct + '%';
+                }
+            };
+            xhr.onload = () => {
+                try {
+                    const data = JSON.parse(xhr.responseText);
+                    if (data.success) {
+                        document.getElementById('characteristic_file_name').innerHTML = `<span class="iconify text-green-500 mr-1" data-icon="lucide:check-circle"></span> ${file.name}`;
+                        statusDiv.innerHTML = '<span class="text-green-500">Файл загружен</span>';
+                        progressCont.classList.add('hidden');
+                        resolve(data.url);
+                    } else {
+                        reject(new Error(data.message || 'Ошибка'));
+                    }
+                } catch (e) {
+                    reject(new Error('Некорректный ответ сервера'));
+                }
+            };
+            xhr.onerror = () => reject(new Error('Ошибка сети'));
+            xhr.send(formData);
+        });
+    }
+
+    function uploadPhotoFile(file) {
+        return new Promise((resolve, reject) => {
+            if (file.size > 10 * 1024 * 1024) return reject(new Error('Файл слишком большой'));
+            if (!['image/jpeg','image/png'].includes(file.type)) return reject(new Error('Допустимы только JPG/PNG'));
+
+            const progressCont = document.getElementById('photo_progress_container');
+            const progressBar = document.getElementById('photo_progress');
+            const statusDiv = document.getElementById('photo_status');
+            progressCont.classList.remove('hidden');
+            progressBar.style.width = '0%';
+            statusDiv.innerHTML = '';
+
+            const formData = new FormData();
+            formData.append('file', file);
+            formData.append('type', 'photo');
+
+            const xhr = new XMLHttpRequest();
+            xhr.open('POST', '/api/upload-second-anketa-file?token=' + encodeURIComponent(token));
+            xhr.setRequestHeader('X-CSRFToken', csrfToken);
+            xhr.upload.onprogress = e => {
+                if (e.lengthComputable) {
+                    const pct = Math.round(e.loaded/e.total*100);
+                    progressBar.style.width = pct + '%';
+                }
+            };
+            xhr.onload = () => {
+                try {
+                    const data = JSON.parse(xhr.responseText);
+                    if (data.success) {
+                        document.getElementById('photo_file_name').innerHTML = `<span class="iconify text-green-500 mr-1" data-icon="lucide:check-circle"></span> ${file.name}`;
+                        statusDiv.innerHTML = '<span class="text-green-500">Фото загружено</span>';
+                        progressCont.classList.add('hidden');
+                        resolve(data.url);
+                    } else {
+                        reject(new Error(data.message || 'Ошибка'));
+                    }
+                } catch (e) {
+                    reject(new Error('Некорректный ответ сервера'));
+                }
+            };
+            xhr.onerror = () => reject(new Error('Ошибка сети'));
+            xhr.send(formData);
+        });
+    }
+
+    characteristicFile.addEventListener('change', function() {
+        const file = this.files[0];
+        if (!file) return;
+        uploadCharacteristicFile(file)
+            .then(url => {
+                characteristicUrl.value = url;
+                characteristicUploaded = true;
+                updateSubmitButton();
+            })
+            .catch(err => {
+                document.getElementById('characteristic_status').innerHTML = `<span class="text-red-500">${err.message}</span>`;
+                characteristicUploaded = false;
+                updateSubmitButton();
+                this.value = '';
+            });
+    });
+
+    diplomasFile.addEventListener('change', function() {
+        const files = Array.from(this.files);
+        if (!files.length) return;
+        const statusDiv = document.getElementById('diplomas_status');
+        statusDiv.innerHTML = '<span class="text-blue-500"><span class="iconify animate-spin mr-1" data-icon="lucide:loader-2"></span> Загрузка...</span>';
+        let completed = 0, errors = [];
+        files.forEach(file => {
+            uploadDiplomaFile(file)
+                .then(url => {
+                    addDiplomaUrl(url, file.name);
+                    completed++;
+                    if (completed === files.length) {
+                        statusDiv.innerHTML = '<span class="text-green-500">Все файлы загружены</span>';
+                    }
+                })
+                .catch(err => {
+                    errors.push(`${file.name}: ${err.message}`);
+                    completed++;
+                    if (completed === files.length) {
+                        statusDiv.innerHTML = errors.length === files.length
+                            ? '<span class="text-red-500">Ошибка загрузки всех файлов</span>'
+                            : `<span class="text-yellow-500">Некоторые файлы не загружены: ${errors.join('; ')}</span>`;
+                    }
+                });
+        });
+        this.value = '';
+    });
+
+    photoFile.addEventListener('change', function() {
+        const file = this.files[0];
+        if (!file) return;
+        uploadPhotoFile(file)
+            .then(url => photoUrl.value = url)
+            .catch(err => {
+                document.getElementById('photo_status').innerHTML = `<span class="text-red-500">${err.message}</span>`;
+                this.value = '';
+            });
+    });
+
+    document.getElementById('choose_characteristic_btn').addEventListener('click', () => characteristicFile.click());
+    document.getElementById('choose_diplomas_btn').addEventListener('click', () => diplomasFile.click());
+    document.getElementById('choose_photo_btn').addEventListener('click', () => photoFile.click());
+
+    form.addEventListener('submit', function(e) {
+        e.preventDefault();
+        if (!characteristicUrl.value) {
+            showErrorMessage('Не загружена характеристика');
+            return;
+        }
+        const btn = submitBtn;
+        const origHTML = btn.innerHTML;
+        btn.innerHTML = '<span class="iconify animate-spin mr-1" data-icon="lucide:loader-2"></span> Отправка...';
+        btn.disabled = true;
+
+        const jsonData = {
+            characteristic_url: characteristicUrl.value,
+            diplomas_url: diplomasUrls,
+            photo_url: photoUrl.value,
+            volunteer_activity: volunteerActivity.value.trim(),
+            one_time_token: token
+        };
+
+        fetch('/api/second-anketa?token=' + encodeURIComponent(token), {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json', 'X-CSRFToken': csrfToken},
+            body: JSON.stringify(jsonData)
+        })
+        .then(r => r.json().then(data => ({status: r.status, body: data})))
+        .then(({status, body}) => {
+            if (body.success) {
+                showSuccessMessage();
+                setTimeout(() => window.location.href = body.redirect || '/profile', 2000);
+            } else {
+                throw new Error(body.message || 'Ошибка');
+            }
+        })
+        .catch(err => {
+            showErrorMessage(err.message);
+            btn.innerHTML = origHTML;
+            btn.disabled = false;
+        });
+    });
+
+    function showSuccessMessage() {
+    const container = document.querySelector('.neu-raised.p-6');
+    if (container) {
+        container.innerHTML = `
+            <div class="text-center py-12">
+                <div class="flex flex-col items-center">
+                    <span class="iconify text-6xl text-green-500 mb-4" data-icon="lucide:check-circle"></span>
+                    <h3 class="text-xl font-semibold text-green-600 dark:text-green-400">Задание успешно выполнено!</h3>
+                    <p class="text-gray-500 dark:text-gray-400 mt-2">Спасибо! Вы будете перенаправлены в личный кабинет.</p>
+                    <div class="mt-4 w-full max-w-xs h-1.5 rounded-full neu-inset overflow-hidden">
+                        <div class="h-full bg-gradient-to-r from-green-400 to-green-600 animate-pulse" style="width: 100%"></div>
+                    </div>
+                    <a href="/profile" class="mt-6 inline-block neu-btn px-6 py-3 rounded-xl text-white bg-gradient-to-br from-green-500 to-green-600">Перейти в профиль сейчас</a>
+                </div>
+            </div>`;
+    }
+}
+
+    function showErrorMessage(message) {
+        const existing = document.querySelectorAll('.alert-error');
+        existing.forEach(el => el.remove());
+        const alertDiv = document.createElement('div');
+        alertDiv.className = 'alert-error p-4 bg-red-50 dark:bg-red-900/20 rounded-xl border-l-4 border-red-500 text-red-600 dark:text-red-400 mb-4';
+        alertDiv.innerHTML = `<h5 class="font-semibold flex items-center gap-2"><span class="iconify" data-icon="lucide:alert-circle"></span> Ошибка!</h5><p class="mt-1">${escapeHtml(message)}</p>`;
+        const container = document.querySelector('.neu-raised.p-6');
+        if (container) {
+            container.insertBefore(alertDiv, container.firstChild);
+            alertDiv.scrollIntoView({behavior:'smooth', block:'center'});
+        }
+    }
+
+    function escapeHtml(str) {
+        if (!str) return '';
+        return str.replace(/[&<>]/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;'}[m]));
+    }
+
+    volunteerActivity.addEventListener('input', () => {
+        document.getElementById('charCount').textContent = volunteerActivity.value.length;
+    });
+
+    let formSubmitted = false;
+    window.addEventListener('beforeunload', e => {
+        if (!formSubmitted && (characteristicFile.files.length || diplomasUrls.length || photoFile.files.length)) {
+            e.preventDefault();
+            e.returnValue = '';
+        }
+    });
+    form.addEventListener('submit', () => formSubmitted = true);
+});
+</script>
+{% endblock %}

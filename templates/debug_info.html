@@ -1,0 +1,48 @@
+<!-- Добавляем временно в custom_anketa.html для отладки -->
+<div class="card mt-4">
+    <div class="card-header bg-warning">
+        <h5 class="mb-0">Отладочная информация</h5>
+    </div>
+    <div class="card-body">
+        <p><strong>Токен:</strong> <code id="debugToken">{{ token }}</code></p>
+        <p><strong>User ID:</strong> {{ current_user.id }}</p>
+        <p><strong>Username:</strong> {{ current_user.username }}</p>
+        <button class="btn btn-sm btn-outline-secondary" onclick="testSubmission()">
+            Тестовая отправка
+        </button>
+    </div>
+</div>
+
+<script>
+function testSubmission() {
+    const testData = {
+        first_name: "{{ current_user.first_name }}",
+        last_name: "{{ current_user.last_name }}",
+        city: "{{ current_user.city }}",
+        was_in_zubrenok: "yes",
+        zubrenok_visits: "3",
+        education_place: "school",
+        motivation: "Тестовое сообщение с достаточным количеством символов для проверки работы формы.",
+        one_time_token: "{{ token }}"
+    };
+
+    console.log('Test data:', testData);
+
+    fetch('/api/custom-anketa?token=' + encodeURIComponent('{{ token }}'), {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(testData)
+    })
+    .then(response => response.json())
+    .then(data => {
+        console.log('Test response:', data);
+        alert('Тестовый ответ: ' + JSON.stringify(data));
+    })
+    .catch(error => {
+        console.error('Test error:', error);
+        alert('Тестовая ошибка: ' + error.message);
+    });
+}
+</script>

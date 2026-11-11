@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+
+{% block title %}Редактирование новости – Админ-панель{% endblock %}
+
+{% block content %}
+<div class="max-w-4xl mx-auto px-4 py-8">
+    <h1 class="text-3xl md:text-4xl font-bold mb-6">Редактирование новости</h1>
+
+    <div class="neu-raised p-6 md:p-8 rounded-2xl">
+        <form method="POST" class="space-y-6">
+            {{ form.hidden_tag() }}
+
+            <div>
+                <label for="title" class="block text-sm font-medium text-gray-600 dark:text-gray-300 mb-2">
+                    {{ form.title.label.text }}
+                </label>
+                {{ form.title(class="w-full px-4 py-3 rounded-xl text-sm text-gray-700 dark:text-gray-200 neu-inset bg-transparent focus:outline-none focus:ring-2 focus:ring-orange-500") }}
+                {% if form.title.errors %}
+                <div class="text-red-500 text-xs mt-1">
+                    {% for error in form.title.errors %}
+                    <p>{{ error }}</p>
+                    {% endfor %}
+                </div>
+                {% endif %}
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div>
+                    <label for="tag" class="block text-sm font-medium text-gray-600 dark:text-gray-300 mb-2">
+                        {{ form.tag.label.text }}
+                    </label>
+                    {{ form.tag(class="w-full px-4 py-3 rounded-xl text-sm text-gray-700 dark:text-gray-200 neu-inset bg-transparent focus:outline-none focus:ring-2 focus:ring-orange-500") }}
+                    {% if form.tag.errors %}
+                    <div class="text-red-500 text-xs mt-1">
+                        {% for error in form.tag.errors %}
+                        <p>{{ error }}</p>
+                        {% endfor %}
+                    </div>
+                    {% endif %}
+                </div>
+                <div>
+                    <label for="image_url" class="block text-sm font-medium text-gray-600 dark:text-gray-300 mb-2">
+                        {{ form.image_url.label.text }}
+                    </label>
+                    {{ form.image_url(class="w-full px-4 py-3 rounded-xl text-sm text-gray-700 dark:text-gray-200 neu-inset bg-transparent focus:outline-none focus:ring-2 focus:ring-orange-500", placeholder="https://example.com/image.jpg") }}
+                </div>
+            </div>
+
+            <div>
+                <label for="content" class="block text-sm font-medium text-gray-600 dark:text-gray-300 mb-2">
+                    {{ form.content.label.text }}
+                </label>
+                {{ form.content(class="w-full px-4 py-3 rounded-xl text-sm text-gray-700 dark:text-gray-200 neu-inset bg-transparent focus:outline-none focus:ring-2 focus:ring-orange-500", rows="10") }}
+                {% if form.content.errors %}
+                <div class="text-red-500 text-xs mt-1">
+                    {% for error in form.content.errors %}
+                    <p>{{ error }}</p>
+                    {% endfor %}
+                </div>
+                {% endif %}
+            </div>
+
+            <div class="flex items-center gap-2">
+                {{ form.is_published(class="w-4 h-4 rounded border-gray-300 dark:border-gray-600 text-orange-500 focus:ring-orange-500") }}
+                <label for="is_published" class="text-sm text-gray-600 dark:text-gray-300">
+                    {{ form.is_published.label.text }}
+                </label>
+            </div>
+
+            <div class="flex flex-wrap gap-3 pt-4">
+                <button type="submit" class="neu-btn px-5 py-2.5 rounded-xl text-sm font-medium text-white bg-gradient-to-br from-orange-500 to-orange-600 shadow-lg hover:shadow-xl transition">
+                    {{ form.submit.label.text }}
+                </button>
+                <a href="{{ url_for('admin_news') }}" class="neu-btn px-5 py-2.5 rounded-xl text-sm font-medium">Отмена</a>
+                <a href="{{ url_for('news_detail', post_id=post.id) }}" target="_blank" class="neu-btn px-5 py-2.5 rounded-xl text-sm font-medium flex items-center gap-2">
+                    <span class="iconify" data-icon="lucide:eye"></span>
+                    Просмотр
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

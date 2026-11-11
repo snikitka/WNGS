@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Доступ ограничен - ГК "СофтСтрим Технологии"</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/all.min.css') }}">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #2c3e50, #34495e);
+            color: #fff;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .blocked-container {
+            max-width: 600px;
+            width: 100%;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(20px);
+            border-radius: 25px;
+            padding: 50px;
+            text-align: center;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.3);
+        }
+
+        .blocked-icon {
+            font-size: 5rem;
+            color: #e74c3c;
+            margin-bottom: 30px;
+        }
+
+        .blocked-title {
+            font-size: 2.5rem;
+            margin-bottom: 20px;
+            background: linear-gradient(45deg, #e74c3c, #c0392b);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .blocked-message {
+            font-size: 1.2rem;
+            line-height: 1.6;
+            margin-bottom: 30px;
+            color: #ecf0f1;
+        }
+
+        .blocked-details {
+            background: rgba(231, 76, 60, 0.1);
+            border-left: 4px solid #e74c3c;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            text-align: left;
+        }
+
+        .blocked-actions {
+            margin-top: 30px;
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 12px 30px;
+            background: linear-gradient(45deg, #3498db, #2980b9);
+            color: white;
+            text-decoration: none;
+            border-radius: 25px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            border: none;
+            cursor: pointer;
+        }
+
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 20px rgba(52, 152, 219, 0.3);
+        }
+
+        .btn-secondary {
+            background: linear-gradient(45deg, #7f8c8d, #95a5a6);
+        }
+
+        .ip-info {
+            margin-top: 20px;
+            font-size: 0.9rem;
+            color: #bdc3c7;
+        }
+    </style>
+</head>
+<body>
+    <div class="blocked-container">
+        <div class="blocked-icon">
+            <i class="fas fa-globe-europe"></i>
+        </div>
+
+        <h1 class="blocked-title">Доступ ограничен</h1>
+
+        <div class="blocked-message">
+            <p>ГК "СофтСтрим Технологии" не может обработать ваш запрос.</p>
+            <p>Наши услуги доступны только для пользователей из России и Беларуси.</p>
+        </div>
+
+        <div class="blocked-details">
+            <p><strong>Возможные причины:</strong></p>
+            <ul>
+                <li>Вы используете VPN или прокси-сервер</li>
+                <li>Вы находитесь за пределами России и Беларуси</li>
+                <li>Настройки вашей сети определяют неверное местоположение</li>
+            </ul>
+        </div>
+
+        <div class="blocked-actions">
+            <a href="https://softstream.by" class="btn" target="_blank">
+                <i class="fas fa-external-link-alt"></i> Перейти на сайт ГК "СофтСтрим Технологии"
+            </a>
+        </div>
+
+        <div class="ip-info">
+            <p><small>Ваш IP: {{ request.remote_addr }}</small></p>
+            {% if session.get('country_check') == 'blocked' %}
+                <p><small>Обнаружен VPN/прокси</small></p>
+            {% endif %}
+        </div>
+    </div>
+</body>
+</html>

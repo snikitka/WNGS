@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block title %}{{ volunteer.full_name }} - Волонтёрский отряд «Крылья»{% endblock %}
+{% block content %}
+<div class="container py-4 py-lg-5">
+    <div class="row">
+        <div class="col-12 col-lg-8 mx-auto">
+            <div class="page-header-container mb-4 mb-lg-5">
+                <div class="row align-items-center">
+                    <div class="col-12 col-md-8">
+                        <h1 class="page-title text-center text-md-start mb-3 mb-md-0">{{ volunteer.full_name }}</h1>
+                    </div>
+                    <div class="col-12 col-md-4 text-center text-md-end">
+                        <a href="{{ url_for('volunteers_page') }}" class="btn btn-outline-primary">
+                            <i class="fas fa-arrow-left me-2"></i>К списку
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="content-card p-4">
+                <div class="row">
+                    {% if volunteer.photo_url %}
+                    <div class="col-md-5 text-center mb-4 mb-md-0">
+                        <img src="{{ volunteer.photo_url }}" class="img-fluid rounded shadow" alt="{{ volunteer.full_name }}" style="max-height: 300px; object-fit: cover;">
+                    </div>
+                    {% endif %}
+                    <div class="col-md-7">
+                        {% if volunteer.instagram_url %}
+                        <p>
+                            <i class="fab fa-instagram text-danger me-2"></i>
+                            <a href="{{ volunteer.instagram_url }}" target="_blank" class="text-decoration-none">
+                                {{ volunteer.instagram_url.replace('https://instagram.com/', '@') }}
+                            </a>
+                        </p>
+                        {% endif %}
+                        {% if volunteer.bio %}
+                        <div class="mt-3">
+                            <h5>О себе</h5>
+                            <p>{{ volunteer.bio|nl2br }}</p>
+                        </div>
+                        {% endif %}
+                        {% if volunteer.shifts %}
+                        <div class="mt-3">
+                            <h5>Участие в сменах</h5>
+                            <p>{{ volunteer.shifts }}</p>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

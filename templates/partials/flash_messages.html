@@ -1,0 +1,33 @@
+{% with messages = get_flashed_messages(with_categories=true) %}
+  {% if messages %}
+    <div class="flash-container">
+      {% for category, message in messages %}
+        <div class="flash-message flash-{{ 'danger' if category == 'error' else category }}" role="alert">
+          <div class="flash-content">
+            <i class="fas
+              {% if category == 'success' %}fa-check-circle
+              {% elif category == 'warning' %}fa-exclamation-triangle
+              {% elif category == 'danger' or category == 'error' %}fa-exclamation-circle
+              {% else %}fa-info-circle{% endif %}
+            "></i>
+            <div>{{ message }}</div>
+          </div>
+          <button type="button" class="flash-close" aria-label="Закрыть">&times;</button>
+        </div>
+      {% endfor %}
+    </div>
+
+    <script>
+      (function() {
+        document.querySelectorAll('.flash-message').forEach(alert => {
+          const closeBtn = alert.querySelector('.flash-close');
+          if (closeBtn) {
+            closeBtn.addEventListener('click', () => alert.remove());
+            // Автоматическое исчезновение через 5 секунд
+            setTimeout(() => alert.remove(), 5000);
+          }
+        });
+      })();
+    </script>
+  {% endif %}
+{% endwith %}

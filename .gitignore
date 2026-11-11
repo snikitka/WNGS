@@ -1,0 +1,35 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+
+# Локальное окружение и секреты
+.env
+.env.*
+!.env.example
+
+# Локальная разработка (см. run_local.py)
+local_dev.db
+instance/
+flask_session/
+*.log
+app.log
+
+# Секреты деплоя (SSH/БД) — только локально
+deploy_secrets.py
+ssh_recon*.py
+
+# Служебные/временные файлы (дампы, архивы, мусор)
+NOTPROJECT/
+1.bat
+*.tar.gz
+bnteamby_wings.sql
+node_modules/
+
+# Редакторы / ОС
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db

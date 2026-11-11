@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+
+{% block title %}Массовая рассылка - Админка{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="auth-card">
+                <div class="auth-header">
+                    <h2><i class="fas fa-bullhorn"></i> Массовая рассылка</h2>
+                </div>
+                <div class="auth-body">
+                    <div class="card mb-4">
+                        <div class="card-body">
+                            <h5>Информация о рассылке:</h5>
+                            <ul class="mb-0">
+                                <li>Сообщение будет отправлено выбранной группе пользователей</li>
+                                <li>Вы можете выбрать способ доставки (email и/или Telegram)</li>
+                                <li>Уведомления отправляются только активным пользователям</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <form method="POST">
+                        {{ form.hidden_tag() }}
+                        
+                        <div class="form-group">
+                            {{ form.target_group.label(class="form-label") }}
+                            {{ form.target_group(class="form-select") }}
+                            {% for error in form.target_group.errors %}
+                                <div class="form-error">{{ error }}</div>
+                            {% endfor %}
+                        </div>
+
+                        <div class="form-group">
+                            {{ form.subject.label(class="form-label") }}
+                            {{ form.subject(class="form-control", placeholder="Тема рассылки") }}
+                            {% for error in form.subject.errors %}
+                                <div class="form-error">{{ error }}</div>
+                            {% endfor %}
+                        </div>
+
+                        <div class="form-group">
+                            {{ form.message.label(class="form-label") }}
+                            {{ form.message(class="form-control", rows=10, placeholder="Введите сообщение для рассылки...") }}
+                            {% for error in form.message.errors %}
+                                <div class="form-error">{{ error }}</div>
+                            {% endfor %}
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-check">
+                                    {{ form.send_email(class="form-check-input") }}
+                                    {{ form.send_email.label(class="form-check-label") }}
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-check">
+                                    {{ form.send_telegram(class="form-check-input") }}
+                                    {{ form.send_telegram.label(class="form-check-label") }}
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="d-grid gap-2 d-md-flex justify-content-md-end mt-4">
+                            <a href="{{ url_for('admin.admin_dashboard') }}" class="btn btn-secondary me-md-2">Отмена</a>
+                            {{ form.submit(class="btn btn-primary") }}
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

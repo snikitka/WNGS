@@ -1,0 +1,164 @@
+{% extends "base.html" %}
+
+{% block title %}История входов – Wings{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto px-4 py-8">
+    <!-- Заголовок и кнопка возврата -->
+    <div class="flex flex-col sm:flex-row justify-between items-center mb-6 gap-4">
+        <h2 class="text-2xl md:text-3xl font-bold flex items-center gap-2">
+            <span class="iconify" data-icon="lucide:history"></span>
+            История входов
+        </h2>
+        <a href="{{ url_for('profile') }}" class="neu-btn px-5 py-2 rounded-xl text-sm font-medium flex items-center gap-2">
+            <span class="iconify" data-icon="lucide:arrow-left"></span>
+            Назад в профиль
+        </a>
+    </div>
+
+    <!-- Информационное сообщение -->
+    <div class="p-4 bg-blue-50 dark:bg-blue-900/20 border-l-4 border-blue-500 rounded-xl mb-6 text-sm text-blue-800 dark:text-blue-200 flex items-start gap-2">
+        <span class="iconify text-blue-500 mt-0.5" data-icon="lucide:info"></span>
+        <span>Здесь отображаются последние 50 входов в вашу учетную запись. Если вы заметили подозрительную активность, немедленно смените пароль.</span>
+    </div>
+
+    <!-- Загрузка -->
+    <div id="loading" class="text-center py-12 flex flex-col items-center">
+        <span class="iconify animate-spin text-4xl text-orange-500 mb-2" data-icon="lucide:loader-2"></span>
+        <p class="text-gray-500">Загрузка истории входов...</p>
+    </div>
+
+    <!-- Ошибка -->
+    <div id="error" class="hidden p-4 bg-red-50 dark:bg-red-900/20 border-l-4 border-red-500 rounded-xl text-red-600 dark:text-red-400 mb-6"></div>
+
+    <!-- Таблица истории входов -->
+    <div id="history-container" class="hidden">
+        <div class="neu-raised rounded-2xl overflow-hidden">
+            <div class="overflow-x-auto">
+                <table class="w-full text-sm">
+                    <thead class="border-b border-gray-200 dark:border-gray-700">
+                        <tr>
+                            <th class="py-3 px-4 text-left font-medium text-gray-600 dark:text-gray-300">Дата и время</th>
+                            <th class="py-3 px-4 text-left font-medium text-gray-600 dark:text-gray-300">Статус</th>
+                            <th class="py-3 px-4 text-left font-medium text-gray-600 dark:text-gray-300">IP адрес</th>
+                            <th class="py-3 px-4 text-left font-medium text-gray-600 dark:text-gray-300">Устройство</th>
+                            <th class="py-3 px-4 text-left font-medium text-gray-600 dark:text-gray-300">Браузер</th>
+                            <th class="py-3 px-4 text-left font-medium text-gray-600 dark:text-gray-300">ОС</th>
+                        </tr>
+                    </thead>
+                    <tbody id="history-tbody" class="divide-y divide-gray-200 dark:divide-gray-700">
+                        <!-- Заполняется через JavaScript -->
+                    </tbody>
+                </table>
+            </div>
+
+            <div id="no-history" class="hidden text-center py-12 flex flex-col items-center">
+                <span class="iconify text-5xl text-gray-400 mb-3" data-icon="lucide:inbox"></span>
+                <p class="text-gray-500">История входов пуста</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    loadLoginHistory();
+});
+
+function loadLoginHistory() {
+    const loading = document.getElementById('loading');
+    const error = document.getElementById('error');
+    const container = document.getElementById('history-container');
+    const tbody = document.getElementById('history-tbody');
+    const noHistory = document.getElementById('no-history');
+
+    fetch('/api/user/login-history?limit=50')
+        .then(response => response.json())
+        .then(data => {
+            loading.classList.add('hidden');
+
+            if (!data.success) {
+                showError(data.message || 'Ошибка при загрузке истории входов');
+                return;
+            }
+
+            if (data.login_history.length === 0) {
+                container.classList.remove('hidden');
+                noHistory.classList.remove('hidden');
+                return;
+            }
+
+            // Отображаем историю
+            container.classList.remove('hidden');
+            tbody.innerHTML = '';
+
+            data.login_history.forEach(entry => {
+                const row = createHistoryRow(entry);
+                tbody.appendChild(row);
+            });
+        })
+        .catch(err => {
+            loading.classList.add('hidden');
+            showError('Не удалось загрузить историю входов. Проверьте подключение к интернету.');
+            console.error('Error loading login history:', err);
+        });
+}
+
+function createHistoryRow(entry) {
+    const tr = document.createElement('tr');
+    tr.className = 'hover:bg-orange-50 dark:hover:bg-orange-900/10 transition-colors';
+
+    // Дата и время
+    const timestamp = new Date(entry.timestamp);
+    const dateStr = timestamp.toLocaleString('ru-RU', {
+        day: '2-digit',
+        month: '2-digit',
+        year: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit'
+    });
+
+    // Статус
+    const statusHtml = entry.success
+        ? '<span class="inline-flex items-center gap-1 px-2 py-1 rounded-full text-xs font-medium bg-green-100 dark:bg-green-900/50 text-green-700 dark:text-green-300"><span class="iconify" data-icon="lucide:check-circle"></span> Успешно</span>'
+        : '<span class="inline-flex items-center gap-1 px-2 py-1 rounded-full text-xs font-medium bg-red-100 dark:bg-red-900/50 text-red-700 dark:text-red-300"><span class="iconify" data-icon="lucide:x-circle"></span> Неудачно</span>';
+
+    // IP адрес
+    const ipAddress = entry.ip_address || 'Неизвестно';
+
+    // Информация об устройстве
+    const deviceInfo = entry.device_info || {};
+    const device = deviceInfo.device || 'Unknown';
+    const browser = deviceInfo.browser || 'Unknown';
+    const os = deviceInfo.os || 'Unknown';
+
+    // Иконка устройства
+    let deviceIcon = 'lucide:monitor';
+    if (device === 'Mobile') {
+        deviceIcon = 'lucide:smartphone';
+    } else if (device === 'Tablet') {
+        deviceIcon = 'lucide:tablet';
+    }
+
+    tr.innerHTML = `
+        <td class="py-3 px-4">${dateStr}</td>
+        <td class="py-3 px-4">${statusHtml}</td>
+        <td class="py-3 px-4"><code class="text-xs bg-gray-100 dark:bg-gray-800 px-1 py-0.5 rounded">${ipAddress}</code></td>
+        <td class="py-3 px-4">
+            <span class="iconify mr-1" data-icon="${deviceIcon}"></span>
+            ${device}
+        </td>
+        <td class="py-3 px-4">${browser}</td>
+        <td class="py-3 px-4">${os}</td>
+    `;
+
+    return tr;
+}
+
+function showError(message) {
+    const error = document.getElementById('error');
+    error.textContent = message;
+    error.classList.remove('hidden');
+}
+</script>
+{% endblock %}

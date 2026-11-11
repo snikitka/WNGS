@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Error Message</title>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@400;900&display=swap" rel="stylesheet">
+
+</head>
+
+<body style="font-family: 'Nunito Sans', sans-serif; text-align: center; margin: 10%; max-width: 1024px; background-color: #f4f4f4; font-size: 16px">
+
+  <h1 style="font-size: 2.25em; color: #0a242d; margin-bottom: 20px;">Упс! Что-то пошло не так 🙁</h1>
+<!--font-size: 1.0em; -->
+  <h3 style="color: #666; margin-bottom: 30px;">
+   Сервер временно недоступен.
+
+<br>
+Причина: {% if not reason or reason == '' or reason == 'on'%}Не уточняется{% else %}{{ reason }}{% endif %}.
+  </h3>
+
+  <p style="color: #777;">
+     {% if not comment or comment == '' or comment == 'on'%}
+        Не стоит беспокоиться. Возможно, на сервере проводятся технические работы.
+       {% else %}
+    Сообщение от администратора: {{ comment }}
+    {% endif %}
+  </p>
+
+</body>
+
+</html>

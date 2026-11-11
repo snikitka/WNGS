@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>{% block title %}Крылья · Новый интерфейс{% endblock %}</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+    <link rel="stylesheet"
+          href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link href="https://fonts.cdnfonts.com/css/bebas-neue" rel="stylesheet">
+    <style>
+        :root {
+            --ui-bg: #f5f7ff;
+            --ui-card-bg: rgba(255, 255, 255, 0.98);
+            --ui-border-subtle: rgba(15, 23, 42, 0.06);
+            --ui-primary: #6366f1;
+            --ui-primary-soft: rgba(99, 102, 241, 0.12);
+            --ui-primary-strong: #4f46e5;
+            --ui-text-main: #111827;
+            --ui-text-muted: #6b7280;
+            --ui-radius-lg: 18px;
+            --ui-radius-xl: 24px;
+            --ui-shadow-soft: 0 18px 45px rgba(15, 23, 42, 0.12);
+        }
+
+        * { box-sizing: border-box; }
+
+        body.new-ui-body {
+            margin: 0;
+            min-height: 100vh;
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+            background: radial-gradient(circle at top, #f9fbff 0, #e4ecff 45%, #dbeafe 100%);
+            color: var(--ui-text-main);
+        }
+
+        .new-ui-root {
+            min-height: 100vh;
+            display: flex;
+        }
+
+        /* Sidebar */
+
+        .new-ui-sidebar {
+            width: 260px;
+            background: rgba(255, 255, 255, 0.96);
+            backdrop-filter: blur(18px);
+            border-right: 1px solid var(--ui-border-subtle);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .new-ui-sidebar-header {
+            padding: 1.25rem 1.25rem 1rem;
+            border-bottom: 1px solid var(--ui-border-subtle);
+        }
+
+        .avatar-circle {
+            width: 42px;
+            height: 42px;
+            border-radius: 999px;
+            background: linear-gradient(135deg, #6366f1, #a855f7);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #fff;
+            font-weight: 600;
+            font-size: 1rem;
+            overflow: hidden;
+        }
+
+        .avatar-circle img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .new-ui-nav {
+            padding: 0.75rem;
+            flex-grow: 1;
+        }
+
+        .new-ui-nav-item {
+            display: flex;
+            align-items: center;
+            gap: 0.65rem;
+            padding: 0.55rem 0.75rem;
+            border-radius: 999px;
+            font-size: 0.9rem;
+            text-decoration: none;
+            color: var(--ui-text-muted);
+            margin-bottom: 0.2rem;
+            transition: background 0.15s ease, color 0.15s ease, transform 0.05s;
+        }
+
+        .new-ui-nav-item i {
+            width: 1.25rem;
+            text-align: center;
+        }
+
+        .new-ui-nav-item:hover {
+            background: rgba(148, 163, 184, 0.08);
+            color: var(--ui-text-main);
+            transform: translateY(-1px);
+        }
+
+        .new-ui-nav-item.active {
+            background: linear-gradient(135deg, #6366f1, #a855f7);
+            color: #fff;
+            box-shadow: 0 10px 25px rgba(99, 102, 241, 0.35);
+        }
+
+        .new-ui-sidebar-footer {
+            border-top: 1px solid var(--ui-border-subtle);
+            padding: 0.75rem 1.25rem;
+            font-size: 0.8rem;
+            color: var(--ui-text-muted);
+        }
+
+        /* Main */
+
+        .new-ui-main {
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            padding: 1.5rem 1.75rem;
+            max-width: 100%;
+        }
+
+        .new-ui-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+            margin-bottom: 1.25rem;
+        }
+
+        .new-ui-header-title {
+            font-size: 1.35rem;
+            font-weight: 600;
+            letter-spacing: 0.02em;
+        }
+
+        .new-ui-header-subtitle {
+            font-size: 0.85rem;
+            color: var(--ui-text-muted);
+        }
+
+        .chip-outline {
+            border-radius: 999px;
+            border: 1px solid rgba(148, 163, 184, 0.5);
+            padding: 0.2rem 0.7rem;
+            font-size: 0.8rem;
+            color: #4b5563;
+            background: rgba(255, 255, 255, 0.8);
+        }
+
+        .new-ui-content {
+            flex-grow: 1;
+        }
+
+        /* Cards / stats */
+
+        .new-ui-card {
+            border-radius: var(--ui-radius-xl);
+            border: none;
+            background: var(--ui-card-bg);
+            box-shadow: var(--ui-shadow-soft);
+        }
+
+        .new-ui-card-body {
+            padding: 1.2rem 1.3rem;
+        }
+
+        .new-ui-stat {
+            border-radius: var(--ui-radius-lg);
+            background: var(--ui-primary-soft);
+            padding: 0.75rem 0.9rem;
+        }
+
+        .new-ui-stat-label {
+            font-size: 0.78rem;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: #6b7280;
+        }
+
+        .new-ui-stat-value {
+            margin-top: 0.1rem;
+            font-size: 1.35rem;
+            font-weight: 600;
+            color: #111827;
+        }
+
+        .new-ui-stat-badge {
+            font-size: 0.75rem;
+            border-radius: 999px;
+            padding: 0.15rem 0.55rem;
+            background: #ecfdf5;
+            color: #16a34a;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.3rem;
+        }
+
+        .badge-soft {
+            border-radius: 999px;
+            padding: 0.1rem 0.7rem;
+            font-size: 0.75rem;
+            background: rgba(148, 163, 184, 0.15);
+            color: #4b5563;
+        }
+
+        .card-section-title {
+            font-size: 0.88rem;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: #94a3b8;
+            margin-bottom: 0.5rem;
+        }
+
+        /* Forms */
+
+        .form-label {
+            font-size: 0.86rem;
+            color: #374151;
+            margin-bottom: 0.15rem;
+        }
+
+        .form-control,
+        .form-select {
+            border-radius: 0.9rem;
+            border-color: rgba(148, 163, 184, 0.6);
+            font-size: 0.9rem;
+        }
+
+        .form-control:focus,
+        .form-select:focus {
+            border-color: var(--ui-primary);
+            box-shadow: 0 0 0 1px rgba(99, 102, 241, 0.25);
+        }
+
+        textarea.form-control {
+            resize: vertical;
+        }
+
+        .field-hint {
+            font-size: 0.78rem;
+            color: #9ca3af;
+        }
+
+        .chip-small {
+            border-radius: 999px;
+            background: rgba(148, 163, 184, 0.15);
+            padding: 0.1rem 0.5rem;
+            font-size: 0.75rem;
+            color: #4b5563;
+        }
+
+        /* Buttons */
+
+        .btn-pill {
+            border-radius: 999px !important;
+            font-size: 0.88rem;
+            padding-inline: 1.1rem;
+        }
+
+        .btn-soft-primary {
+            border-radius: 999px;
+            border: none;
+            background: rgba(99, 102, 241, 0.1);
+            color: var(--ui-primary-strong);
+        }
+
+        .btn-soft-primary:hover {
+            background: rgba(99, 102, 241, 0.18);
+            color: var(--ui-primary-strong);
+        }
+
+        .btn-gradient-primary {
+            border-radius: 999px;
+            border: none;
+            background: linear-gradient(135deg, #6366f1, #a855f7);
+            color: #fff;
+            box-shadow: 0 12px 30px rgba(99, 102, 241, 0.35);
+        }
+
+        .btn-gradient-primary:hover {
+            filter: brightness(1.03);
+            color: #fff;
+        }
+
+        /* Badges / status dots */
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 999px;
+            display: inline-block;
+        }
+
+        .status-dot-success { background: #22c55e; }
+        .status-dot-pending { background: #eab308; }
+        .status-dot-muted { background: #9ca3af; }
+
+        /* Layout small screens */
+
+        @media (max-width: 991.98px) {
+            .new-ui-sidebar {
+                display: none;
+            }
+
+            .new-ui-main {
+                padding: 1rem;
+            }
+        }
+    </style>
+    {% block extra_head %}{% endblock %}
+</head>
+<body class="new-ui-body">
+<div class="new-ui-root">
+    <!-- Sidebar -->
+    <aside class="new-ui-sidebar">
+        <div class="new-ui-sidebar-header">
+            <div class="d-flex align-items-center gap-2">
+                <div class="avatar-circle">
+                    {% if current_user.telegram_photo_url %}
+                        <img src="{{ current_user.telegram_photo_url }}" alt="Avatar">
+                    {% else %}
+                        <span>{{ (current_user.first_name or '')[:1] }}{{ (current_user.last_name or '')[:1] }}</span>
+                    {% endif %}
+                </div>
+                <div>
+                    <div class="fw-semibold">
+                        {{ current_user.first_name }} {{ current_user.last_name }}
+                    </div>
+                    <div class="text-muted small">
+                        {{ current_user.city or 'Город не указан' }}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <nav class="new-ui-nav">
+            <a href="{{ url_for('new_ui.index') }}"
+               class="new-ui-nav-item {% if request.endpoint == 'new_ui.index' %}active{% endif %}">
+                <i class="fa-solid fa-gauge-high"></i>
+                <span>Обзор</span>
+            </a>
+            <a href="{{ url_for('volunteer_school') }}"
+               class="new-ui-nav-item {% if 'volunteer_school' in request.endpoint %}active{% endif %}">
+                <i class="fa-solid fa-graduation-cap"></i>
+                <span>Школа волонтёра</span>
+            </a>
+            <a href="{{ url_for('custom_anketa') }}"
+               class="new-ui-nav-item {% if 'anketa' in request.endpoint %}active{% endif %}">
+                <i class="fa-solid fa-file-pen"></i>
+                <span>Анкета участника</span>
+            </a>
+            <a href="{{ url_for('auth.profile') }}"
+               class="new-ui-nav-item">
+                <i class="fa-solid fa-user"></i>
+                <span>Профиль (старый)</span>
+            </a>
+            <a href="{{ url_for('auth.logout') }}"
+               class="new-ui-nav-item">
+                <i class="fa-solid fa-arrow-right-from-bracket"></i>
+                <span>Выход</span>
+            </a>
+        </nav>
+
+        <div class="new-ui-sidebar-footer">
+            Волонтёрский отряд «Крылья»<br>
+            Версия {{ version }} · Новый интерфейс
+        </div>
+    </aside>
+
+    <!-- Main -->
+    <main class="new-ui-main">
+        <header class="new-ui-header">
+            <div>
+                <div class="new-ui-header-title">
+                    {% block header_title %}Школа волонтёра «Крылья»{% endblock %}
+                </div>
+                <div class="new-ui-header-subtitle">
+                    {% block header_subtitle %}
+                        Новый интерфейс для работы с анкетами и заданиями.
+                    {% endblock %}
+                </div>
+            </div>
+            <div class="d-flex align-items-center gap-2">
+                <span class="chip-outline d-none d-md-inline-flex">
+                    <i class="fa-regular fa-circle-check me-1"></i> Новый дизайн
+                </span>
+                <a href="{{ url_for('auth.profile') }}" class="btn btn-soft-primary btn-pill">
+                    Вернуться к старому дизайну
+                </a>
+            </div>
+        </header>
+
+        <section class="new-ui-content">
+            {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+            <div class="mb-3">
+                {% for category, message in messages %}
+                <div class="alert alert-{{ 'info' if category=='message' else category }} alert-dismissible fade show">
+                    {{ message }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+                {% endfor %}
+            </div>
+            {% endif %}
+            {% endwith %}
+
+            {% block content %}{% endblock %}
+        </section>
+    </main>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+    function getCSRFToken() {
+        return document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') ||
+               document.querySelector('input[name="csrf_token"]')?.value;
+    }
+</script>
+{% block extra_scripts %}{% endblock %}
+</body>
+</html>

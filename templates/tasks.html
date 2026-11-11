@@ -1,0 +1,181 @@
+{% extends "base.html" %}
+
+{% block title %}Задания{% endblock %}
+
+{% block content %}
+<div class="container py-4 py-lg-5">
+    <div class="row justify-content-center">
+        <div class="col-12 col-lg-10">
+            <div class="auth-card">
+                <div class="auth-header">
+                    <h2><i class="fas fa-tasks"></i> Задания для отряда "Крылья"</h2>
+                    <p>Выполняйте задания и набирайте баллы. Все задания этапа открываются одновременно.</p>
+                </div>
+
+                <div class="auth-body">
+                    {% for stage in stages %}
+                    <div class="card mb-4">
+                        <div class="card-header {% if stage.is_available %}bg-success text-white{% else %}bg-secondary{% endif %}">
+                            <h5 class="mb-0">
+                                Этап {{ stage.number }}: {{ stage.name }}
+                                {% if not stage.is_available %}
+                                <small class="float-end">
+                                    Откроется: {{ stage.opens_at.strftime('%d.%m.%Y %H:%M') }}
+                                </small>
+                                {% endif %}
+                            </h5>
+                        </div>
+
+                        <div class="card-body">
+                            {% if stage.is_available %}
+                                <div class="alert alert-info mb-3">
+                                    <i class="fas fa-info-circle"></i> Все 4 задания этапа теперь доступны для выполнения!
+                                </div>
+
+                                {% for task in stage.tasks %}
+                                <div class="task-item mb-4 p-3 border rounded">
+                                    <div class="d-flex justify-content-between align-items-start mb-2">
+                                        <h6>Задание {{ task.order }}</h6>
+                                        <span class="badge bg-info">Макс. баллов: {{ task.max_score }}</span>
+                                    </div>
+
+                                    <div class="task-description mb-3">
+                                        <strong>Описание:</strong>
+                                        <p class="mb-2">{{ task.description }}</p>
+                                    </div>
+
+                                    {% set user_response = user_responses[task.id] if task.id in user_responses %}
+
+                                    {% if user_response %}
+                                        <div class="alert alert-info">
+                                            <strong>Ваш ответ:</strong>
+                                            <div class="mt-2">{{ user_response.answer }}</div>
+
+                                            {% if user_response.score is not none %}
+                                                <div class="mt-2">
+                                                    <strong>Баллы:</strong>
+                                                    <span class="badge bg-success">{{ user_response.score }}/{{ task.max_score }}</span>
+                                                </div>
+                                            {% else %}
+                                                <div class="mt-2">
+                                                    <span class="badge bg-warning">Ожидает проверки</span>
+                                                </div>
+                                            {% endif %}
+                                        </div>
+                                    {% else %}
+                                        <form class="task-form" data-task-id="{{ task.id }}">
+                                            <div class="form-group">
+                                                <label class="form-label"><strong>Ваш ответ:</strong></label>
+                                                <textarea class="form-control" rows="4"
+                                                          name="answer"
+                                                          placeholder="Введите ваш ответ..."
+                                                          required></textarea>
+                                            </div>
+                                            <button type="submit" class="btn btn-primary">
+                                                <i class="fas fa-paper-plane"></i> Отправить на проверку
+                                            </button>
+                                        </form>
+                                    {% endif %}
+                                </div>
+                                {% endfor %}
+                            {% else %}
+                                <div class="alert alert-warning">
+                                    <i class="fas fa-clock"></i> Этот этап будет доступен {{ stage.opens_at.strftime('%d.%m.%Y в %H:%M') }}
+                                </div>
+
+                                <!-- Показываем задания, но они недоступны -->
+                                {% for task in stage.tasks %}
+                                <div class="task-item mb-4 p-3 border rounded opacity-50">
+                                    <div class="d-flex justify-content-between align-items-start mb-2">
+                                        <h6>Задание {{ task.order }} 🔒</h6>
+                                        <span class="badge bg-secondary">Макс. баллов: {{ task.max_score }}</span>
+                                    </div>
+                                    <div class="task-description">
+                                        <strong>Описание:</strong>
+                                        <p class="mb-2">{{ task.description }}</p>
+                                    </div>
+                                    <div class="alert alert-secondary mt-2">
+                                        <i class="fas fa-lock"></i> Задание будет доступно {{ stage.opens_at.strftime('%d.%m.%Y в %H:%M') }}
+                                    </div>
+                                </div>
+                                {% endfor %}
+                            {% endif %}
+                        </div>
+                    </div>
+                    {% endfor %}
+
+                    {% if not stages %}
+                    <div class="text-center py-4">
+                        <i class="fas fa-tasks fa-3x text-muted mb-3"></i>
+                        <h4 class="text-muted">Задания пока не доступны</h4>
+                        <p class="text-muted">Следите за обновлениями, скоро появятся новые задания!</p>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Обработка отправки заданий
+    const taskForms = document.querySelectorAll('.task-form');
+
+    taskForms.forEach(form => {
+        form.addEventListener('submit', function(e) {
+            e.preventDefault();
+
+            const taskId = this.dataset.taskId;
+            const answer = this.querySelector('textarea[name="answer"]').value;
+            const submitBtn = this.querySelector('button[type="submit"]');
+            const originalText = submitBtn.innerHTML;
+
+            // Показываем загрузку
+            submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Отправка...';
+            submitBtn.disabled = true;
+
+            fetch('/api/submit-task', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': getCSRFToken()
+                },
+                body: JSON.stringify({
+                    task_id: taskId,
+                    answer: answer
+                })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    alert('Ответ успешно отправлен на проверку!');
+                    location.reload();
+                } else {
+                    alert('Ошибка: ' + data.message);
+                    submitBtn.innerHTML = originalText;
+                    submitBtn.disabled = false;
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('Ошибка при отправке ответа');
+                submitBtn.innerHTML = originalText;
+                submitBtn.disabled = false;
+            });
+        });
+    });
+});
+
+function getCSRFToken() {
+    return document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') ||
+           document.querySelector('input[name="csrf_token"]')?.value;
+}
+</script>
+
+<style>
+.opacity-50 {
+    opacity: 0.5;
+}
+</style>
+{% endblock %}

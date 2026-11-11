@@ -1,0 +1,366 @@
+{% extends "base.html" %}
+
+{% block title %}Управление анкетами{% endblock %}
+
+{% block content %}
+<div class="anketas-list-page">
+<div class="container-fluid py-4">
+    <div class="row">
+        <div class="col-12">
+            <nav aria-label="breadcrumb" class="mb-4">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a href="{{ url_for('admin.admin_dashboard') }}">Админка</a></li>
+                    <li class="breadcrumb-item active">Анкеты</li>
+                </ol>
+            </nav>
+            
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h1 class="page-title">
+                    <i class="fas fa-clipboard-list"></i> Управление анкетами
+                </h1>
+                <div class="admin-actions">
+                    <button class="btn btn-outline-primary neu-btn" id="exportAnketasBtn">
+                        <i class="fas fa-download"></i> Экспорт
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Фильтры -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="admin-card filter-section">
+                <div class="admin-card-body">
+                    <div class="row g-3">
+                        <div class="col-md-3">
+                            <label class="form-label">Поиск по имени/фамилии/UID</label>
+                            <input type="text" class="form-control neu-inset neu-focus" id="searchAnketas" placeholder="Иван Иванов, 123456...">
+                        </div>
+                        <div class="col-md-2">
+                            <label class="form-label">Смена</label>
+                            <select class="form-select neu-inset neu-focus" id="filterShift">
+                                <option value="">Все смены</option>
+                                <option value="1">1 смена</option>
+                                <option value="2">2 смена</option>
+                                <option value="3">3 смена</option>
+                                <option value="4">4 смена</option>
+                                <option value="5">5 смена</option>
+                            </select>
+                        </div>
+                        <div class="col-md-2">
+                            <label class="form-label">Баллы (мин)</label>
+                            <select class="form-select neu-inset neu-focus" id="filterMinBalls">
+                                <option value="">Любые</option>
+                                <option value="5">5+</option>
+                                <option value="10">10+</option>
+                                <option value="15">15+</option>
+                                <option value="20">20+</option>
+                            </select>
+                        </div>
+                        <div class="col-md-2">
+                            <label class="form-label">Сортировка по баллам</label>
+                            <select class="form-select neu-inset neu-focus" id="sortBalls">
+                                <option value="">Без сортировки</option>
+                                <option value="desc">По убыванию</option>
+                                <option value="asc">По возрастанию</option>
+                            </select>
+                        </div>
+                        <div class="col-md-2">
+                            <label class="form-label">Статус</label>
+                            <select class="form-select neu-inset neu-focus" id="filterStatus">
+                                <option value="">Все статусы</option>
+                                <option value="sent">Отправлена</option>
+                                <option value="under_review">На рассмотрении</option>
+                                <option value="stage1_passed">1 этап</option>
+                                <option value="stage2_passed">2 этап</option>
+                                <option value="stage3_passed">3 этап</option>
+                                <option value="stage4_passed">4 этап</option>
+                                <option value="approved">Одобрена</option>
+                                <option value="rejected">Отказано</option>
+                            </select>
+                        </div>
+                        <div class="col-md-1">
+                            <label class="form-label">&nbsp;</label>
+                            <button class="btn btn-secondary w-100 neu-btn neu-raised-sm" id="resetFilters">
+                                <i class="fas fa-redo"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Таблица анкет -->
+    <div class="row">
+        <div class="col-12">
+            <div class="admin-card">
+                <div class="admin-card-header">
+                    <h3>Список анкет ({{ responses|length }})</h3>
+                </div>
+                <div class="admin-card-body">
+                    {% if responses %}
+                    <div class="table-responsive">
+                        <table class="table table-hover neu-raised-sm" id="anketasTable">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Пользователь</th>
+
+                                    <th class="shifts-column">Выбранные смены</th>
+                                    <th>Баллы анкеты</th>
+                                    <th>Статус</th>
+                                    <th width="100">Действия</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for response in responses %}
+                                {% set anketa_data = response.response_data|from_json %}
+                                {% set second_response = response.user.second_anketa_responses|sort(attribute='submitted_at', reverse=true)|first if response.user.second_anketa_responses else None %}
+                                {% set third_response = response.user.third_anketa_responses|sort(attribute='submitted_at', reverse=true)|first if response.user.third_anketa_responses else None %}
+                                {% set fourth_response = response.user.fourth_anketa_responses|sort(attribute='submitted_at', reverse=true)|first if response.user.fourth_anketa_responses else None %}
+
+                                {% set second_total_balls = second_response.ball_1 + second_response.ball_2 + second_response.ball_3 + second_response.ball_4 if second_response and second_response.status == 'evaluated' else 0 %}
+                                {% set third_total_balls = third_response.ball_1 + third_response.ball_2 + third_response.ball_3 + third_response.ball_4 if third_response and third_response.status == 'evaluated' else 0 %}
+                                {% set fourth_total_balls = fourth_response.ball_1 + fourth_response.ball_2 + fourth_response.ball_3 + fourth_response.ball_4 if fourth_response and fourth_response.status == 'evaluated' else 0 %}
+
+                                {# Безопасное преобразование данных о сменах #}
+                                {% set desired_shifts_raw = anketa_data.desired_shifts if anketa_data.desired_shifts is defined else None %}
+                                {% set second_time_shifts_raw = anketa_data.second_time_shifts if anketa_data.second_time_shifts is defined else None %}
+
+                                {% set desired_shifts_list = [] %}
+                                {% set second_time_shifts_list = [] %}
+
+                                {# Обрабатываем desired_shifts #}
+                                {% if desired_shifts_raw is iterable and desired_shifts_raw is not string %}
+                                    {% for shift in desired_shifts_raw %}
+                                        {% set shift_str = shift|string %}
+                                        {% if shift_str and shift_str != "None" %}
+                                            {% set _ = desired_shifts_list.append(shift_str) %}
+                                        {% endif %}
+                                    {% endfor %}
+                                {% elif desired_shifts_raw is string %}
+                                    {% for shift in desired_shifts_raw.split(',') %}
+                                        {% set shift_trimmed = shift|trim %}
+                                        {% if shift_trimmed %}
+                                            {% set _ = desired_shifts_list.append(shift_trimmed) %}
+                                        {% endif %}
+                                    {% endfor %}
+                                {% elif desired_shifts_raw is number %}
+                                    {% set _ = desired_shifts_list.append(desired_shifts_raw|string) %}
+                                {% endif %}
+
+                                {# Обрабатываем second_time_shifts #}
+                                {% if second_time_shifts_raw is iterable and second_time_shifts_raw is not string %}
+                                    {% for shift in second_time_shifts_raw %}
+                                        {% set shift_str = shift|string %}
+                                        {% if shift_str and shift_str != "None" %}
+                                            {% set _ = second_time_shifts_list.append(shift_str) %}
+                                        {% endif %}
+                                    {% endfor %}
+                                {% elif second_time_shifts_raw is string %}
+                                    {% for shift in second_time_shifts_raw.split(',') %}
+                                        {% set shift_trimmed = shift|trim %}
+                                        {% if shift_trimmed %}
+                                            {% set _ = second_time_shifts_list.append(shift_trimmed) %}
+                                        {% endif %}
+                                    {% endfor %}
+                                {% elif second_time_shifts_raw is number %}
+                                    {% set _ = second_time_shifts_list.append(second_time_shifts_raw|string) %}
+                                {% endif %}
+
+                                {% set all_shifts = desired_shifts_list + second_time_shifts_list %}
+
+                                <tr data-user-id="{{ response.user.id }}"
+                                    data-shifts="{{ all_shifts|join(',') }}"
+                                    data-available-shifts="{{ available_shifts_list|join(',') }}"
+                                    data-status="{{ response.status }}"
+                                    data-balls="{{ second_total_balls + third_total_balls + fourth_total_balls }}"
+                                    data-name="{{ response.user.first_name }} {{ response.user.last_name }} {{ response.user.uid }}">
+                                    <td>{{ response.id }}</td>
+                                    <td>
+                                        <strong>{{ response.user.first_name }} {{ response.user.last_name }}</strong>
+                                        <br>
+                                        <small class="text-muted">@{{ response.user.username }}</small>
+                                    </td>
+
+                                    <td class="shifts-column">
+                                        {% set shifts_map = {'1':'1 смена','2':'2 смена','3':'3 смена','4':'4 смена','5':'5 смена'} %}
+                                        {% set available = anketa_data.available_shifts if anketa_data.available_shifts is iterable else [] %}
+                                        {% set desired = anketa_data.desired_shifts if anketa_data.desired_shifts is iterable else [] %}
+                                        {% set second = anketa_data.second_time_shifts if anketa_data.second_time_shifts is iterable else [] %}
+
+                                        {# Преобразуем в строки для сравнения #}
+                                        {% set desired_str = desired|map('string')|list %}
+                                        {% set second_str = second|map('string')|list %}
+
+                                        {% if available %}
+                                            {% for shift in available %}
+                                                {% set shift_str = shift|string %}
+                                                {% if shift_str in desired_str %}
+                                                    <span class="badge bg-success me-1 mb-1" title="Основная смена">{{ shifts_map[shift_str] }}</span>
+                                                {% elif shift_str in second_str %}
+                                                    <span class="badge bg-primary me-1 mb-1" title="Смена для второго раза">{{ shifts_map[shift_str] }}</span>
+                                                {% else %}
+                                                    <span class="badge bg-secondary me-1 mb-1" title="Доступная смена">{{ shifts_map[shift_str] }}</span>
+                                                {% endif %}
+                                            {% endfor %}
+                                        {% else %}
+                                            <span class="text-muted">—</span>
+                                        {% endif %}
+                                    </td>
+                                   <td>
+    {# default(0, true) — подставляет 0 и при SQL NULL, чтобы арифметика не падала #}
+    {% set second_total = (second_response.ball_1|default(0, true) + second_response.ball_2|default(0, true) + second_response.ball_3|default(0, true) + second_response.ball_4|default(0, true)) if second_response and second_response.status == 'evaluated' else None %}
+    {% set third_total = (third_response.ball_1|default(0, true) + third_response.ball_2|default(0, true) + third_response.ball_3|default(0, true) + third_response.ball_4|default(0, true)) if third_response and third_response.status == 'evaluated' else None %}
+    {% set fourth_total = (fourth_response.ball_1|default(0, true) + fourth_response.ball_2|default(0, true) + fourth_response.ball_3|default(0, true) + fourth_response.ball_4|default(0, true)) if fourth_response and fourth_response.status == 'evaluated' else None %}
+
+    {% if second_total is not none and third_total is not none and fourth_total is not none %}
+        {{ second_total }}/{{ third_total }}/{{ fourth_total }}
+    {% else %}
+        {% set parts = [] %}
+        {% if second_total is not none %}{% set _ = parts.append(second_total) %}{% else %}{% set _ = parts.append('—') %}{% endif %}
+        {% if third_total is not none %}{% set _ = parts.append(third_total) %}{% else %}{% set _ = parts.append('—') %}{% endif %}
+        {% if fourth_total is not none %}{% set _ = parts.append(fourth_total) %}{% else %}{% set _ = parts.append('—') %}{% endif %}
+        {{ parts|join('/') }}
+    {% endif %}
+</td>
+                                    <td>
+                                        {% if response.status == 'sent' %}
+                                            <span class="badge bg-secondary">Отправлена</span>
+                                        {% elif response.status == 'under_review' %}
+                                            <span class="badge bg-primary">На рассмотрении</span>
+                                        {% elif response.status == 'stage1_passed' %}
+                                            <span class="badge bg-info">1 этап</span>
+                                        {% elif response.status == 'stage2_passed' %}
+                                            <span class="badge bg-info">2 этап</span>
+                                        {% elif response.status == 'stage3_passed' %}
+                                            <span class="badge bg-info">3 этап</span>
+                                        {% elif response.status == 'stage4_passed' %}
+                                            <span class="badge bg-info">4 этап</span>
+                                        {% elif response.status == 'approved' %}
+                                            <span class="badge bg-success">Одобрена</span>
+                                        {% elif response.status == 'rejected' %}
+                                            <span class="badge bg-danger">Отказано</span>
+                                        {% else %}
+                                            <span class="badge bg-secondary">{{ response.status }}</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        <div class="btn-group">
+                                            <a href="{{ url_for('admin.anketa_detail', anketa_id=response.id) }}"
+                                               class="btn btn-sm btn-outline-primary neu-btn"
+                                               title="Просмотр">
+                                                <i class="fas fa-eye"></i>
+                                            </a>
+                                            <a href="{{ url_for('admin.user_detail', user_id=response.user.id) }}"
+                                               class="btn btn-sm btn-outline-secondary neu-btn neu-inset"
+                                               title="Профиль пользователя">
+                                                <i class="fas fa-user"></i>
+                                            </a>
+                                        </div>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% else %}
+                    <div class="text-center py-5">
+                        <i class="fas fa-clipboard fa-3x text-muted mb-3"></i>
+                        <h4 class="text-muted">Анкеты не найдены</h4>
+                        <p class="text-muted">Пользователи еще не заполнили ни одной анкеты.</p>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+</div>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    setupTableFilters();
+});
+
+function setupTableFilters() {
+    const searchInput = document.getElementById('searchAnketas');
+    const shiftFilter = document.getElementById('filterShift');
+    const statusFilter = document.getElementById('filterStatus');
+    const minBallsFilter = document.getElementById('filterMinBalls');
+    const sortBallsFilter = document.getElementById('sortBalls');
+    const resetBtn = document.getElementById('resetFilters');
+
+    const filters = [searchInput, shiftFilter, statusFilter, minBallsFilter, sortBallsFilter];
+
+    filters.forEach(filter => {
+        filter.addEventListener('input', filterTable);
+        filter.addEventListener('change', filterTable);
+    });
+
+    resetBtn.addEventListener('click', function() {
+        searchInput.value = '';
+        shiftFilter.value = '';
+        statusFilter.value = '';
+        minBallsFilter.value = '';
+        sortBallsFilter.value = '';
+        filterTable();
+    });
+}
+
+function filterTable() {
+    const search = document.getElementById('searchAnketas').value.toLowerCase();
+    const shift = document.getElementById('filterShift').value;
+    const status = document.getElementById('filterStatus').value;
+    const minBalls = parseInt(document.getElementById('filterMinBalls').value) || 0;
+    const sortBalls = document.getElementById('sortBalls').value;
+    const availableShiftFilter = document.getElementById('filterAvailableShift')?.value || '';
+    const rows = document.querySelectorAll('#anketasTable tbody tr');
+    let visibleRows = [];
+
+    // Сначала фильтруем и собираем видимые строки
+    rows.forEach(row => {
+        const rowData = row.dataset;
+        const userName = rowData.name.toLowerCase();
+        const rowShifts = rowData.shifts || '';
+        const rowStatus = rowData.status || '';
+        const rowBalls = parseInt(rowData.balls) || 0;
+
+        const matchesAvailableShift = !availableShiftFilter || rowData.availableShifts?.includes(availableShiftFilter);
+        const matchesSearch = !search || userName.includes(search);
+        const matchesShift = !shift || rowShifts.includes(shift);
+        const matchesStatus = !status || rowStatus === status;
+        const matchesMinBalls = !minBalls || rowBalls >= minBalls;
+
+        if (matchesSearch && matchesShift && matchesStatus && matchesMinBalls) {
+            row.style.display = '';
+            visibleRows.push({row: row, balls: rowBalls});
+        } else {
+            row.style.display = 'none';
+        }
+    });
+
+    // Затем сортируем если нужно
+    if (sortBalls && visibleRows.length > 0) {
+        visibleRows.sort((a, b) => {
+            if (sortBalls === 'desc') {
+                return b.balls - a.balls;
+            } else {
+                return a.balls - b.balls;
+            }
+        });
+
+        // Переставляем строки в таблице согласно сортировке
+        const tbody = document.querySelector('#anketasTable tbody');
+        visibleRows.forEach(item => {
+            tbody.appendChild(item.row);
+        });
+    }
+
+    // Обновляем счетчик
+    document.querySelector('.admin-card-header h3').textContent =
+        `Список анкет (${visibleRows.length})`;
+}
+</script>
+{% endblock %}

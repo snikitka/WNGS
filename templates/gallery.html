@@ -1,0 +1,164 @@
+{% extends "base.html" %}
+
+{% block title %}Галерея – Волонтерский отряд «Крылья»{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto px-4 py-8">
+    <h1 class="text-3xl md:text-4xl font-bold text-center mb-10">Галерея «Крыльев»</h1>
+
+    <!-- Фильтр -->
+    <div class="neu-raised p-4 md:p-6 rounded-2xl mb-8 text-center">
+        <p class="text-gray-600 dark:text-gray-300 mb-4">Фотографии</p>
+        <div class="flex justify-center flex-wrap gap-3" id="categoryFilter">
+            <button class="neu-btn px-5 py-2 rounded-xl text-sm font-medium active" data-category="all">Все</button>
+            <button class="neu-btn px-5 py-2 rounded-xl text-sm font-medium" data-category="Отрядные">Отрядные</button>
+        </div>
+    </div>
+
+    <!-- Сетка галереи -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6" id="galleryContainer">
+        <div class="col-span-full text-center py-12" id="loadingSpinner">
+            <span class="iconify animate-spin text-4xl text-orange-500" data-icon="lucide:loader-2"></span>
+        </div>
+    </div>
+
+    <!-- Сообщение "Нет фото" -->
+    <div id="noPhotosMessage" class="text-center py-12 hidden">
+        <span class="iconify text-5xl text-gray-400 mb-4" data-icon="lucide:image"></span>
+        <h4 class="text-xl font-medium">Нет фото в этой категории</h4>
+        <p class="text-gray-500">Выберите другую категорию</p>
+    </div>
+</div>
+
+<!-- Модальное окно просмотра фото -->
+<div id="photoModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4">
+    <div class="absolute inset-0 bg-black/70 backdrop-blur-sm" id="modalBackdrop"></div>
+    <div class="relative neu-raised rounded-2xl overflow-hidden max-w-4xl w-full max-h-[90vh] flex flex-col">
+        <div class="flex justify-between items-center p-4 border-b border-gray-200 dark:border-gray-700">
+            <h5 class="text-lg font-semibold" id="photoModalLabel">Фото</h5>
+            <button id="closeModalBtn" class="p-1 rounded-lg hover:bg-gray-200 dark:hover:bg-gray-700 transition">
+                <span class="iconify text-xl" data-icon="lucide:x"></span>
+            </button>
+        </div>
+        <div class="flex-1 flex items-center justify-center p-2 overflow-auto">
+            <img id="modalPhoto" src="" alt="" class="max-w-full max-h-[70vh] object-contain rounded-lg">
+        </div>
+        <div class="flex justify-end gap-3 p-4 border-t border-gray-200 dark:border-gray-700">
+            <a id="downloadLink" href="#" download class="neu-btn px-4 py-2 rounded-xl text-sm font-medium text-white bg-gradient-to-br from-orange-500 to-orange-600">
+                <span class="iconify inline-block mr-1" data-icon="lucide:download"></span> Скачать
+            </a>
+            <button id="closeModalBtn2" class="neu-btn px-4 py-2 rounded-xl text-sm font-medium">Закрыть</button>
+        </div>
+    </div>
+</div>
+
+{% block scripts %}
+{{ super() }}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    let allPhotos = [];
+
+    // Загрузка галереи через API
+    fetch('/api/gallery/photos')
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                allPhotos = data.photos;
+                renderGallery('all');
+            } else {
+                document.getElementById('loadingSpinner').innerHTML =
+                    '<div class="p-4 bg-red-50 dark:bg-red-900/30 rounded-xl text-red-600">Не удалось загрузить галерею</div>';
+            }
+        })
+        .catch(error => {
+            console.error('Error loading gallery:', error);
+            document.getElementById('loadingSpinner').innerHTML =
+                '<div class="p-4 bg-red-50 dark:bg-red-900/30 rounded-xl text-red-600">Ошибка загрузки галереи</div>';
+        });
+
+    // Рендер карточек
+    function renderGallery(category) {
+        const container = document.getElementById('galleryContainer');
+        const noPhotosMsg = document.getElementById('noPhotosMessage');
+
+        let filteredPhotos = allPhotos;
+        if (category !== 'all') {
+            filteredPhotos = allPhotos.filter(p => p.category === category);
+        }
+
+        if (filteredPhotos.length === 0) {
+            container.innerHTML = '';
+            noPhotosMsg.classList.remove('hidden');
+            return;
+        }
+
+        noPhotosMsg.classList.add('hidden');
+        let html = '';
+        filteredPhotos.forEach(photo => {
+            html += `
+                <div class="neu-raised-sm rounded-xl overflow-hidden cursor-pointer transition-all duration-300 hover:-translate-y-1 hover:shadow-xl"
+                     data-full-src="${photo.url}" data-caption="${escapeHtml(photo.caption)}">
+                    <div class="aspect-[4/3] overflow-hidden">
+                        <img src="${photo.url}" alt="${escapeHtml(photo.caption)}"
+                             class="w-full h-full object-cover transition-transform duration-300 hover:scale-105">
+                    </div>
+                </div>
+            `;
+        });
+        container.innerHTML = html;
+
+        // Привязка событий клика
+        document.querySelectorAll('[data-full-src]').forEach(card => {
+            card.addEventListener('click', function() {
+                const fullSrc = this.dataset.fullSrc;
+                const caption = this.dataset.caption;
+
+                document.getElementById('modalPhoto').src = fullSrc;
+                document.getElementById('modalPhoto').alt = caption || 'Фото';
+                document.getElementById('photoModalLabel').textContent = caption || 'Фото';
+                document.getElementById('downloadLink').href = fullSrc;
+                document.getElementById('downloadLink').setAttribute('download', 'photo_' + Date.now() + '.jpg');
+
+                document.getElementById('photoModal').classList.remove('hidden');
+            });
+        });
+    }
+
+    // Фильтр по категориям
+    const categoryButtons = document.querySelectorAll('#categoryFilter button');
+    categoryButtons.forEach(btn => {
+        btn.addEventListener('click', function() {
+            categoryButtons.forEach(b => b.classList.remove('active'));
+            this.classList.add('active');
+            const selectedCategory = this.dataset.category;
+            renderGallery(selectedCategory);
+        });
+    });
+
+    // Закрытие модального окна
+    function closeModal() {
+        document.getElementById('photoModal').classList.add('hidden');
+    }
+    document.getElementById('closeModalBtn').addEventListener('click', closeModal);
+    document.getElementById('closeModalBtn2').addEventListener('click', closeModal);
+    document.getElementById('modalBackdrop').addEventListener('click', closeModal);
+    document.addEventListener('keydown', function(e) {
+        if (e.key === 'Escape' && !document.getElementById('photoModal').classList.contains('hidden')) {
+            closeModal();
+        }
+    });
+
+    // Простейшая защита от XSS
+    function escapeHtml(str) {
+        if (!str) return '';
+        return str.replace(/[&<>]/g, function(m) {
+            if (m === '&') return '&amp;';
+            if (m === '<') return '&lt;';
+            if (m === '>') return '&gt;';
+            return m;
+        });
+    }
+});
+</script>
+{% endblock %}
+{% endblock %}

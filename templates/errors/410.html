@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>410 — Ресурс больше недоступен | dev2go</title>
+  <style>
+    @import url("https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;700;900&family=Exo+2:ital,wght@0,300;0,400;0,600;1,300&display=swap");
+
+    :root {
+      --color-acid: #caff00;
+      --color-void: #0a0a0f;
+      --color-deep: #111118;
+      --color-surface: #1a1a28;
+      --color-panel: #22223a;
+      --color-purple: #7b4dff;
+      --color-teal: #00ffc2;
+      --color-white: #ffffff;
+      --color-muted: rgba(255, 255, 255, 0.45);
+      --color-border: rgba(255, 255, 255, 0.08);
+      --font-display: "Orbitron", monospace;
+      --font-body: "Exo 2", sans-serif;
+      --radius-pill: 9999px;
+      --radius-lg: 20px;
+      --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+      --dur-fast: 150ms;
+      --shadow-acid: 0 0 40px rgba(202, 255, 0, 0.25);
+      --space-4: 1rem;
+      --space-6: 1.5rem;
+      --space-8: 2rem;
+      --space-12: 3rem;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: var(--font-body);
+      font-weight: 300;
+      background-color: var(--color-void);
+      color: var(--color-white);
+      line-height: 1.5;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      overflow: hidden;
+      padding: 1rem;
+    }
+
+    /* Фоновые эффекты */
+    .error-bg {
+      position: absolute;
+      inset: 0;
+      z-index: -2;
+      background: radial-gradient(ellipse 80% 50% at 60% 40%, rgba(123, 77, 255, 0.15) 0%, transparent 60%),
+                  radial-gradient(ellipse 60% 80% at 10% 90%, rgba(202, 255, 0, 0.08) 0%, transparent 50%);
+    }
+    .error-grid {
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      background-image: linear-gradient(rgba(255,255,255,0.025) 1px, transparent 1px),
+                        linear-gradient(90deg, rgba(255,255,255,0.025) 1px, transparent 1px);
+      background-size: 40px 40px;
+      mask-image: radial-gradient(ellipse 80% 80% at 50% 50%, black 40%, transparent 100%);
+    }
+    .glow-orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(60px);
+      pointer-events: none;
+      z-index: -1;
+    }
+    .glow-orb--purple {
+      background: rgba(123, 77, 255, 0.3);
+      width: 400px;
+      height: 400px;
+      top: 10%;
+      left: -100px;
+    }
+    .glow-orb--acid {
+      background: rgba(202, 255, 0, 0.2);
+      width: 300px;
+      height: 300px;
+      bottom: 10%;
+      right: -80px;
+    }
+
+    /* Основной контейнер */
+    .error-container {
+      text-align: center;
+      max-width: 640px;
+      width: 100%;
+      padding: var(--space-8);
+      z-index: 1;
+    }
+
+    /* Код ошибки — крупный и сочный */
+    .error-code {
+      font-family: var(--font-display);
+      font-size: clamp(4rem, 15vw, 10rem);
+      font-weight: 900;
+      line-height: 1;
+      background: linear-gradient(135deg, var(--color-acid), var(--color-purple));
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      text-shadow: 0 0 20px rgba(202, 255, 0, 0.2);
+      margin-bottom: 0.5rem;
+    }
+
+    /* Заголовок */
+    .error-title {
+      font-family: var(--font-display);
+      font-size: clamp(1.75rem, 6vw, 2.5rem);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin-bottom: var(--space-4);
+    }
+
+    /* Текст описания — увеличен */
+    .error-message {
+      color: var(--color-muted);
+      font-size: clamp(1.125rem, 4vw, 1.5rem);
+      line-height: 1.5;
+      margin-bottom: var(--space-8);
+      max-width: 500px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+
+    /* Группа кнопок */
+    .button-group {
+      display: flex;
+      gap: var(--space-4);
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    /* Стили кнопок — без эмодзи, увеличены */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      padding: 0.875rem 2rem;
+      border-radius: var(--radius-pill);
+      font-family: var(--font-display);
+      font-size: 1rem;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      min-height: 52px;
+      cursor: pointer;
+      transition: transform var(--dur-fast) var(--ease-out-expo), box-shadow var(--dur-fast) ease;
+      position: relative;
+      overflow: hidden;
+      text-decoration: none;
+      border: none;
+    }
+
+    .btn::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: rgba(255, 255, 255, 0.1);
+      opacity: 0;
+      transition: opacity var(--dur-fast) ease;
+    }
+    .btn:hover::before {
+      opacity: 1;
+    }
+    .btn:hover {
+      transform: translateY(-2px);
+    }
+    .btn:active {
+      transform: translateY(0) scale(0.98);
+    }
+
+    .btn--primary {
+      background: var(--color-acid);
+      color: var(--color-void);
+    }
+    .btn--primary:hover {
+      box-shadow: var(--shadow-acid);
+    }
+    .btn--ghost {
+      background: transparent;
+      border: 1px solid var(--color-border);
+      color: var(--color-white);
+    }
+    .btn--ghost:hover {
+      border-color: rgba(255, 255, 255, 0.3);
+    }
+
+    /* Адаптив для совсем узких экранов */
+    @media (max-width: 480px) {
+      .error-container {
+        padding: var(--space-4);
+      }
+      .btn {
+        padding: 0.75rem 1.25rem;
+        font-size: 0.875rem;
+        min-height: 44px;
+      }
+      .error-message {
+        font-size: 1rem;
+      }
+    }
+
+    /* Убираем возможность прокрутки даже при контенте */
+    @media (max-height: 500px) {
+      body {
+        align-items: flex-start;
+        overflow-y: auto;
+      }
+    }
+    @supports (height: 100dvh) {
+      body {
+        height: 100dvh;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="error-bg"></div>
+  <div class="error-grid"></div>
+  <div class="glow-orb glow-orb--purple"></div>
+  <div class="glow-orb glow-orb--acid"></div>
+
+  <div class="error-container">
+    <div class="error-code">410</div>
+    <h1 class="error-title">Ресурс недоступен</h1>
+    <p class="error-message">
+      Запрашиваемый ресурс был удалён навсегда и больше не доступен по этому адресу.
+    </p>
+    <div class="button-group">
+      <a href="https://wngs.by" class="btn btn--ghost">
+        На главную
+      </a>
+      <a href="https://dev2go.xyz" class="btn btn--ghost">
+        На главную
+      </a>
+    </div>
+  </div>
+</body>
+</html>

@@ -1,0 +1,200 @@
+{% extends "base.html" %}
+
+{% block title %}Статистика итогового теста{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto px-4 py-8">
+    <!-- Заголовок и кнопка назад -->
+    <div class="flex flex-col sm:flex-row justify-between items-center mb-8 gap-4">
+        <h1 class="text-3xl md:text-4xl font-bold flex items-center gap-3">
+            <span class="iconify" data-icon="lucide:chart-line"></span>
+            Статистика итогового теста (Задание 5)
+        </h1>
+        <a href="{{ url_for('admin.task5_results') }}" class="neu-btn px-5 py-2 rounded-xl text-sm font-medium flex items-center gap-2">
+            <span class="iconify" data-icon="lucide:arrow-left"></span>
+            Назад к списку
+        </a>
+    </div>
+
+    <!-- Карточки KPI -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+        {% set kpis = [
+            {'icon': 'lucide:users', 'value': stats.total_attempts, 'label': 'Всего попыток', 'color': 'from-blue-500 to-blue-600'},
+            {'icon': 'lucide:user-check', 'value': stats.unique_users, 'label': 'Уникальных участников', 'color': 'from-green-500 to-green-600'},
+            {'icon': 'lucide:star', 'value': stats.avg_score ~ ' / 10', 'label': 'Средний балл', 'color': 'from-cyan-500 to-cyan-600'},
+            {'icon': 'lucide:trending-up', 'value': stats.pass_rate ~ '%', 'label': 'Проходной балл (≥5)', 'color': 'from-yellow-500 to-yellow-600'}
+        ] %}
+        {% for kpi in kpis %}
+        <div class="neu-raised p-5 rounded-2xl flex items-center gap-4 hover:-translate-y-1 transition-transform duration-300">
+            <div class="w-12 h-12 rounded-xl bg-gradient-to-br {{ kpi.color }} flex items-center justify-center shadow-lg">
+                <span class="iconify text-white text-2xl" data-icon="{{ kpi.icon }}"></span>
+            </div>
+            <div>
+                <div class="text-2xl font-bold">{{ kpi.value }}</div>
+                <div class="text-sm text-gray-500 dark:text-gray-400">{{ kpi.label }}</div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+        <!-- Гистограмма распределения баллов -->
+        <div class="neu-raised rounded-2xl overflow-hidden">
+            <div class="bg-gradient-to-r from-purple-500 to-purple-700 px-6 py-4">
+                <h5 class="text-lg font-semibold text-white flex items-center gap-2">
+                    <span class="iconify" data-icon="lucide:bar-chart-3"></span>
+                    Распределение баллов
+                </h5>
+            </div>
+            <div class="p-6">
+                <canvas id="scoreChart" width="400" height="300"></canvas>
+                <hr class="my-4 border-gray-200 dark:border-gray-700">
+                <div class="flex flex-wrap gap-4 text-sm">
+                    <span><strong>Медиана баллов:</strong> {{ stats.median_score }}</span>
+                    <span><strong>Средний балл:</strong> {{ stats.avg_score }}</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Гистограмма времени выполнения -->
+        <div class="neu-raised rounded-2xl overflow-hidden">
+            <div class="bg-gradient-to-r from-teal-500 to-teal-700 px-6 py-4">
+                <h5 class="text-lg font-semibold text-white flex items-center gap-2">
+                    <span class="iconify" data-icon="lucide:clock"></span>
+                    Время выполнения (минуты)
+                </h5>
+            </div>
+            <div class="p-6">
+                <canvas id="durationChart" width="400" height="300"></canvas>
+                <hr class="my-4 border-gray-200 dark:border-gray-700">
+                <div class="flex flex-wrap gap-4 text-xs">
+                    <span>Среднее: {{ stats.avg_duration_min }} мин</span>
+                    <span>Медиана: {{ stats.median_duration_min }} мин</span>
+                    <span>Диапазон: {{ stats.min_duration_sec|int }}с – {{ stats.max_duration_sec|int }}с</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Таблица частых ошибок -->
+    <div class="neu-raised rounded-2xl overflow-hidden mb-8">
+        <div class="bg-gradient-to-r from-orange-500 to-orange-600 px-6 py-4">
+            <h5 class="text-lg font-semibold text-white flex items-center gap-2">
+                <span class="iconify" data-icon="lucide:alert-triangle"></span>
+                Самые частые ошибки (топ-5)
+            </h5>
+        </div>
+        <div class="p-6">
+            {% if stats.top_errors %}
+            <div class="overflow-x-auto">
+                <table class="w-full text-sm">
+                    <thead class="border-b border-gray-200 dark:border-gray-700">
+                        <tr>
+                            <th class="py-3 px-4 text-left font-medium text-gray-600 dark:text-gray-300">Вопрос</th>
+                            <th class="py-3 px-4 text-center font-medium text-gray-600 dark:text-gray-300" width="120">Количество ошибок</th>
+                            <th class="py-3 px-4 text-center font-medium text-gray-600 dark:text-gray-300" width="120">% ошибок</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-gray-200 dark:divide-gray-700">
+                        {% for err in stats.top_errors %}
+                        <tr class="hover:bg-orange-50 dark:hover:bg-orange-900/10 transition-colors">
+                            <td class="py-3 px-4">{{ err.text }}</td>
+                            <td class="py-3 px-4 text-center">{{ err.errors }}</td>
+                            <td class="py-3 px-4 text-center">{{ err.percentage }}%</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <p class="text-gray-500 text-center py-4">Нет данных об ошибках</p>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Детализация по баллам -->
+    <div class="neu-raised rounded-2xl overflow-hidden">
+        <div class="bg-gradient-to-r from-gray-700 to-gray-800 px-6 py-4">
+            <h5 class="text-lg font-semibold text-white flex items-center gap-2">
+                <span class="iconify" data-icon="lucide:list"></span>
+                Детализация по баллам
+            </h5>
+        </div>
+        <div class="p-6">
+            <div class="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 lg:grid-cols-11 gap-3">
+                {% for score in range(10, -1, -1) %}
+                <div class="neu-raised-sm p-3 rounded-xl text-center">
+                    <div class="font-bold text-lg">{{ score }}</div>
+                    <div class="text-sm text-gray-500">{{ stats.score_distribution[score] }} чел.</div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // График распределения баллов
+        const scoreCtx = document.getElementById('scoreChart').getContext('2d');
+        new Chart(scoreCtx, {
+            type: 'bar',
+            data: {
+                labels: [0,1,2,3,4,5,6,7,8,9,10],
+                datasets: [{
+                    label: 'Количество участников',
+                    data: {{ stats.score_data|tojson }},
+                    backgroundColor: 'rgba(54, 162, 235, 0.6)',
+                    borderColor: 'rgba(54, 162, 235, 1)',
+                    borderWidth: 1
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: true,
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        stepSize: 1,
+                        title: { display: true, text: 'Количество' }
+                    },
+                    x: {
+                        title: { display: true, text: 'Балл' }
+                    }
+                }
+            }
+        });
+
+
+        const durationCtx = document.getElementById('durationChart').getContext('2d');
+        new Chart(durationCtx, {
+            type: 'bar',
+            data: {
+                labels: {{ stats.histogram_labels|tojson }},
+                datasets: [{
+                    label: 'Количество участников',
+                    data: {{ stats.histogram_data|tojson }},
+                    backgroundColor: 'rgba(75, 192, 192, 0.6)',
+                    borderColor: 'rgba(75, 192, 192, 1)',
+                    borderWidth: 1
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: true,
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        stepSize: 1,
+                        title: { display: true, text: 'Количество' }
+                    },
+                    x: {
+                        title: { display: true, text: 'Время выполнения (минуты)' }
+                    }
+                }
+            }
+        });
+    });
+</script>
+{% endblock %}

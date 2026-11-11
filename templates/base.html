@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex" />
+    <title>{% block title %}Школа волонтера 2026 «Крылья»{% endblock %}</title>
+
+
+    <!-- Bootstrap (сетка/таблицы/формы в админ-шаблонах) — локально, до Tailwind,
+         чтобы утилиты Tailwind имели приоритет -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/bootstrap.min.css') }}">
+
+    <!-- Статически собранный Tailwind (без CDN — быстрый первый рендер) -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/tailwind.build.css') }}">
+
+    <!-- Font Awesome: локальная копия (иконки fas fa-* во всех шаблонах) -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/all.min.css') }}">
+
+    <!-- Iconify: локальная копия, без внешнего CDN -->
+    <script src="{{ url_for('static', filename='js/iconify.min.js') }}" defer></script>
+
+    <!-- Анти-мигание темы: применяем сохранённую тему до первого рендера -->
+    <script>
+        try {
+            if (localStorage.getItem('wings-theme') === 'dark' ||
+                (!localStorage.getItem('wings-theme') && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+                document.documentElement.classList.add('dark');
+            }
+        } catch (e) {}
+    </script>
+
+    <!-- Локальные стили: только то, что не входит в сборку Tailwind -->
+    <style>
+        select option {
+            background: var(--neu-bg-primary);
+            color: #374151;
+        }
+        .dark select option {
+            background: var(--neu-bg-secondary);
+            color: #e5e7eb;
+        }
+        .dropdown-menu-content {
+            background: var(--neu-bg-primary);
+            box-shadow: 8px 8px 16px var(--neu-shadow-dark), -8px -8px 16px var(--neu-shadow-light);
+            border-radius: 1rem;
+            padding: 0.5rem 0;
+        }
+        .dark .dropdown-menu-content {
+            background: var(--neu-bg-secondary);
+        }
+        /* Закрытие тела страницы при открытом мобильном меню */
+        body.menu-open {
+            overflow: hidden;
+        }
+    </style>
+
+    <!-- Шрифт Bebas Neue (если нужен) -->
+    <link rel="preload" href="https://storage-623.s3hoster.by/index/fonts/BebasNeue-Regular.woff2" as="font" type="font/woff2" crossorigin>
+    <link href="https://storage-623.s3hoster.by/index/css/fonts.css" rel="stylesheet">
+
+    <link rel="icon" type="image/png" href="https://storage-623.s3hoster.by/index/favicon.png" />
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+</head>
+
+<body class="text-gray-700 dark:text-gray-200 min-h-screen flex flex-col">
+
+    <!-- Шапка с навигацией -->
+    <header class="neu-raised p-4 mb-8 mt-4 max-w-7xl mx-auto w-full rounded-2xl">
+        <div class="flex items-center justify-between">
+            <a href="{{ url_for('index') }}" class="text-xl font-semibold text-gray-800 dark:text-gray-100">
+                Школа волонтера 2026
+            </a>
+
+            <!-- Десктопное меню -->
+            <nav class="hidden lg:flex items-center space-x-4">
+                <a href="{{ url_for('index') }}" class="hover:text-orange-500 transition-colors">Главная</a>
+                <a href="{{ url_for('volunteer_school') }}" class="hover:text-orange-500">Школа волонтера</a>
+                <a href="{{ url_for('gallery') }}" class="hover:text-orange-500">Галерея</a>
+
+                <div class="relative group">
+                    <button class="hover:text-orange-500 transition-colors flex items-center gap-1">
+                        Крылья сейчас
+                        <span class="iconify text-sm" data-icon="lucide:chevron-down"></span>
+                    </button>
+                    <div class="relative group">
+
+    <div class="absolute right-0 mt-2 w-48 dropdown-menu-content opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 z-50">
+        <a href="{{ url_for('about') }}" class="block px-4 py-2 hover:bg-orange-50 dark:hover:bg-orange-900/30 transition-colors">Крылья меняют людей</a>
+        <a href="{{ url_for('volunteers_page') }}" class="block px-4 py-2 hover:bg-orange-50 dark:hover:bg-orange-900/30 transition-colors">Все волонтеры</a>
+    </div>
+</div>
+                </div>
+
+                {% if current_user.is_authenticated %}
+                    <a href="{{ url_for('profile') }}" class="hover:text-orange-500">Профиль</a>
+                    {% if current_user.role in ['admin', 'root'] %}
+                        <div class="relative group">
+                            <button class="hover:text-orange-500 transition-colors flex items-center gap-1">
+                                <span class="iconify" data-icon="lucide:cog"></span> Админка
+                                <span class="iconify text-sm" data-icon="lucide:chevron-down"></span>
+                            </button>
+                            <div class="absolute right-0 mt-2 w-56 neu-raised-sm rounded-xl shadow-lg opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 z-50">
+                                <a href="{{ url_for('admin.admin_dashboard') }}" class="block px-4 py-2 hover:bg-orange-50 dark:hover:bg-orange-900/30">Дашборд</a>
+                                <a href="{{ url_for('admin.user_management') }}" class="block px-4 py-2 hover:bg-orange-50 dark:hover:bg-orange-900/30">Пользователи</a>
+                                <a href="{{ url_for('admin.anketas_list') }}" class="block px-4 py-2 hover:bg-orange-50 dark:hover:bg-orange-900/30">Анкеты</a>
+                                <a href="{{ url_for('admin.admin_support') }}" class="block px-4 py-2 hover:bg-orange-50 dark:hover:bg-orange-900/30">Вопросы поддержки</a>
+                                <a href="{{ url_for('shifts_list') }}" class="block px-4 py-2 hover:bg-orange-50 dark:hover:bg-orange-900/30">Управление сменами</a>
+                                <a href="{{ url_for('approved_users') }}" class="block px-4 py-2 hover:bg-orange-50 dark:hover:bg-orange-900/30">Прошедшие отбор</a>
+                                <a href="{{ url_for('admin.view_logs') }}" class="block px-4 py-2 hover:bg-orange-50 dark:hover:bg-orange-900/30">Логи системы</a>
+                            </div>
+                        </div>
+                    {% endif %}
+                    <span class="hidden lg:block text-sm font-medium">
+                        {{ current_user.first_name }} {{ current_user.last_name }}
+                    </span>
+                    <a href="{{ url_for('auth.logout') }}" class="text-red-500 hover:text-red-700 transition-colors flex items-center gap-1">
+                        <span class="iconify" data-icon="lucide:log-out"></span> Выйти
+                    </a>
+                {% else %}
+                    <a href="{{ url_for('auth.login') }}" class="hover:text-orange-500 flex items-center gap-1">
+                        <span class="iconify" data-icon="lucide:log-in"></span> Войти
+                    </a>
+                    <a href="{{ url_for('auth.register') }}" class="hover:text-orange-500 flex items-center gap-1">
+                        <span class="iconify" data-icon="lucide:user-plus"></span> Регистрация
+                    </a>
+                {% endif %}
+
+                <button id="theme-toggle" class="p-2 rounded-xl neu-raised-sm" aria-label="Переключить тему" aria-pressed="false">
+                    <span id="theme-icon" class="iconify text-xl text-gray-600 dark:text-gray-300" data-icon="lucide:sun"></span>
+                </button>
+            </nav>
+
+            <button id="burger-btn" class="lg:hidden p-2 rounded-xl neu-raised-sm" aria-label="Меню">
+                <span class="iconify text-2xl" data-icon="lucide:menu"></span>
+            </button>
+        </div>
+    </header>
+
+    <!-- ===== Мобильное меню (переработано): выезжающая панель + оверлей ===== -->
+    <div id="mobile-menu-overlay" class="mobile-menu-overlay" hidden></div>
+    <div id="mobile-menu" class="mobile-menu" role="dialog" aria-modal="true" aria-label="Меню" aria-hidden="true">
+        <!-- Шапка панели -->
+        <div class="flex items-center justify-between gap-2 pb-2 border-b border-gray-200 dark:border-gray-700">
+            <div class="flex items-center gap-2 min-w-0">
+                <span class="iconify text-orange-500 text-xl" data-icon="lucide:menu"></span>
+                <span class="font-semibold text-lg truncate">Меню</span>
+            </div>
+            <button id="close-mobile-menu" class="p-2 rounded-xl neu-raised-sm shrink-0" aria-label="Закрыть меню">
+                <span class="iconify text-xl" data-icon="lucide:x"></span>
+            </button>
+        </div>
+
+        {% if current_user.is_authenticated %}
+        <!-- Профиль в шапке меню -->
+        <a href="{{ url_for('profile') }}" class="flex items-center gap-3 p-3 rounded-xl neu-inset hover:text-orange-500 transition-colors">
+            <span class="w-9 h-9 rounded-full bg-gradient-to-br from-orange-400 to-orange-600 text-white flex items-center justify-center font-semibold shrink-0">
+                {{ (current_user.first_name or '?')[:1] | upper }}
+            </span>
+            <span class="min-w-0">
+                <span class="block font-medium truncate">{{ current_user.first_name }} {{ current_user.last_name }}</span>
+                <span class="block text-xs text-gray-500 dark:text-gray-400">Открыть профиль</span>
+            </span>
+        </a>
+        {% endif %}
+
+        <!-- Основная навигация -->
+        <nav class="flex flex-col gap-1" id="mobile-menu-nav">
+            <a href="{{ url_for('index') }}" class="mobile-link">
+                <span class="iconify" data-icon="lucide:home"></span> Главная
+            </a>
+            <a href="{{ url_for('volunteer_school') }}" class="mobile-link">
+                <span class="iconify" data-icon="lucide:graduation-cap"></span> Школа волонтера
+            </a>
+            <a href="{{ url_for('gallery') }}" class="mobile-link">
+                <span class="iconify" data-icon="lucide:image"></span> Галерея
+            </a>
+
+            <!-- Раскрывающийся блок «Крылья сейчас» -->
+            <details class="group">
+                <summary class="mobile-link cursor-pointer list-none">
+                    <span class="iconify" data-icon="lucide:heart"></span> Крылья сейчас
+                    <span class="iconify ml-auto transition-transform group-open:rotate-90" data-icon="lucide:chevron-right"></span>
+                </summary>
+                <div class="flex flex-col pl-9 mt-1 gap-1">
+                    <a href="{{ url_for('about') }}" class="mobile-link mobile-link-sub">Крылья меняют людей</a>
+                    <a href="{{ url_for('volunteers_page') }}" class="mobile-link mobile-link-sub">Все волонтеры</a>
+                </div>
+            </details>
+
+            {% if current_user.is_authenticated %}
+            <a href="{{ url_for('profile') }}" class="mobile-link">
+                <span class="iconify" data-icon="lucide:user"></span> Профиль
+            </a>
+
+            {% if current_user.role in ['admin', 'root'] %}
+            <!-- Раскрывающийся блок «Админка» -->
+            <details class="group">
+                <summary class="mobile-link cursor-pointer list-none">
+                    <span class="iconify" data-icon="lucide:cog"></span> Админка
+                    <span class="iconify ml-auto transition-transform group-open:rotate-90" data-icon="lucide:chevron-right"></span>
+                </summary>
+                <div class="flex flex-col pl-9 mt-1 gap-1">
+                    <a href="{{ url_for('admin.admin_dashboard') }}" class="mobile-link mobile-link-sub">Дашборд</a>
+                    <a href="{{ url_for('admin.user_management') }}" class="mobile-link mobile-link-sub">Пользователи</a>
+                    <a href="{{ url_for('admin.anketas_list') }}" class="mobile-link mobile-link-sub">Анкеты</a>
+                    <a href="{{ url_for('admin.admin_support') }}" class="mobile-link mobile-link-sub">Вопросы поддержки</a>
+                    <a href="{{ url_for('shifts_list') }}" class="mobile-link mobile-link-sub">Управление сменами</a>
+                    <a href="{{ url_for('approved_users') }}" class="mobile-link mobile-link-sub">Прошедшие отбор</a>
+                    {% if current_user.role == 'root' %}
+                    <a href="{{ url_for('admin.view_logs') }}" class="mobile-link mobile-link-sub">Логи системы</a>
+                    {% endif %}
+                </div>
+            </details>
+            {% endif %}
+            {% endif %}
+        </nav>
+
+        <!-- Нижняя панель: тема + вход/выход -->
+        <div class="mt-auto flex flex-col gap-1 pt-2 border-t border-gray-200 dark:border-gray-700">
+            <button id="mobile-theme-toggle" class="mobile-link w-full text-left" type="button">
+                <span id="mobile-theme-icon" class="iconify" data-icon="lucide:sun"></span>
+                <span id="mobile-theme-text">Тёмная тема</span>
+            </button>
+            {% if current_user.is_authenticated %}
+                <a href="{{ url_for('auth.logout') }}" class="mobile-link text-red-500 hover:text-red-600">
+                    <span class="iconify" data-icon="lucide:log-out"></span> Выйти
+                </a>
+            {% else %}
+                <a href="{{ url_for('auth.login') }}" class="mobile-link">
+                    <span class="iconify" data-icon="lucide:log-in"></span> Войти
+                </a>
+                <a href="{{ url_for('auth.register') }}" class="mobile-link">
+                    <span class="iconify" data-icon="lucide:user-plus"></span> Регистрация
+                </a>
+            {% endif %}
+        </div>
+    </div>
+    <!-- Flash-сообщения -->
+    <div class="max-w-7xl mx-auto px-4 w-full">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                <div class="mb-4 p-4 rounded-xl text-sm font-medium
+                            {% if category == 'success' %}bg-green-100 text-green-800 dark:bg-green-900/50 dark:text-green-300
+                            {% elif category == 'danger' %}bg-red-100 text-red-800 dark:bg-red-900/50 dark:text-red-300
+                            {% elif category == 'warning' %}bg-yellow-100 text-yellow-800 dark:bg-yellow-900/50 dark:text-yellow-300
+                            {% else %}bg-blue-100 text-blue-800 dark:bg-blue-900/50 dark:text-blue-300{% endif %}">
+                    {{ message }}
+                </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+    </div>
+
+    <main class="flex-grow max-w-7xl mx-auto px-4 w-full pb-12">
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer class="bg-gray-800 dark:bg-gray-900 text-gray-300 py-8 mt-auto">
+        <div class="max-w-7xl mx-auto px-4 flex flex-col md:flex-row justify-between items-center gap-4">
+            <div class="text-center md:text-left text-sm">
+                <p>Волонтерский отряд «Крылья» © <span id="currentYear"></span></p>
+                <p>Данный сайт носит информационный характер и не является публичной офертой.</p>
+            </div>
+            <div>
+                <a href="{{ url_for('docs') }}" class="neu-btn text-sm bg-gray-600 hover:bg-gray-500 text-white py-2 px-4 rounded-xl">
+                    Документы
+                </a>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Cookie модалка -->
+    <div id="cookie-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center">
+        <div class="absolute inset-0 bg-black/50 backdrop-blur-sm"></div>
+        <div class="relative neu-raised p-8 rounded-3xl max-w-md mx-4">
+            <h3 class="text-lg font-semibold mb-3">Использование cookie</h3>
+            <p class="text-sm text-gray-600 dark:text-gray-300 mb-6">Мы используем куки для улучшения работы сайта. Продолжая, вы соглашаетесь.</p>
+            <div class="flex gap-4 justify-end">
+                <button onclick="declineCookies()" class="py-2 px-4 rounded-xl border border-gray-300 dark:border-gray-600">Нет, спасибо</button>
+                <button onclick="acceptCookies()" class="py-2 px-4 rounded-xl text-white bg-gradient-to-br from-orange-500 to-orange-600">Да, я согласен</button>
+            </div>
+        </div>
+    </div>
+<!-- Модалка с информацией о новом дизайне -->
+<div id="new-design-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center">
+  <div class="absolute inset-0 bg-black/50 backdrop-blur-sm"></div>
+  <div class="relative neu-raised p-6 md:p-8 rounded-3xl max-w-md mx-4 w-full">
+    <h3 class="text-lg font-semibold mb-3 flex items-center gap-2">
+      <span class="iconify text-orange-500" data-icon="lucide:sparkles"></span>
+      Мы обновили дизайн!
+    </h3>
+    <p class="text-sm text-gray-600 dark:text-gray-300 mb-6">
+      Сайт стал удобнее, быстрее и современнее. Мы улучшили навигацию и внешний вид для вашего комфорта.<br><br>
+      Если вы хотите остаться на старой версии, вы можете перейти на неё в любой момент.
+    </p>
+    <div class="flex flex-col gap-2">
+      <button onclick="acceptNewDesign()" class="w-full py-2 px-4 rounded-xl text-white bg-gradient-to-br from-orange-500 to-orange-600 text-sm font-medium">
+        Всё отлично, продолжаем!
+      </button>
+      <a href="https://old.wngs.by" class="w-full py-2 px-4 rounded-xl text-center border border-gray-300 dark:border-gray-600 text-sm font-medium hover:bg-gray-100 dark:hover:bg-gray-700 transition">
+        Вернуться к старому дизайну
+      </a>
+    </div>
+  </div>
+</div>
+    <!-- ОСНОВНЫЕ СКРИПТЫ -->
+    <script>
+        // Service Worker
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('/static/js/service-worker.js')
+                    .then(reg => console.log('[SW] Зарегистрирован:', reg.scope));
+            });
+        }
+
+        document.getElementById('currentYear').textContent = new Date().getFullYear();
+
+        // Cookie
+        function getCookie(name) {
+            const value = `; ${document.cookie}`;
+            const parts = value.split(`; ${name}=`);
+            if (parts.length === 2) return parts.pop().split(';').shift();
+        }
+        function setCookie(name, value, days) {
+            const d = new Date();
+            d.setTime(d.getTime() + (days * 24 * 60 * 60 * 1000));
+            document.cookie = `${name}=${value};expires=${d.toUTCString()};path=/`;
+        }
+        function acceptCookies() {
+            setCookie('cookie_consent', 'accepted', 365);
+            document.getElementById('cookie-modal').classList.add('hidden');
+        }
+        function declineCookies() {
+            setCookie('cookie_consent', 'declined', 1);
+            window.location.href = 'https://www.google.com';
+        }
+        document.addEventListener('DOMContentLoaded', () => {
+            if (!getCookie('cookie_consent')) {
+                document.getElementById('cookie-modal').classList.remove('hidden');
+            }
+        });
+
+        // Проверка статуса техработ — отложенная, без опроса каждые 60 сек.
+        // Раньше внешний запрос шёл сразу при загрузке каждой страницы и тормозил её.
+        async function checkStatus() {
+            try {
+                const ctrl = new AbortController();
+                const timer = setTimeout(() => ctrl.abort(), 4000);
+                const resp = await fetch('https://dev2go.xyz/api/current-status/wngs.by', { signal: ctrl.signal });
+                clearTimeout(timer);
+                if (!resp.ok) return;
+                const data = await resp.json();
+                if (data.status === 'Technical work' && !window.location.href.includes('/technical-work')) {
+                    window.location.href = 'https://uptime.wngs.by/technical-work';
+                }
+            } catch (e) {}
+        }
+        // Первую проверку — после полной загрузки страницы, далее раз в 10 минут
+        window.addEventListener('load', () => setTimeout(checkStatus, 3000));
+        setInterval(checkStatus, 600000);
+
+        // Тема
+        const themeToggle = document.getElementById('theme-toggle');
+        const themeIcon = document.getElementById('theme-icon');
+        const mobileThemeToggle = document.getElementById('mobile-theme-toggle');
+        const mobileThemeIcon = document.getElementById('mobile-theme-icon');
+        const mobileThemeText = document.getElementById('mobile-theme-text');
+        const STORAGE_KEY = 'wings-theme';
+
+        function getCurrentTheme() {
+            return document.documentElement.classList.contains('dark') ? 'dark' : 'light';
+        }
+        function applyTheme(theme) {
+            document.documentElement.classList.toggle('dark', theme === 'dark');
+            localStorage.setItem(STORAGE_KEY, theme);
+            updateThemeIcons(theme);
+        }
+        function updateThemeIcons(theme) {
+            const isDark = theme === 'dark';
+            if (themeIcon) themeIcon.setAttribute('data-icon', isDark ? 'lucide:moon' : 'lucide:sun');
+            if (themeToggle) themeToggle.setAttribute('aria-pressed', isDark);
+            if (mobileThemeIcon) mobileThemeIcon.setAttribute('data-icon', isDark ? 'lucide:moon' : 'lucide:sun');
+            if (mobileThemeText) mobileThemeText.textContent = isDark ? 'Светлая тема' : 'Тёмная тема';
+        }
+        function toggleTheme() {
+            const newTheme = getCurrentTheme() === 'dark' ? 'light' : 'dark';
+            applyTheme(newTheme);
+        }
+        const savedTheme = localStorage.getItem(STORAGE_KEY) || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+        applyTheme(savedTheme);
+        if (themeToggle) themeToggle.addEventListener('click', toggleTheme);
+        if (mobileThemeToggle) mobileThemeToggle.addEventListener('click', toggleTheme);
+
+        // ===== Бургер-меню (переработано) =====
+        const burgerBtn = document.getElementById('burger-btn');
+        const mobileMenu = document.getElementById('mobile-menu');
+        const mobileMenuOverlay = document.getElementById('mobile-menu-overlay');
+        const closeMobile = document.getElementById('close-mobile-menu');
+
+        function openMobileMenu() {
+            if (!mobileMenu) return;
+            mobileMenuOverlay.hidden = false;
+            // даём браузеру отрисовать hidden-состояние, чтобы анимация сработала
+            requestAnimationFrame(() => {
+                mobileMenu.classList.add('open');
+                mobileMenuOverlay.classList.add('open');
+            });
+            mobileMenu.setAttribute('aria-hidden', 'false');
+            document.body.classList.add('menu-open');
+            // фокус на кнопку закрытия для клавиатурной навигации
+            closeMobile?.focus();
+        }
+        function closeMobileMenu() {
+            if (!mobileMenu) return;
+            mobileMenu.classList.remove('open');
+            mobileMenuOverlay.classList.remove('open');
+            mobileMenu.setAttribute('aria-hidden', 'true');
+            document.body.classList.remove('menu-open');
+            setTimeout(() => { mobileMenuOverlay.hidden = true; }, 300);
+            burgerBtn?.focus();
+        }
+
+        if (burgerBtn && mobileMenu) {
+            burgerBtn.addEventListener('click', openMobileMenu);
+            closeMobile?.addEventListener('click', closeMobileMenu);
+            mobileMenuOverlay?.addEventListener('click', closeMobileMenu);
+            // Закрытие по Esc
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape' && mobileMenu.classList.contains('open')) closeMobileMenu();
+            });
+            // При повороте экрана в ландшафт/десктоп — закрыть меню
+            window.matchMedia('(min-width: 1024px)').addEventListener('change', (e) => {
+                if (e.matches && mobileMenu.classList.contains('open')) closeMobileMenu();
+            });
+        }
+
+        // Intersection Observer для ленивой загрузки
+        document.addEventListener('DOMContentLoaded', () => {
+            const observer = new IntersectionObserver((entries, obs) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        const img = entry.target;
+                        img.src = img.dataset.src;
+                        img.classList.add('loaded');
+                        obs.unobserve(img);
+                    }
+                });
+            });
+            document.querySelectorAll('img[data-src]').forEach(img => observer.observe(img));
+        });
+
+        // CSRF
+        function getCSRFToken() {
+            return document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
+        }
+        // Переключение между основным меню и админским слоем больше не нужно:
+        // админка теперь раскрывается через <details> в одной панели.
+        // Показ модалки о новом дизайне (один раз)
+(function() {
+  const MODAL_STORAGE_KEY = 'new_design_accepted';
+  if (!localStorage.getItem(MODAL_STORAGE_KEY)) {
+    document.getElementById('new-design-modal').classList.remove('hidden');
+  }
+})();
+
+function acceptNewDesign() {
+  localStorage.setItem('new_design_accepted', 'true');
+  document.getElementById('new-design-modal').classList.add('hidden');
+}
+    </script>
+
+    <!-- Единый API-клиент (ES-модуль): fetch-обёртки, CSRF, toast.
+         Глобально доступен как window.WingsAPI -->
+    <script type="module" src="{{ url_for('static', filename='js/api.js') }}"></script>
+
+    <!-- БЛОК ДЛЯ СКРИПТОВ СТРАНИЦ (карусели, аккордеон) -->
+    {% block scripts %}{% endblock %}
+
+</body>
+</html>

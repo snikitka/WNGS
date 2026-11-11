@@ -1,0 +1,497 @@
+{% extends "base.html" %}
+
+{% block title %}Заполнение анкеты{% endblock %}
+
+{% block content %}
+<div class="max-w-4xl mx-auto px-4 py-8">
+    <div class="neu-raised p-6 md:p-8 rounded-3xl">
+        <div class="text-center mb-6">
+            <h2 class="text-2xl font-semibold">Анкета для волонтерского отряда «Крылья»</h2>
+            <p class="text-gray-500 dark:text-gray-400 mt-1">Заполните анкету для участия в отряде</p>
+        </div>
+
+        <div class="p-4 bg-blue-50 dark:bg-blue-900/30 rounded-xl border-l-4 border-blue-500 mb-6 text-sm text-blue-800 dark:text-blue-200">
+            <h5 class="font-semibold flex items-center gap-2 mb-2">
+                <span class="iconify" data-icon="lucide:info"></span> Важная информация
+            </h5>
+            <ul class="list-disc list-inside space-y-1">
+                <li>Заполнить анкету можно только один раз</li>
+                <li>После отправки изменить данные будет невозможно</li>
+                <li>* - Обязательный вопрос</li>
+            </ul>
+        </div>
+
+        <form method="POST" id="anketaForm" class="space-y-6">
+            {{ form.hidden_tag() }}
+
+            <!-- Ваши данные -->
+            <div class="neu-raised p-5 rounded-2xl">
+                <h5 class="font-semibold text-lg mb-4">Ваши данные</h5>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-600 dark:text-gray-300 mb-2">Имя</label>
+                        <p class="w-full px-4 py-3 rounded-xl bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-200">{{ current_user.first_name }}</p>
+                        <input type="hidden" name="first_name" value="{{ current_user.first_name }}">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-600 dark:text-gray-300 mb-2">Фамилия</label>
+                        <p class="w-full px-4 py-3 rounded-xl bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-200">{{ current_user.last_name }}</p>
+                        <input type="hidden" name="last_name" value="{{ current_user.last_name }}">
+                    </div>
+                    <div class="col-span-full">
+                        <label class="block text-sm font-medium text-gray-600 dark:text-gray-300 mb-2">Город/Область</label>
+                        <p class="w-full px-4 py-3 rounded-xl bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-200">{{ current_user.city }}</p>
+                        <input type="hidden" name="city" value="{{ current_user.city }}">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Вопросы анкеты -->
+            <div class="neu-raised p-5 rounded-2xl">
+                <h5 class="font-semibold text-lg mb-4">Вопросы анкеты</h5>
+
+                <div class="mb-6">
+                    <label class="block text-sm font-medium text-gray-600 dark:text-gray-300 mb-3">Были ли Вы в "Зубренке" ранее? *</label>
+                    <div class="flex gap-6">
+                        <label class="flex items-center gap-2 cursor-pointer">
+                            <input type="radio" name="was_in_zubrenok" value="yes" class="accent-orange-500 w-4 h-4" required>
+                            <span>Да</span>
+                        </label>
+                        <label class="flex items-center gap-2 cursor-pointer">
+                            <input type="radio" name="was_in_zubrenok" value="no" class="accent-orange-500 w-4 h-4" required>
+                            <span>Нет</span>
+                        </label>
+                    </div>
+                    <p class="text-xs text-gray-500 mt-1">Обязательный вопрос</p>
+                </div>
+
+                <div class="mb-6" id="visitsSection" style="display: none;">
+                    <label for="zubrenok_visits" class="block text-sm font-medium text-gray-600 dark:text-gray-300 mb-2">Сколько раз Вы были в "Зубренке"? *</label>
+                    <select id="zubrenok_visits" name="zubrenok_visits" class="w-full px-4 py-3 rounded-xl text-sm text-gray-700 dark:text-gray-200 neu-inset bg-transparent focus:outline-none focus:ring-2 focus:ring-orange-500">
+                        <option value="">Выберите количество</option>
+                        <option value="1">1 раз</option>
+                        <option value="2">2 раза</option>
+                        <option value="3">3 раза</option>
+                        <option value="4">4 раза</option>
+                        <option value="5">5 раз</option>
+                        <option value="6">6 раз</option>
+                        <option value="7">7 и более</option>
+                    </select>
+                    <p class="text-xs text-gray-500 mt-1">Обязательный вопрос</p>
+                </div>
+
+                <div class="mb-6" id="previousShiftsSection" style="display: none;">
+                    <label for="previous_shifts" class="block text-sm font-medium text-gray-600 dark:text-gray-300 mb-2">На каких сменах вы были? *</label>
+                    <input type="text" name="previous_shifts" id="previous_shifts"
+                           placeholder="Пример: 5 летняя 2023, 3 летняя 2025"
+                           class="w-full px-4 py-3 rounded-xl text-sm text-gray-700 dark:text-gray-200 placeholder-gray-400 neu-inset bg-transparent focus:outline-none focus:ring-2 focus:ring-orange-500">
+                    <p class="text-xs text-gray-500 mt-1">Обязательный вопрос</p>
+                </div>
+            </div>
+
+            <!-- Контактная информация -->
+            <div class="neu-raised p-5 rounded-2xl">
+                <h5 class="font-semibold text-lg mb-4">Контактная информация</h5>
+                <div class="space-y-4">
+                    <div>
+                        <label for="telegram_nick" class="block text-sm font-medium text-gray-600 dark:text-gray-300 mb-2">Ник в Telegram *</label>
+                        <input type="text" name="telegram_nick" id="telegram_nick"
+                               placeholder="@username" required maxlength="100"
+                               class="w-full px-4 py-3 rounded-xl text-sm text-gray-700 dark:text-gray-200 placeholder-gray-400 neu-inset bg-transparent focus:outline-none focus:ring-2 focus:ring-orange-500">
+                        <p class="text-xs text-gray-500 mt-1">Обязательный вопрос. Формат: @username</p>
+                    </div>
+                    <div>
+                        <label for="phone" class="block text-sm font-medium text-gray-600 dark:text-gray-300 mb-2">Номер телефона *</label>
+                        <input type="tel" name="phone" id="phone" required maxlength="20"
+                               class="w-full px-4 py-3 rounded-xl text-sm text-gray-700 dark:text-gray-200 placeholder-gray-400 neu-inset bg-transparent focus:outline-none focus:ring-2 focus:ring-orange-500">
+                        <div id="phoneCountryInfo" class="text-xs mt-1 hidden"></div>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label for="birth_date" class="block text-sm font-medium text-gray-600 dark:text-gray-300 mb-2">Дата рождения *</label>
+                            <input type="text" name="birth_date" id="birth_date"
+                                   placeholder="ДД.ММ.ГГГГ" required
+                                   class="w-full px-4 py-3 rounded-xl text-sm text-gray-700 dark:text-gray-200 placeholder-gray-400 neu-inset bg-transparent focus:outline-none focus:ring-2 focus:ring-orange-500">
+                            <div id="birthDateError" class="text-xs mt-1"></div>
+                        </div>
+                        <div>
+                            <label for="full_years" class="block text-sm font-medium text-gray-600 dark:text-gray-300 mb-2">Полных лет *</label>
+                            <input type="number" name="full_years" id="full_years"
+                                   min="0" max="99" required
+                                   class="w-full px-4 py-3 rounded-xl text-sm text-gray-700 dark:text-gray-200 placeholder-gray-400 neu-inset bg-transparent focus:outline-none focus:ring-2 focus:ring-orange-500">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Образование и контакты родителей -->
+            <div class="neu-raised p-5 rounded-2xl">
+                <h5 class="font-semibold text-lg mb-4">Образование и контакты родителей</h5>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+                    <div>
+                        <label for="finished_class" class="block text-sm font-medium text-gray-600 dark:text-gray-300 mb-2">Класс (который заканчиваете) с его буквой *</label>
+                        <input type="text" name="finished_class" id="finished_class"
+                               placeholder="Например: 10 А класс" required maxlength="50"
+                               class="w-full px-4 py-3 rounded-xl text-sm text-gray-700 dark:text-gray-200 placeholder-gray-400 neu-inset bg-transparent focus:outline-none focus:ring-2 focus:ring-orange-500">
+                    </div>
+                    <div>
+                        <label for="education_place" class="block text-sm font-medium text-gray-600 dark:text-gray-300 mb-2">Место обучения *</label>
+                        <input type="text" name="education_place" id="education_place"
+                               placeholder="" required maxlength="50"
+                               class="w-full px-4 py-3 rounded-xl text-sm text-gray-700 dark:text-gray-200 placeholder-gray-400 neu-inset bg-transparent focus:outline-none focus:ring-2 focus:ring-orange-500">
+                    </div>
+                </div>
+                <div class="space-y-4">
+                    <div>
+                        <label for="parent_name" class="block text-sm font-medium text-gray-600 dark:text-gray-300 mb-2">ФИО родителя *</label>
+                        <input type="text" name="parent_name" id="parent_name" required maxlength="200"
+                               class="w-full px-4 py-3 rounded-xl text-sm text-gray-700 dark:text-gray-200 placeholder-gray-400 neu-inset bg-transparent focus:outline-none focus:ring-2 focus:ring-orange-500">
+                    </div>
+                    <div>
+                        <label for="parent_phone" class="block text-sm font-medium text-gray-600 dark:text-gray-300 mb-2">Номер телефона родителя *</label>
+                        <input type="tel" name="parent_phone" id="parent_phone" required maxlength="20"
+                               class="w-full px-4 py-3 rounded-xl text-sm text-gray-700 dark:text-gray-200 placeholder-gray-400 neu-inset bg-transparent focus:outline-none focus:ring-2 focus:ring-orange-500">
+                        <div id="parentPhoneCountryInfo" class="text-xs mt-1 hidden"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Выбор смен -->
+            <div class="neu-raised p-5 rounded-2xl">
+                <h5 class="font-semibold text-lg mb-4">Выбор смен</h5>
+                <div class="space-y-6">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-600 dark:text-gray-300 mb-2">На какие смены вы МОЖЕТЕ поехать *</label>
+                        <div class="p-3 bg-blue-50 dark:bg-blue-900/30 rounded-xl border-l-4 border-blue-500 text-sm text-blue-800 dark:text-blue-200 mb-3">
+                            <strong>Важно:</strong> Выберите все смены, в которых вы потенциально можете участвовать.
+                        </div>
+                        <div class="space-y-2" id="availableShiftsGroup">
+                            {% for shift in ['1', '2', '3', '4', '5'] %}
+                            <label class="flex items-center gap-2 cursor-pointer">
+                                <input type="checkbox" name="available_shifts" value="{{ shift }}" class="accent-orange-500 w-4 h-4">
+                                <span>{{ shift }} смена</span>
+                            </label>
+                            {% endfor %}
+                        </div>
+                        <div id="availableShiftsError" class="text-red-500 text-xs mt-1 hidden">Выберите хотя бы одну смену</div>
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-medium text-gray-600 dark:text-gray-300 mb-2">На какую смену хотите *</label>
+                        <div class="p-3 bg-blue-50 dark:bg-blue-900/30 rounded-xl border-l-4 border-blue-500 text-sm text-blue-800 dark:text-blue-200 mb-3">
+                            <strong>Помните:</strong> выше шанс попасть на 1 и 2 летнюю смену
+                        </div>
+                        <div class="space-y-2">
+                            {% for shift in ['1', '2', '3', '4', '5'] %}
+                            <label class="flex items-center gap-2 cursor-pointer">
+                                <input type="radio" name="desired_shifts" value="{{ shift }}" class="accent-orange-500 w-4 h-4" required>
+                                <span>{{ shift }} смена</span>
+                            </label>
+                            {% endfor %}
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-medium text-gray-600 dark:text-gray-300 mb-2">Если вы хотите второй раз, то на какую смену:</label>
+                        <div class="space-y-2">
+                            <label class="flex items-center gap-2 cursor-pointer">
+                                <input type="radio" name="second_time_shifts" value="" checked class="accent-orange-500 w-4 h-4">
+                                <span>-</span>
+                            </label>
+                            {% for shift in ['1', '2', '3', '4', '5'] %}
+                            <label class="flex items-center gap-2 cursor-pointer">
+                                <input type="radio" name="second_time_shifts" value="{{ shift }}" class="accent-orange-500 w-4 h-4">
+                                <span>{{ shift }} смена</span>
+                            </label>
+                            {% endfor %}
+                        </div>
+
+                        <div class="mt-4 p-3 bg-yellow-50 dark:bg-yellow-900/30 rounded-xl border-l-4 border-yellow-500 text-sm text-yellow-800 dark:text-yellow-200">
+                            <h6 class="font-semibold flex items-center gap-2">
+                                <span class="iconify" data-icon="lucide:info"></span> Второй раз за лето
+                            </h6>
+                            <p class="mt-1">Можно поехать только за полную стоимость.<br>
+                            Путевку можно приобрести перед сменой, либо перевести уже купленную в волонтерский отряд.<br>
+                            Путевка от работы родителей считается полной стоимостью.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Рекомендации и мотивация -->
+            <div class="neu-raised p-5 rounded-2xl">
+                <h5 class="font-semibold text-lg mb-4">Рекомендации и мотивация</h5>
+                <div>
+                    <label for="recommenders" class="block text-sm font-medium text-gray-600 dark:text-gray-300 mb-2">Если есть, укажите фамилию и имя сотрудников центра, которые могут вас порекомендовать</label>
+                    <textarea name="recommenders" id="recommenders" rows="3"
+                              placeholder="Так же можно указать фамилию и имя волонтеров вместе с ником в TG"
+                              class="w-full px-4 py-3 rounded-xl text-sm text-gray-700 dark:text-gray-200 placeholder-gray-400 neu-inset bg-transparent focus:outline-none focus:ring-2 focus:ring-orange-500"></textarea>
+                </div>
+            </div>
+
+            <button type="submit" class="w-full py-3 px-6 rounded-xl text-sm font-medium text-white bg-gradient-to-br from-orange-500 to-orange-600 shadow-lg hover:shadow-xl transition neu-btn flex items-center justify-center gap-2">
+                <span class="iconify" data-icon="lucide:send"></span> Отправить анкету
+            </button>
+        </form>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  let token = '{{ token|default("") }}';
+  if (!token) {
+    const urlParams = new URLSearchParams(window.location.search);
+    token = urlParams.get('token') || '';
+  }
+
+  const csrfToken = document.querySelector('meta[name="csrf-token"]').getAttribute('content');
+  const wasInZubrenokRadios = document.querySelectorAll('input[name="was_in_zubrenok"]');
+  const visitsSection = document.getElementById('visitsSection');
+  const visitsSelect = document.getElementById('zubrenok_visits');
+  const previousShiftsSection = document.getElementById('previousShiftsSection');
+  const birthDateInput = document.querySelector('input[name="birth_date"]');
+  const fullYearsInput = document.querySelector('input[name="full_years"]');
+  const phoneInput = document.querySelector('input[name="phone"]');
+  const parentPhoneInput = document.querySelector('input[name="parent_phone"]');
+
+  if (phoneInput) {
+    const phoneCountryInfo = document.createElement('div');
+    phoneCountryInfo.id = 'phoneCountryInfo';
+    phoneCountryInfo.className = 'text-xs mt-1';
+    phoneCountryInfo.style.display = 'none';
+    phoneInput.parentNode.appendChild(phoneCountryInfo);
+  }
+
+  if (parentPhoneInput) {
+    const parentPhoneCountryInfo = document.createElement('div');
+    parentPhoneCountryInfo.id = 'parentPhoneCountryInfo';
+    parentPhoneCountryInfo.className = 'text-xs mt-1';
+    parentPhoneCountryInfo.style.display = 'none';
+    parentPhoneInput.parentNode.appendChild(parentPhoneCountryInfo);
+  }
+
+  function validatePhoneNumber(phone) {
+    const belarusRegex = /^\+375(25|29|33|44)\d{7}$/;
+    const belarusWithoutPlusRegex = /^80(25|29|33|44)\d{7}$/;
+    const russiaRegex = /^\+7\d{10}$/;
+
+    if (belarusRegex.test(phone)) return { isValid: true, country: 'Беларусь' };
+    if (belarusWithoutPlusRegex.test(phone)) return { isValid: true, country: 'Беларусь (80)' };
+    if (russiaRegex.test(phone)) return { isValid: true, country: 'Россия' };
+
+    return { isValid: false, country: '' };
+  }
+
+  function updateCountryInfo(phone, fieldId) {
+    const countryInfo = document.getElementById(fieldId);
+    if (!countryInfo) return;
+    const validation = validatePhoneNumber(phone);
+    if (phone.length > 0) {
+      if (validation.isValid) {
+        countryInfo.innerHTML = `<span class="text-green-500">✓ ${validation.country}</span>`;
+      } else {
+        countryInfo.innerHTML = `<span class="text-red-500">⚠ Неверный формат. Допустимы: +375XXXXXXXXX, 80XXXXXXXXX или +7XXXXXXXXXX</span>`;
+      }
+      countryInfo.style.display = 'block';
+    } else {
+      countryInfo.style.display = 'none';
+    }
+  }
+
+  if (phoneInput) {
+    phoneInput.addEventListener('input', function(e) {
+      this.value = this.value.replace(/[^\d+]/g, '');
+      updateCountryInfo(this.value, 'phoneCountryInfo');
+    });
+  }
+
+  if (parentPhoneInput) {
+    parentPhoneInput.addEventListener('input', function(e) {
+      this.value = this.value.replace(/[^\d+]/g, '');
+      updateCountryInfo(this.value, 'parentPhoneCountryInfo');
+    });
+  }
+
+  function validateBirthDate(dateString) {
+    const regex = /^(\d{2})\.(\d{2})\.(\d{4})$/;
+    if (!regex.test(dateString)) return false;
+    const parts = dateString.split('.');
+    const day = parseInt(parts[0], 10);
+    const month = parseInt(parts[1], 10);
+    const year = parseInt(parts[2], 10);
+    const date = new Date(year, month - 1, day);
+    if (date.getFullYear() !== year || date.getMonth() + 1 !== month || date.getDate() !== day) return false;
+    const today = new Date();
+    const minDate = new Date();
+    minDate.setFullYear(today.getFullYear() - 120);
+    return date <= today && date >= minDate;
+  }
+
+  function calculateAge(birthDate) {
+    const today = new Date();
+    const birth = new Date(birthDate);
+    let age = today.getFullYear() - birth.getFullYear();
+    const monthDiff = today.getMonth() - birth.getMonth();
+    if (monthDiff < 0 || (monthDiff === 0 && today.getDate() < birth.getDate())) {
+      age--;
+    }
+    return age;
+  }
+
+  if (birthDateInput && fullYearsInput) {
+    birthDateInput.addEventListener('input', function(e) {
+      let value = this.value.replace(/[^\d]/g, '');
+      if (value.length > 2 && value.length <= 4) {
+        value = value.substring(0, 2) + '.' + value.substring(2);
+      } else if (value.length > 4) {
+        value = value.substring(0, 2) + '.' + value.substring(2, 4) + '.' + value.substring(4, 8);
+      }
+      this.value = value;
+
+      const isValid = validateBirthDate(this.value);
+      const errorElement = document.getElementById('birthDateError');
+      if (this.value.length > 0) {
+        if (isValid) {
+          errorElement.innerHTML = '<span class="text-green-500">✓ Корректная дата</span>';
+          const parts = this.value.split('.');
+          const birthDate = new Date(parts[2], parts[1] - 1, parts[0]);
+          const age = calculateAge(birthDate);
+          if (age >= 0 && age <= 99) {
+            fullYearsInput.value = age;
+          }
+        } else {
+          errorElement.innerHTML = '<span class="text-red-500">⚠ Неверный формат даты (ДД.ММ.ГГГГ)</span>';
+        }
+      } else {
+        errorElement.innerHTML = '';
+      }
+    });
+  }
+
+  function toggleVisitsSection() {
+    const selectedValue = document.querySelector('input[name="was_in_zubrenok"]:checked');
+    if (selectedValue && selectedValue.value === 'yes') {
+      visitsSection.style.display = 'block';
+      previousShiftsSection.style.display = 'block';
+      visitsSelect.setAttribute('required', 'required');
+    } else {
+      visitsSection.style.display = 'none';
+      previousShiftsSection.style.display = 'none';
+      visitsSelect.removeAttribute('required');
+      visitsSelect.value = '';
+    }
+  }
+
+  wasInZubrenokRadios.forEach(radio => {
+    radio.addEventListener('change', toggleVisitsSection);
+  });
+  toggleVisitsSection();
+
+  const form = document.getElementById('anketaForm');
+  form.addEventListener('submit', function(e) {
+    e.preventDefault();
+
+    const availableShifts = Array.from(document.querySelectorAll('input[name="available_shifts"]:checked')).map(cb => cb.value);
+    if (availableShifts.length === 0) {
+        const errorDiv = document.getElementById('availableShiftsError');
+        if (errorDiv) errorDiv.style.display = 'block';
+        document.getElementById('availableShiftsGroup').scrollIntoView({ behavior: 'smooth', block: 'center' });
+        return;
+    } else {
+        const errorDiv = document.getElementById('availableShiftsError');
+        if (errorDiv) errorDiv.style.display = 'none';
+    }
+
+    const submitBtn = this.querySelector('button[type="submit"]');
+    const originalText = submitBtn.innerHTML;
+    submitBtn.innerHTML = '<span class="iconify animate-spin mr-1" data-icon="lucide:loader-2"></span> Отправка...';
+    submitBtn.disabled = true;
+
+    const formData = new FormData(this);
+    const jsonData = {};
+    for (let [key, value] of formData.entries()) {
+        jsonData[key] = value;
+    }
+    jsonData['available_shifts'] = availableShifts;
+    jsonData['one_time_token'] = token;
+
+    fetch('/api/custom-anketa?token=' + encodeURIComponent(token), {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'X-CSRFToken': csrfToken
+        },
+        body: JSON.stringify(jsonData)
+    })
+    .then(response => {
+        if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
+        return response.json();
+    })
+    .then(data => {
+        if (data.success) {
+            showSuccessMessage();
+            setTimeout(() => {
+                window.location.href = data.redirect || '/profile';
+            }, 2000);
+        } else {
+            throw new Error(data.message || 'Неизвестная ошибка');
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        showErrorMessage(error.message || 'Ошибка при отправке анкеты');
+        submitBtn.innerHTML = originalText;
+        submitBtn.disabled = false;
+    });
+  });
+
+  let formSubmitted = false;
+  window.addEventListener('beforeunload', function(e) {
+    if (!formSubmitted) {
+      e.preventDefault();
+      e.returnValue = 'Вы не завершили заполнение анкеты. Все данные будут потеряны.';
+    }
+  });
+  form.addEventListener('submit', function() {
+    formSubmitted = true;
+  });
+});
+
+function showSuccessMessage() {
+  const formContainer = document.querySelector('.neu-raised.p-6');
+  if (formContainer) {
+    formContainer.innerHTML = `
+      <div class="text-center py-12">
+        <div class="flex justify-center mb-4">
+          <span class="iconify text-6xl text-green-500" data-icon="lucide:check-circle"></span>
+        </div>
+        <h3 class="text-xl font-semibold text-green-600 dark:text-green-400">Анкета успешно отправлена!</h3>
+        <p class="text-gray-500 dark:text-gray-400 mt-2">Спасибо за заполнение анкеты. Вы будете перенаправлены в личный кабинет.</p>
+        <div class="mt-4 w-full h-1.5 rounded-full neu-inset overflow-hidden">
+          <div class="h-full bg-gradient-to-r from-green-400 to-green-600 animate-pulse" style="width: 100%"></div>
+        </div>
+        <a href="/profile" class="mt-6 inline-block neu-btn px-6 py-3 rounded-xl font-medium text-white bg-gradient-to-br from-green-500 to-green-600">Перейти в профиль сейчас</a>
+      </div>
+    `;
+  }
+}
+
+function showErrorMessage(message) {
+  const existingAlerts = document.querySelectorAll('.alert-error');
+  existingAlerts.forEach(alert => alert.remove());
+
+  const alertDiv = document.createElement('div');
+  alertDiv.className = 'p-4 bg-red-50 dark:bg-red-900/30 rounded-xl border-l-4 border-red-500 text-red-600 dark:text-red-400 mb-6 alert-error';
+  alertDiv.innerHTML = `
+    <h5 class="font-semibold flex items-center gap-2"><span class="iconify" data-icon="lucide:alert-circle"></span> Ошибка!</h5>
+    <p class="mt-1">${message}</p>
+  `;
+
+  const formContainer = document.querySelector('.neu-raised.p-6');
+  if (formContainer) {
+    formContainer.insertBefore(alertDiv, formContainer.firstChild);
+    alertDiv.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
+}
+</script>
+{% endblock %}

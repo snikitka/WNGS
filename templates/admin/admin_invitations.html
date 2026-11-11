@@ -1,0 +1,319 @@
+{% extends "base.html" %}
+
+{% block title %}Управление приглашениями - Админ-панель{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <h1 class="page-title">Управление приглашениями</h1>
+
+    <div class="card mb-4">
+        <div class="card-header">
+            <h5 class="mb-0"><i class="fas fa-plus-circle me-2"></i>Создать новое приглашение</h5>
+        </div>
+        <div class="card-body">
+            <form id="createInvitationForm">
+                <div class="row">
+                    <div class="col-md-4 mb-3">
+                        <label for="code" class="form-label">Код приглашения</label>
+                        <input type="text" class="form-control" id="code" required>
+                    </div>
+                    <div class="col-md-4 mb-3">
+                        <label for="password" class="form-label">Пароль</label>
+                        <input type="password" class="form-control" id="password" required>
+                    </div>
+                    <div class="col-md-2 mb-3">
+                        <label for="max_uses" class="form-label">Макс. использований</label>
+                        <input type="number" class="form-control" id="max_uses" value="1" min="1" max="100">
+                    </div>
+                    <div class="col-md-2 mb-3">
+                        <label for="expires_days" class="form-label">Срок действия (дней)</label>
+                        <input type="number" class="form-control" id="expires_days" value="30" min="1" max="365">
+                    </div>
+                </div>
+                <button type="submit" class="btn btn-primary">Создать приглашение</button>
+            </form>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-header">
+            <h5 class="mb-0"><i class="fas fa-list me-2"></i>Список приглашений</h5>
+        </div>
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Код</th>
+                            <th>Использовано</th>
+                            <th>Макс. использований</th>
+                            <th>Создано</th>
+                            <th>Действует до</th>
+                            <th>Статус</th>
+                            <th>Действия</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for invitation in invitations %}
+                        <tr>
+                            <td>{{ invitation.id }}</td>
+                            <td><code>{{ invitation.code }}</code></td>
+                            <td>{{ invitation.use_count }}</td>
+                            <td>{{ invitation.max_uses }}</td>
+                            <td>{{ invitation.created_at.strftime('%d.%m.%Y') }}</td>
+                            <td>
+                                {% if invitation.expires_at %}
+                                    {{ invitation.expires_at.strftime('%d.%m.%Y') }}
+                                {% else %}
+                                    <span class="text-muted">Не ограничено</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if invitation.is_active %}
+                                    <span class="badge bg-success">Активно</span>
+                                {% else %}
+                                    <span class="badge bg-secondary">Неактивно</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <button class="btn btn-sm btn-outline-primary"
+                                        onclick="toggleInvitation({{ invitation.id }}, {{ invitation.is_active|lower }})">
+                                    {% if invitation.is_active %}
+                                        <i class="fas fa-pause"></i>
+                                    {% else %}
+                                        <i class="fas fa-play"></i>
+                                    {% endif %}
+                                </button>
+                                <button class="btn btn-sm btn-outline-danger"
+                                        onclick="deleteInvitation({{ invitation.id }})">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="8" class="text-center text-muted py-4">
+                                Нет приглашений
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Функция для получения CSRF токена
+function getCSRFToken() {
+    // Пробуем получить из meta-тега
+    const metaToken = document.querySelector('meta[name="csrf-token"]');
+    if (metaToken) {
+        return metaToken.getAttribute('content');
+    }
+
+    // Пробуем получить из input
+    const inputToken = document.querySelector('input[name="csrf_token"]');
+    if (inputToken) {
+        return inputToken.value;
+    }
+
+    // Пробуем получить из cookies
+    const cookies = document.cookie.split(';');
+    for (let cookie of cookies) {
+        const [name, value] = cookie.trim().split('=');
+        if (name === 'csrf_token') {
+            return value;
+        }
+    }
+
+    return '';
+}
+    // Функция для отображения сообщений в админке
+    function showAdminToast(message, type = 'info') {
+        // Удаляем старые тосты
+        const oldToasts = document.querySelectorAll('.admin-toast');
+        oldToasts.forEach(toast => toast.remove());
+
+        const toast = document.createElement('div');
+        toast.className = `admin-toast toast show align-items-center text-white bg-${type} border-0`;
+        toast.style.cssText = `
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            z-index: 9999;
+            min-width: 300px;
+            max-width: 400px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+            border-radius: 8px;
+        `;
+
+        const icon = type === 'success' ? 'check-circle' :
+                    type === 'error' ? 'exclamation-circle' :
+                    type === 'warning' ? 'exclamation-triangle' : 'info-circle';
+
+        toast.innerHTML = `
+            <div class="d-flex align-items-center p-3">
+                <i class="fas fa-${icon} me-3" style="font-size: 1.5rem;"></i>
+                <div class="toast-body">
+                    ${message}
+                </div>
+                <button type="button" class="btn-close btn-close-white ms-2" onclick="this.parentElement.parentElement.remove()"></button>
+            </div>
+        `;
+
+        document.body.appendChild(toast);
+
+        // Автоматическое удаление через 5 секунд
+        setTimeout(() => {
+            if (toast.parentNode) {
+                toast.style.opacity = '0';
+                toast.style.transition = 'opacity 0.5s';
+                setTimeout(() => {
+                    if (toast.parentNode) toast.remove();
+                }, 500);
+            }
+        }, 5000);
+    }
+
+    // Создание приглашения
+    document.getElementById('createInvitationForm').addEventListener('submit', function(e) {
+        e.preventDefault();
+
+        const submitBtn = this.querySelector('button[type="submit"]');
+        const originalText = submitBtn.innerHTML;
+        const originalBg = submitBtn.style.backgroundColor;
+
+        submitBtn.disabled = true;
+        submitBtn.style.backgroundColor = '#6c757d';
+        submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>Создание...';
+
+        const invitationData = {
+            code: document.getElementById('code').value.trim(),
+            password: document.getElementById('password').value.trim(),
+            max_uses: document.getElementById('max_uses').value.trim(),
+            expires_days: document.getElementById('expires_days').value.trim()
+        };
+
+        // Валидация
+        if (!invitationData.code || !invitationData.password) {
+            showAdminToast('Заполните код и пароль', 'error');
+            resetButton(submitBtn, originalText, originalBg);
+            return;
+        }
+
+        fetch('/api/admin/invitations', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': getCSRFToken()
+            },
+            body: JSON.stringify(invitationData)
+        })
+        .then(response => {
+            if (!response.ok) {
+                throw new Error(`HTTP error! status: ${response.status}`);
+            }
+            return response.json();
+        })
+        .then(data => {
+            if (data.success) {
+                showAdminToast(data.message, 'success');
+                this.reset();
+
+                // Анимация успеха
+                submitBtn.style.backgroundColor = '#28a745';
+                submitBtn.innerHTML = '<i class="fas fa-check me-2"></i>Успешно!';
+
+                setTimeout(() => {
+                    resetButton(submitBtn, originalText, originalBg);
+                    location.reload();
+                }, 1500);
+            } else {
+                showAdminToast(data.message, 'error');
+                resetButton(submitBtn, originalText, originalBg);
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            showAdminToast('Ошибка сети при создании приглашения', 'error');
+            resetButton(submitBtn, originalText, originalBg);
+        });
+    });
+
+    // Вспомогательная функция для сброса кнопки
+    function resetButton(btn, text, bgColor) {
+        btn.disabled = false;
+        btn.innerHTML = text;
+        btn.style.backgroundColor = bgColor;
+    }
+
+    // Переключение статуса приглашения
+    function toggleInvitation(invitationId, isActive) {
+        const action = isActive ? 'деактивировать' : 'активировать';
+
+        if (!confirm(`Вы уверены, что хотите ${action} это приглашение?`)) {
+            return;
+        }
+
+        fetch(`/api/admin/invitations/${invitationId}/toggle`, {
+            method: 'POST',
+            headers: {
+                'X-CSRFToken': getCSRFToken()
+            }
+        })
+        .then(response => {
+            if (!response.ok) {
+                throw new Error(`HTTP error! status: ${response.status}`);
+            }
+            return response.json();
+        })
+        .then(data => {
+            if (data.success) {
+                showAdminToast(data.message, 'success');
+                setTimeout(() => location.reload(), 1000);
+            } else {
+                showAdminToast(data.message, 'error');
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            showAdminToast('Ошибка сети при изменении статуса', 'error');
+        });
+    }
+
+    // Удаление приглашения
+    function deleteInvitation(invitationId) {
+        if (!confirm('Вы уверены, что хотите удалить это приглашение? Это действие нельзя отменить.')) {
+            return;
+        }
+
+        fetch(`/api/admin/invitations/${invitationId}`, {
+            method: 'DELETE',
+            headers: {
+                'X-CSRFToken': getCSRFToken()
+            }
+        })
+        .then(response => {
+            if (!response.ok) {
+                throw new Error(`HTTP error! status: ${response.status}`);
+            }
+            return response.json();
+        })
+        .then(data => {
+            if (data.success) {
+                showAdminToast(data.message, 'success');
+                setTimeout(() => location.reload(), 1000);
+            } else {
+                showAdminToast(data.message, 'error');
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            showAdminToast('Ошибка сети при удалении', 'error');
+        });
+    }
+</script>
+{% endblock %}

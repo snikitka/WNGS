@@ -1,0 +1,190 @@
+{% extends "base.html" %}
+
+{% block title %}Вопрос #{{ ticket.id }}{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="row">
+        <div class="col-12">
+            <nav aria-label="breadcrumb" class="mb-4">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a href="{{ url_for('support_tickets') }}">Мои вопросы</a></li>
+                    <li class="breadcrumb-item active">Вопрос #{{ ticket.id }}</li>
+                </ol>
+            </nav>
+
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h1 class="page-title">
+                    <i class="fas fa-ticket-alt"></i> Вопрос #{{ ticket.id }}
+                </h1>
+                <span class="badge fs-6 
+                    {% if ticket.status == 'new' %}bg-primary
+                    {% elif ticket.status == 'in_progress' %}bg-warning
+                    {% elif ticket.status == 'closed' %}bg-success
+                    {% else %}bg-danger{% endif %}">
+                    {% if ticket.status == 'new' %}Новый
+                    {% elif ticket.status == 'in_progress' %}В работе
+                    {% elif ticket.status == 'closed' %}Закрыт
+                    {% else %}Отклонен{% endif %}
+                </span>
+            </div>
+
+            <!-- Информация о тикете -->
+            <div class="auth-card mb-4">
+                <div class="card-header bg-light">
+                    <h5 class="mb-0">Информация о вопросе</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <p><strong>Тема:</strong> {{ ticket.subject }}</p>
+                            <p><strong>Дата создания:</strong> {{ ticket.created_at|minsk_time }}</p>
+                        </div>
+                        <div class="col-md-6">
+                            <p><strong>Статус:</strong> 
+                                <span class="badge 
+                                    {% if ticket.status == 'new' %}bg-primary
+                                    {% elif ticket.status == 'in_progress' %}bg-warning
+                                    {% elif ticket.status == 'closed' %}bg-success
+                                    {% else %}bg-danger{% endif %}">
+                                    {% if ticket.status == 'new' %}Новый
+                                    {% elif ticket.status == 'in_progress' %}В работе
+                                    {% elif ticket.status == 'closed' %}Закрыт
+                                    {% else %}Отклонен{% endif %}
+                                </span>
+                            </p>
+                            <p><strong>Последнее обновление:</strong> {{ ticket.updated_at|minsk_time }}</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+          <!-- История сообщений -->
+<div class="auth-card mb-4">
+    <div class="card-header bg-light">
+        <h5 class="mb-0">История переписки</h5>
+    </div>
+    <div class="card-body">
+        {% for message in ticket.messages|sort(attribute='created_at') %}
+        <div class="message-item {% if message.is_admin_reply %}admin-message{% else %}user-message{% endif %}">
+            <div class="d-flex {% if not message.is_admin_reply %}justify-content-end{% endif %} mb-2">
+                <div class="message-header">
+                    <small class="text-muted">
+                        {% if message.is_admin_reply %}
+                        <i class="fas fa-shield-alt text-success"></i> Администратор
+                        {% else %}
+                        <i class="fas fa-user text-primary"></i> Вы
+                        {% endif %}
+                        • {{ message.created_at|minsk_time }}
+                    </small>
+                </div>
+            </div>
+            <div class="message-content">
+                {{ message.message }}
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+
+            <!-- Форма ответа -->
+            {% if ticket.status in ['new', 'in_progress'] %}
+            <div class="auth-card">
+                <div class="card-header bg-light">
+                    <h5 class="mb-0">Добавить сообщение</h5>
+                </div>
+                <div class="card-body">
+                    <form method="POST">
+                        {{ form.hidden_tag() }}
+
+                        <div class="form-group mb-3">
+                            {{ form.message.label(class="form-label fw-bold") }}
+                            {{ form.message(class="form-control") }}
+                            {% for error in form.message.errors %}
+                                <div class="text-danger small">{{ error }}</div>
+                            {% endfor %}
+                            <div class="form-text">
+                                Вы можете добавить дополнительную информацию к вашему вопросу.
+                                Администратор получит уведомление о вашем сообщении.
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            {{ form.submit(class="btn btn-primary") }}
+                        </div>
+                    </form>
+                </div>
+            </div>
+            {% else %}
+            <div class="alert alert-info">
+                <i class="fas fa-info-circle"></i>
+                <strong>Вопрос закрыт.</strong> Вы не можете добавлять новые сообщения в закрытый вопрос.
+                Если у вас появились новые вопросы, создайте новый тикет.
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<style>
+.message-item {
+    margin-bottom: 1.5rem;
+    position: relative;
+}
+
+.user-message .message-content {
+    background: #e3f2fd;
+    border: 1px solid #bbdefb;
+    border-radius: 12px;
+    padding: 12px 16px;
+    margin-left: 0;
+    border-left: none;
+}
+
+.admin-message .message-content {
+    background: #f5f5f5;
+    border: 1px solid #e0e0e0;
+    border-radius: 12px;
+    padding: 12px 16px;
+    margin-left: 0;
+    border-left: none;
+}
+
+.message-content {
+    word-wrap: break-word;
+    white-space: pre-wrap;
+    line-height: 1.5;
+}
+
+.user-message {
+    text-align: right;
+}
+
+.user-message .message-content {
+    background: #007bff;
+    color: white;
+    border-radius: 18px 18px 4px 18px;
+    margin-left: auto;
+    margin-right: 0;
+    max-width: 80%;
+}
+
+.admin-message .message-content {
+    background: #f8f9fa;
+    color: #333;
+    border-radius: 18px 18px 18px 4px;
+    margin-right: auto;
+    margin-left: 0;
+    max-width: 80%;
+    border: 1px solid #dee2e6;
+}
+
+/* Для мобильных */
+@media (max-width: 768px) {
+    .user-message .message-content,
+    .admin-message .message-content {
+        max-width: 90%;
+    }
+}
+</style>
+{% endblock %}

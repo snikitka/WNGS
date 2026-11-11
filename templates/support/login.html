@@ -1,0 +1,190 @@
+{% extends "base.html" %}
+
+{% block title %}Вход в систему - Волонтерский отряд «Крылья»{% endblock %}
+
+{% block content %}
+<div class="container py-4 py-lg-5">
+    <div class="row justify-content-center">
+        <div class="col-12 col-lg-6">
+            <div class="auth-card">
+                <div class="auth-header">
+                    <h2>Вход в систему</h2>
+                    <p>Войдите в свой аккаунт</p>
+                </div>
+
+                {% if not config.AUTH_SERVER_AVAILABLE %}
+                <div class="alert alert-warning text-center">
+                    <h4><i class="fas fa-exclamation-triangle"></i> Сервер авторизации временно недоступен</h4>
+                    <p class="mb-0">Вход в систему временно приостановлен. Пожалуйста, попробуйте позже.</p>
+                </div>
+                {% else %}
+
+                <form method="POST" action="{{ url_for('auth.login') }}" id="loginForm">
+                    {{ form.hidden_tag() }}
+
+                    <div class="form-group mb-3">
+                        {{ form.username.label(class="form-label") }}
+                        {{ form.username(class="form-control", placeholder="Введите имя пользователя") }}
+                        {% for error in form.username.errors %}
+                        <div class="form-error">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+
+                    <div class="form-group mb-3">
+                        {{ form.password.label(class="form-label") }}
+                        {{ form.password(class="form-control", placeholder="Введите пароль") }}
+                        {% for error in form.password.errors %}
+                        <div class="form-error">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+
+                    <div class="form-group form-check mb-3">
+                        <input type="checkbox" class="form-check-input" id="remember" name="remember" checked>
+                        <label class="form-check-label" for="remember">Запомнить меня</label>
+                    </div>
+
+                    <div class="form-group mb-4">
+                        <button type="submit" class="btn btn-primary w-100">
+                            <i class="fas fa-sign-in-alt"></i> Войти
+                        </button>
+                    </div>
+                </form>
+
+                <div class="telegram-auth-section">
+                    <div class="divider">
+                        <span>или войдите через</span>
+                    </div>
+
+                    <!-- Telegram Widget -->
+                    <div class="text-center mb-3">
+                        <script async
+                                src="https://telegram.org/js/telegram-widget.js?22"
+                                data-telegram-login="zubrtog_bot"
+                                data-size="large"
+                                data-onauth="onTelegramAuth(user)"
+                                data-request-access="write">
+                        </script>
+                    </div>
+
+                    <div class="telegram-info text-center">
+                        <small class="text-muted">
+                            Вход через Telegram доступен только для привязанных аккаунтов
+                        </small>
+                    </div>
+                </div>
+
+                <div class="auth-footer text-center mt-4">
+                    <p class="mb-0">Нет аккаунта? <a href="{{ url_for('auth.register') }}">Зарегистрируйтесь</a></p>
+                </div>
+
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.divider {
+    text-align: center;
+    margin: 1.5rem 0;
+    position: relative;
+}
+
+.divider::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 0;
+    right: 0;
+    height: 1px;
+    background: #e9ecef;
+    z-index: 1;
+}
+
+.divider span {
+    background: var(--light-bg);
+    padding: 0 1rem;
+    position: relative;
+    z-index: 2;
+    color: #6c757d;
+    font-size: 0.9rem;
+}
+
+.telegram-widget {
+    margin: 1rem 0;
+}
+</style>
+
+<script>
+function onTelegramAuth(user) {
+    console.log('Telegram auth data:', user);
+
+    const telegramBtn = document.querySelector('.telegram-widget button');
+    if (telegramBtn) {
+        const originalText = telegramBtn.innerHTML;
+        telegramBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Вход...';
+        telegramBtn.disabled = true;
+    }
+
+
+    fetch('/api/telegram/widget-auth', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'X-CSRFToken': getCSRFToken()
+        },
+        body: JSON.stringify(user)
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            showTelegramAlert('Успешный вход! Перенаправление...', 'success');
+            setTimeout(() => {
+                window.location.href = data.redirect || '/profile';
+            }, 1000);
+        } else {
+            showTelegramAlert('Ошибка: ' + data.message, 'danger');
+
+            if (telegramBtn) {
+                telegramBtn.innerHTML = originalText;
+                telegramBtn.disabled = false;
+            }
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        showTelegramAlert('Ошибка при авторизации через Telegram', 'danger');
+
+        if (telegramBtn) {
+            telegramBtn.innerHTML = originalText;
+            telegramBtn.disabled = false;
+        }
+    });
+}
+
+function showTelegramAlert(message, type) {
+
+    const existingAlerts = document.querySelectorAll('.telegram-alert');
+    existingAlerts.forEach(alert => alert.remove());
+
+    const alertDiv = document.createElement('div');
+    alertDiv.className = `alert alert-${type} telegram-alert alert-dismissible fade show mt-3`;
+    alertDiv.innerHTML = `
+        ${message}
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    `;
+
+
+    const telegramSection = document.querySelector('.telegram-auth-section');
+    if (telegramSection) {
+        telegramSection.appendChild(alertDiv);
+    }
+}
+
+
+function getCSRFToken() {
+    return document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') ||
+           document.querySelector('input[name="csrf_token"]')?.value;
+}
+</script>
+{% endblock %}

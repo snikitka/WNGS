@@ -1,0 +1,523 @@
+{% extends "base.html" %}
+
+{% block title %}Крылья меняют людей - Волонтёрский отряд «Крылья»{% endblock %}
+
+{% block content %}
+<div class="container py-4 py-lg-5 about-content">
+    <div class="row">
+
+        <div class="col-12 col-lg-10 mx-auto">
+
+           <div class="page-header-container mb-4 mb-lg-5">
+                <div class="row align-items-center">
+                    <div class="col-12 col-md-8 col-lg-9">
+                        <h1 class="page-title text-center text-md-start mb-3 mb-md-0">Крылья сейчас</h1>
+                    </div>
+                    <div class="col-12 col-md-4 col-lg-3 text-center text-md-end">
+                        <a href="{{ url_for('index') }}" class="btn btn-primary btn-lg w-100 w-md-auto">
+                            <i class="fas fa-home me-2"></i>
+                            На главную
+                        </a>
+                    </div>
+                </div>
+            </div>
+            </div>
+            <div class="content-card mb-5">
+                <h2 class="section-title text-center">Крылья меняют людей</h2>
+                <p class="text-center mb-4">Около 30 участников волонтерского отряда впоследствии приезжали в «Зубренок» в качестве сотрудников.<br>Это люди, которые сумели сохранить детство в душе и сердце и не потеряли свои крылья за спиной.</p>
+
+            </div>
+
+        <div class="content-card person-story-card mb-5">
+                <div class="row align-items-center">
+                    <div class="col-md-4 text-center mb-4 mb-md-0">
+                        <div class="photo-container">
+                            <img src="https://storage-623.s3hoster.by/ludi/mama_1.jpg?q=low"
+                                 class="person-photo img-fluid rounded" alt="Игорь Николаевич">
+                            <p class="photo-caption mt-2">Игорь Николаевич<br>Сотрудник «Зубренка» с 1994</p>
+                        </div>
+                    </div>
+                    <div class="col-md-4 text-center mb-4 mb-md-0">
+                        <div class="photo-container">
+                            <img src="https://storage-623.s3hoster.by/ludi/mama_2.jpg?q=low"
+                                 class="person-photo img-fluid rounded" alt="Игорь Николаевич">
+                            <p class="photo-caption mt-2">Игорь Николаевич<br>Мама волонтерского отряда с 2013</p>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <h3 class="person-name">Игорь Николаевич</h3>
+                        <p class="person-role">Мама волонтерского отряда</p>
+                        <div class="person-story">
+                            <p>Для меня участники волонтёрского отряда — это люди, которые занимаются тем, что им нравится. Это приносит пользу «Зубренку», взрослым, а самое главное — детям. Благодаря «Крыльям» старшие ребята могут увидеть другой «Зубрёнок», помочь центру и загореться своим делом. В их лицах я вижу себя. <br>Для меня работа на этом отряде — это возможность сделать так, чтобы дети поняли, что в любой ситуации нужно оставаться человеком.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="content-card person-story-card mb-5">
+                <div class="row align-items-center">
+                    <div class="col-md-4 text-center mb-4 mb-md-0">
+                        <div class="photo-container">
+                            <img src="https://storage-623.s3hoster.by/ludi/1-1.jpg?q=low"
+                                 class="person-photo img-fluid rounded" alt="Анна Руслановна">
+                            <p class="photo-caption mt-2">Аня, участница волонтерского отряда<br>2015-2016</p>
+                        </div>
+                    </div>
+                    <div class="col-md-4 text-center mb-4 mb-md-0">
+                        <div class="photo-container">
+                            <img src="https://storage-623.s3hoster.by/ludi/1-2.jpg?q=low"
+                                 class="person-photo img-fluid rounded" alt="Анна Руслановна">
+                            <p class="photo-caption mt-2">Анна Руслановна<br>Сотрудник НДЦ «Зубренок» с 2018 по 2023</p>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <h3 class="person-name">Анна Руслановна</h3>
+                        <p class="person-role">Сотрудник НДЦ «Зубренок»</p>
+                        <div class="person-story">
+                            <p>Волонтерский отряд «Крылья» — это в первую очередь люди. Добрые, отзывчивые, наполненные безграничной любовью к детям. Это дом, где тепло и спокойно.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="content-card person-story-card mb-5">
+                <div class="row align-items-center">
+                    <div class="col-md-4 text-center mb-4 mb-md-0">
+                        <div class="photo-container">
+                            <img src="https://storage-623.s3hoster.by/ludi/2-1.jpg?q=low"
+                                 class="person-photo img-fluid rounded" alt="Алина Дмитриевна">
+                            <p class="photo-caption mt-2">Алина, участница волонтерского отряда<br>2015-2016</p>
+                        </div>
+                    </div>
+                    <div class="col-md-4 text-center mb-4 mb-md-0">
+                        <div class="photo-container">
+                            <img src="https://storage-623.s3hoster.by/ludi/2-2.jpg?q=low"
+                                 class="person-photo img-fluid rounded" alt="Алина Дмитриевна">
+                            <p class="photo-caption mt-2">Алина Дмитриевна<br>Сотрудник НДЦ «Зубренок» с 2017 по 2025</p>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <h3 class="person-name">Алина Дмитриевна</h3>
+                        <p class="person-role">Сотрудник НДЦ «Зубренок»</p>
+                        <div class="person-story">
+                            <p>Все случайности в жизни не случайны. Однажды случайно попав в волонтерский отряд, я и подумать не могла, что столько лет пройду рука об руку с «Зубренком».<br>Я от всей души хочу сказать спасибо за то, что когда-то юная скромная девочка Алина смогла распахнуть свои крылья и превратиться в действующего педагога Алину Дмитриевну.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Карточка 3 -->
+            <div class="content-card person-story-card mb-5">
+                <div class="row align-items-center">
+                    <div class="col-md-4 text-center mb-4 mb-md-0">
+                        <div class="photo-container">
+                            <img src="https://storage-623.s3hoster.by/ludi/3-2.jpg?q=low"
+                                 class="person-photo img-fluid rounded" alt="Владимир Дмитриевич">
+                            <p class="photo-caption mt-2">Вова, участник волонтерского отряда<br>2015-2017</p>
+                        </div>
+                    </div>
+                    <div class="col-md-4 text-center mb-4 mb-md-0">
+                        <div class="photo-container">
+                            <img src="https://storage-623.s3hoster.by/ludi/3-1.jpg?q=low"
+                                 class="person-photo img-fluid rounded" alt="Владимир Дмитриевич">
+                            <p class="photo-caption mt-2">Владимир Дмитриевич<br>Сотрудник НДЦ «Зубренок» с 2019</p>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <h3 class="person-name">Владимир Дмитриевич</h3>
+                        <p class="person-role">Сотрудник НДЦ «Зубренок»</p>
+                        <div class="person-story">
+                            <p>Здорово, что мои «Крылья» без срока давности, потому что мы решили продлить свою путевку в страну детства.<br>Это тяжело, но...<br>Но как есть!</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Карточка 4 -->
+            <div class="content-card person-story-card mb-5">
+                <div class="row align-items-center">
+                    <div class="col-md-4 text-center mb-4 mb-md-0">
+                        <div class="photo-container">
+                            <img src="https://storage-623.s3hoster.by/ludi/4-1.jpg?q=low"
+                                 class="person-photo img-fluid rounded" alt="Анжелика Андреевна">
+                            <p class="photo-caption mt-2">Анжелика, участница волонтерского отряда<br>2014-2016</p>
+                        </div>
+                    </div>
+                    <div class="col-md-4 text-center mb-4 mb-md-0">
+                        <div class="photo-container">
+                            <img src="https://storage-623.s3hoster.by/ludi/4-2.jpg?q=low"
+                                 class="person-photo img-fluid rounded" alt="Анжелика Андреевна">
+                            <p class="photo-caption mt-2">Анжелика Андреевна<br>Сотрудник НДЦ «Зубренок» с 2018</p>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <h3 class="person-name">Анжелика Андреевна</h3>
+                        <p class="person-role">Сотрудник НДЦ «Зубренок»</p>
+                        <div class="person-story">
+                            <p>Волонтерский отряд «Крылья» или 1 «Лесной» — это особенный отряд, куда мечтают попасть многие ребята, а секрет очень прост! В нем есть душа и человеческие отношения. Спасибо Игорю Николаевичу за те самые крылья за спиной, за то, что «возраст в голове», за правильные слова в трудную минуту и за то, что возвращаетесь несмотря ни на что.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Карточка 5 -->
+            <div class="content-card person-story-card mb-5">
+                <div class="row align-items-center">
+                    <div class="col-md-4 text-center mb-4 mb-md-0">
+                        <div class="photo-container">
+                            <img src="https://storage-623.s3hoster.by/ludi/5-1.jpg?q=low"
+                                 class="person-photo img-fluid rounded" alt="Екатерина Новикова - волонтер">
+                            <p class="photo-caption mt-2">Карина, участница волонтерского отряда<br>2016-2017</p>
+                        </div>
+                    </div>
+                    <div class="col-md-4 text-center mb-4 mb-md-0">
+                        <div class="photo-container">
+                            <img src="https://storage-623.s3hoster.by/ludi/5-2.jpg?q=low"
+                                 class="person-photo img-fluid rounded" alt="Екатерина Новикова - сотрудник">
+                            <p class="photo-caption mt-2">Карина Юрьевна<br>Сотрудник НДЦ «Зубренок» с 2020</p>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <h3 class="person-name">Карина Юрьевна</h3>
+                        <p class="person-role">Сотрудник НДЦ «Зубренок»</p>
+                        <div class="person-story">
+                            <p>Это не просто место, это про людей. Отряд, который полностью изменил мою жизнь, чему я очень благодарна.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="content-card person-story-card mb-5">
+                <div class="row align-items-center">
+                    <div class="col-md-4 text-center mb-4 mb-md-0">
+                        <div class="photo-container">
+                            <img src="https://storage-623.s3hoster.by/ludi/6-1.jpg?q=low?q=low"
+                                 class="person-photo img-fluid rounded" alt="Анастасия Геннадьевна">
+                            <p class="photo-caption mt-2">Настя, участница одного из первых волонтерских отрядов<br>2013-2014</p>
+                        </div>
+                    </div>
+                    <div class="col-md-4 text-center mb-4 mb-md-0">
+                        <div class="photo-container">
+                            <img src="https://storage-623.s3hoster.by/ludi/6-2.jpg?q=low?q=low"
+                                 class="person-photo img-fluid rounded" alt="Анастасия Геннадьевна">
+                            <p class="photo-caption mt-2">Анастасия Геннадьевна<br>Сотрудник НДЦ «Зубренок» с 2016 по 2020</p>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <h3 class="person-name">Анастасия Геннадьевна</h3>
+                        <p class="person-role">Сотрудник НДЦ «Зубренок»</p>
+                        <div class="person-story">
+                            <p>У ліпені 2013 года дзве сяброўкі, Наста Цэрковіч і Наста Страпко, нарэшце трапілі ў НДЦ «Зубронак» менавіта на летнія змены. Тады мы яшчэ не ведалі, што праз некалькі гадоў валанцёрскі атрад «Крылы» стане асобным брэндам дзіцячага цэнтра, што тысячы дзяцей будуць марыць не толькі адпачнуць у «Зубронку», а стаць часткай крылатага атрада.
+
+Але тады мы пра гэта не думалі. У тое лета мы былі дзецьмі, якім проста пашчасціла апынуцца ў незвычайным атрадзе з незвычайным важатым.
+
+Зараз я разумею, што той першы атрад "Крылы" быў эксперыментальным. І ад паспяховасці дзеянняў яго выхаванцаў і важатых залежала, ці будзе атрад «жыць». Праз 10 гадоў падаецца, што і мы, дзеці, якія прыехалі на трэцюю летнюю змену, і Ігар Мікалаевіч Чэб, што выхоўваў у нас сумленных людзей, апраўдалі надзеі і чаканні адміністрацыі.
+
+Той мой першы валанцёрскі атрад «Крылы» быў не такі, як наступныя. Ён быў маленькі і вельмі сяброўскі. Мы з усім клопатам падтрымлівалі адзін аднаго, калі ўзнікалі праблемы. Мы з усёй шчырасцю радаваліся адзін за аднаго падчас нашых сумесных і індывідуальных поспехаў. Кожны з нас са слязьмі на вачах сумаваў, калі аднаму з нас было журботна. Ні раней, ні пазней у атрадах я не сустракала такога адзінства. Але ўсе гэтыя рысы сапраўднага атраду кожны з нас імкнуўся данесці ў атрады, дзе мы валанцёрылі, у атрады, дзе некаторыя з нас працавалі важатымі.
+
+Як гэта атрымалася? У тую першую валанцёрскую змену кожны з нас імкнуўся стаць крыху лепш, накіроўваю ўсю сваю энергію на дапамогу тым, каму яна была патрэбна, часам ахвяруючы сваімі жаданнямі. Мы шчыра верылі ў тое, што мы рабілі.
+Але без Ігара Мікалаевіча Чэба наўрад ці мы сталі такімі. І падаецца, тым летам 2013 года ён быў патрэбен нам гэтак жа моцна, як і мы, валанцёры, былі неабходны яму. У тую ліпеньскую змену паміж дарослым і дзецьмі адбыўся абмен энергіямі, якую мы працягваем выкарыстоўваць і да гэтага часу. Але ўжо з іншымі людзьмі і падчас іншых абставін.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="content-card person-story-card mb-5">
+                <div class="row align-items-center">
+                    <div class="col-md-4 text-center mb-4 mb-md-0">
+                        <div class="photo-container">
+                            <img src="https://storage-623.s3hoster.by/ludi/7-1.jpg?q=low?q=low"
+                                 class="person-photo img-fluid rounded" alt="Алина Алексеевна">
+                            <p class="photo-caption mt-2">Алина, участница волонтерского отряда<br>2017-2019</p>
+                        </div>
+                    </div>
+                    <div class="col-md-4 text-center mb-4 mb-md-0">
+                        <div class="photo-container">
+                            <img src="https://storage-623.s3hoster.by/ludi/7-2.jpg?q=low?q=low"
+                                 class="person-photo img-fluid rounded" alt="Алина Алексеевна">
+                            <p class="photo-caption mt-2">Алина Алексеевна<br>Сотрудник НДЦ «Зубренок» с 2021</p>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <h3 class="person-name">Алина Алексеевна</h3>
+                        <p class="person-role">Сотрудник НДЦ «Зубренок»</p>
+                        <div class="person-story">
+                            <p>«Крылья» — это что-то намного большее, чем просто волонтерский отряд, который помогает сотрудникам центра. «Крылья» — это состояние души, это люди, это семья, это мама.<br>Благодаря волонтерству и Игорю Николаевичу я обрела свои крылья и мечтаю подарить их тем, кому это так нужно.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="content-card person-story-card mb-5">
+                <div class="row align-items-center">
+                    <div class="col-md-4 text-center mb-4 mb-md-0">
+                        <div class="photo-container">
+                            <img src="https://storage-623.s3hoster.by/ludi/8-1.jpg?q=low?q=low"
+                                 class="person-photo img-fluid rounded" alt="Дарья Максимовна">
+                            <p class="photo-caption mt-2">Даша, участница волонтерского отряда<br>2017,2019</p>
+                        </div>
+                    </div>
+                    <div class="col-md-4 text-center mb-4 mb-md-0">
+                        <div class="photo-container">
+                            <img src="https://storage-623.s3hoster.by/ludi/8-2.jpg?q=low?q=low"
+                                 class="person-photo img-fluid rounded" alt="Дарья Максимовна">
+                            <p class="photo-caption mt-2">Дарья Максимовна<br>Сотрудник НДЦ «Зубренок» с 2021</p>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <h3 class="person-name">Дарья Максимовна</h3>
+                        <p class="person-role">Сотрудник НДЦ «Зубренок»</p>
+                        <div class="person-story">
+                            <p>Волонтерский отряд показал мне, что нет ничего невозможного, когда за спиной есть крылья, а еще научил сердце отдавать детям, что я и продолжаю делать сейчас.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="content-card person-story-card mb-5">
+                <div class="row align-items-center">
+                    <div class="col-md-4 text-center mb-4 mb-md-0">
+                        <div class="photo-container">
+                            <img src="https://storage-623.s3hoster.by/ludi/9-1.jpg?q=low?q=low"
+                                 class="person-photo img-fluid rounded" alt="Розалия Дмитриевна">
+                            <p class="photo-caption mt-2">Роза<br>Волонтер 2022-2023</p>
+                        </div>
+                    </div>
+                    <div class="col-md-4 text-center mb-4 mb-md-0">
+                        <div class="photo-container">
+                            <img src="https://storage-623.s3hoster.by/ludi/9-2.jpg?q=low?"
+                                 class="person-photo img-fluid rounded" alt="Розалия Дмитриевна">
+                            <p class="photo-caption mt-2">Розалия Дмитриевна<br>Сотрудник НДЦ «Зубренок» с 2024</p>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <h3 class="person-name">Розалия Дмитриевна</h3>
+                        <p class="person-role">Сотрудник НДЦ «Зубренок»</p>
+                        <div class="person-story">
+                            <p>«Крылья», «Мама», «Дети»<br>Для кого-то это просто слова, для нас — жизнь.<br>Волонтерский отряд — это отряд, который не забывается после смены, в котором всё настолько  от души, что не возникает и мысли об усталости.<br>Уже несколько лет у меня есть Крылья за спиной, огонь в сердце и любовь к тому, что делаю.<br>Счастлива, что моя мечта стала реальностью.<br>Теперь и я «зажигаю огонек» в детских сердцах</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="content-card person-story-card mb-5">
+                <div class="row align-items-center">
+                    <div class="col-md-4 text-center mb-4 mb-md-0">
+                        <div class="photo-container">
+                            <img src="https://storage-623.s3hoster.by/ludi/varvr.jpg?q=low"
+                                 class="person-photo img-fluid rounded" alt="Варвара Щёкотова">
+                            <p class="photo-caption mt-2">Варя Щёкотова<br>Волонтёр с 2020 года</p>
+                        </div>
+                    </div>
+
+                    <div class="col-md-4">
+                        <h3 class="person-name">Варя Щёкотова</h3>
+<!--                        <p class="person-role">Семикратная участница волонтёрского отряда «Крылья»</p>-->
+                        <div class="person-story">
+                            <p>В жизни есть вещи, которые сложно описать словами. Их можно только прочувствовать. Одна из таких вещей — моя любовь к волонтерскому отряду. <br>У меня уже 7 лет «Крылья» за спиной, чему я безмерно рада. Спасибо.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="content-card person-story-card mb-5">
+                <div class="row align-items-center">
+                    <div class="col-md-4 text-center mb-4 mb-md-0">
+                        <div class="photo-container">
+                            <img src="https://storage-623.s3hoster.by/ludi/sergei_nikitko.jpg?q=low"
+                                 class="person-photo img-fluid rounded" alt="Сергей Никитко">
+                            <p class="photo-caption mt-2">1 летняя 2025</p>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <h3 class="person-name">Сергей Никитко</h3>
+                        <p class="person-role">Волонтер 2025</p>
+                        <div class="person-story">
+                            <p>Всем нашим встречам<br>Разлуки, увы, суждены...</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="content-card person-story-card mb-5">
+                <div class="row align-items-center">
+                    <div class="col-md-4 text-center mb-4 mb-md-0">
+                        <div class="photo-container">
+                            <img src="https://storage-623.s3hoster.by/ludi/v2.jpg?q=low"
+                                 class="person-photo img-fluid rounded" alt="Катя Волович">
+                            <p class="photo-caption mt-2">2 летняя 2025</p>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <h3 class="person-name">Катя Волович</h3>
+                        <p class="person-role">Волонтер 2025</p>
+                        <div class="person-story">
+                            <p>Волонтерский отряд «Крылья» — это единый живой организм, который трудится на протяжении всей смены. В это время ты осознаешь, что такое настоящая команда,безупречный коллектив и слаженная работа. Мам, спасибо за столько горящих глаз и зажженных сердец</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="content-card person-story-card mb-5">
+                <div class="row align-items-center">
+                    <div class="col-md-4 text-center mb-4 mb-md-0">
+                        <div class="photo-container">
+                            <img src="https://storage-623.s3hoster.by/ludi/v3.jpg?q=low"
+                                 class="person-photo img-fluid rounded" alt="Маша Щепетова">
+                            <p class="photo-caption mt-2">3 летняя 2025</p>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <h3 class="person-name">Маша Щепетова</h3>
+                        <p class="person-role">Волонтер 2025</p>
+                        <div class="person-story">
+                            <p>В крыльях хочется жить, и жизнь ощущается по особенному. Простые человеческие качества, помощь окружающим и веселая компания заряжают огромной силой. Приезжайте жить жизнь, в лучшем её проявлении.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="content-card person-story-card mb-5">
+                <div class="row align-items-center">
+                    <div class="col-md-4 text-center mb-4 mb-md-0">
+                        <div class="photo-container">
+                            <img src="https://storage-623.s3hoster.by/ludi/v1.jpg?q=low"
+                                 class="person-photo img-fluid rounded" alt="Саша Булова">
+                            <p class="photo-caption mt-2">4 летняя 2025</p>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <h3 class="person-name">Саша Булова</h3>
+                        <p class="person-role">Волонтер 2025</p>
+                        <div class="person-story">
+                            <p>Лето в оранжевой майке стало новым этапом моей жизни. «Крылья» изменили многое. Здесь чувствуешь любовь и сам учишься любить. Это лучшие дни, лучшие песни, лучшие люди. <br>Теперь, когда за моей спиной крылья, по жизни лететь не страшно. <br>Спасибо.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="content-card person-story-card mb-5">
+                <div class="row align-items-center">
+                    <div class="col-md-4 text-center mb-4 mb-md-0">
+                        <div class="photo-container">
+                            <img src="https://storage-623.s3hoster.by/ludi/v4.jpg?q=low"
+                                 class="person-photo img-fluid rounded" alt="Настя Лейбург">
+                            <p class="photo-caption mt-2">5 летняя 2025</p>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <h3 class="person-name">Настя Лейбург</h3>
+                        <p class="person-role">Волонтер 2025</p>
+                        <div class="person-story">
+                            <p>Интересное, необычное и насыщенное получилось это лето, а именно лето с крыльями за спиной. <br>Дети, разговоры обо всем, совместная работа, понимание, любовь и поддержка- это всё про нас! А точнее то, из чего мы состоим. <br>Спасибо 🪽</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <!-- Заключительный блок -->
+            <div class="content-card text-center mt-5">
+                <h2 class="section-title">Волонтерский отряд «Крылья»</h2>
+                <div class="hero-buttons">
+
+                    <a href="{{ url_for('volunteers_page') }}" class="btn btn-primary btn-lg me-2 mb-2">Все волонтеры</a>
+                </div>
+            </div>
+<!--        </div>-->
+    </div>
+</div>
+
+<style>
+/* Стили для нового расположения заголовка и кнопки */
+.page-header-container {
+    margin-bottom: 2rem;
+}
+
+@media (max-width: 768px) {
+    .page-header-container .page-title {
+        text-align: center !important;
+        margin-bottom: 1.5rem !important;
+    }
+
+    .page-header-container .btn {
+        width: 100% !important;
+        max-width: 250px;
+        margin: 0 auto;
+        display: block;
+    }
+}
+
+/* Существующие стили для карточек */
+.person-story-card {
+    padding: 2rem;
+    transition: all 0.3s ease;
+    border-left: 4px solid var(--primary-color);
+}
+
+.person-story-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+}
+
+.person-name {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.8rem;
+    font-weight: 700;
+    color: var(--dark-text);
+    margin-bottom: 0.5rem;
+}
+
+.person-role {
+    color: var(--primary-color);
+    font-weight: 600;
+    margin-bottom: 1.5rem;
+    font-size: 1.1rem;
+}
+.person-role-developer {
+    color: #ff9002;
+    font-weight: 600;
+    margin-bottom: 1.5rem;
+    font-size: 1.1rem;
+}
+
+.person-story {
+    line-height: 1.7;
+    color: var(--dark-text);
+}
+
+.person-photo {
+    width: 100%;
+    max-width: 250px;
+    height: 250px;
+    object-fit: cover;
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+    transition: transform 0.3s ease;
+}
+
+.person-photo:hover {
+    transform: scale(1.03);
+}
+
+.photo-caption {
+    font-style: italic;
+    color: #6c757d;
+    font-size: 0.9rem;
+}
+
+.photo-container {
+    margin-bottom: 1rem;
+}
+
+@media (max-width: 768px) {
+    .person-story-card {
+        padding: 1.5rem;
+    }
+
+    .person-name {
+        font-size: 1.5rem;
+        text-align: center;
+    }
+
+    .person-role {
+        text-align: center;
+    }
+
+    .person-photo {
+        max-width: 200px;
+        height: 200px;
+    }
+}
+</style>
+
+{% endblock %}

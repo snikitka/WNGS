@@ -1,0 +1,179 @@
+{% extends "base.html" %}
+
+{% block title %}Регистрация – Волонтерский отряд «Крылья»{% endblock %}
+
+{% block content %}
+<div class="max-w-xl mx-auto mt-12 px-4">
+    <div class="neu-raised p-6 md:p-8 rounded-3xl">
+        <div class="text-center mb-6">
+            <h2 class="text-2xl font-semibold">Регистрация</h2>
+            <p class="text-gray-500 dark:text-gray-400 mt-1">Присоединяйтесь к нашему отряду</p>
+        </div>
+
+        {% if not config.AUTH_SERVER_AVAILABLE %}
+        <div class="p-4 bg-yellow-50 dark:bg-yellow-900/30 rounded-xl text-yellow-800 dark:text-yellow-200 text-center">
+            <h4 class="font-semibold flex justify-center items-center gap-2">
+                <span class="iconify" data-icon="lucide:alert-triangle"></span>
+                Сервер авторизации временно недоступен
+            </h4>
+            <p class="mt-2 text-sm">Регистрация новых пользователей временно приостановлена. Пожалуйста, попробуйте позже.</p>
+        </div>
+        {% else %}
+
+        <form method="POST" action="{{ url_for('auth.register') }}" id="registerForm" class="space-y-5">
+            {{ form.hidden_tag() }}
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                    <label for="first_name" class="block text-sm font-medium text-gray-600 dark:text-gray-300 mb-2">
+                        {{ form.first_name.label.text }}
+                    </label>
+                    {{ form.first_name(class="w-full px-4 py-3 rounded-xl text-sm text-gray-700 dark:text-gray-200 placeholder-gray-400 neu-inset bg-transparent focus:outline-none focus:ring-2 focus:ring-orange-500") }}
+                    {% for error in form.first_name.errors %}
+                    <p class="text-red-500 text-xs mt-1">{{ error }}</p>
+                    {% endfor %}
+                </div>
+                <div>
+                    <label for="last_name" class="block text-sm font-medium text-gray-600 dark:text-gray-300 mb-2">
+                        {{ form.last_name.label.text }}
+                    </label>
+                    {{ form.last_name(class="w-full px-4 py-3 rounded-xl text-sm text-gray-700 dark:text-gray-200 placeholder-gray-400 neu-inset bg-transparent focus:outline-none focus:ring-2 focus:ring-orange-500") }}
+                    {% for error in form.last_name.errors %}
+                    <p class="text-red-500 text-xs mt-1">{{ error }}</p>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <div>
+                <label for="username" class="block text-sm font-medium text-gray-600 dark:text-gray-300 mb-2">
+                    {{ form.username.label.text }}
+                </label>
+                {{ form.username(class="w-full px-4 py-3 rounded-xl text-sm text-gray-700 dark:text-gray-200 placeholder-gray-400 neu-inset bg-transparent focus:outline-none focus:ring-2 focus:ring-orange-500") }}
+                {% for error in form.username.errors %}
+                <p class="text-red-500 text-xs mt-1">{{ error }}</p>
+                {% endfor %}
+            </div>
+
+            <div>
+                <label for="email" class="block text-sm font-medium text-gray-600 dark:text-gray-300 mb-2">
+                    {{ form.email.label.text }}
+                </label>
+                {{ form.email(class="w-full px-4 py-3 rounded-xl text-sm text-gray-700 dark:text-gray-200 placeholder-gray-400 neu-inset bg-transparent focus:outline-none focus:ring-2 focus:ring-orange-500", type="email") }}
+                {% for error in form.email.errors %}
+                <p class="text-red-500 text-xs mt-1">{{ error }}</p>
+                {% endfor %}
+                <p class="text-xs text-gray-500 mt-1">На этот email будет отправлен код подтверждения</p>
+            </div>
+
+            <div>
+                <label for="city" class="block text-sm font-medium text-gray-600 dark:text-gray-300 mb-2">
+                    {{ form.city.label.text }}
+                </label>
+                {{ form.city(class="w-full px-4 py-3 rounded-xl text-sm text-gray-700 dark:text-gray-200 neu-inset bg-transparent focus:outline-none focus:ring-2 focus:ring-orange-500") }}
+                {% for error in form.city.errors %}
+                <p class="text-red-500 text-xs mt-1">{{ error }}</p>
+                {% endfor %}
+            </div>
+
+            <div>
+                <label for="password" class="block text-sm font-medium text-gray-600 dark:text-gray-300 mb-2">
+                    {{ form.password.label.text }}
+                </label>
+                {{ form.password(class="w-full px-4 py-3 rounded-xl text-sm text-gray-700 dark:text-gray-200 placeholder-gray-400 neu-inset bg-transparent focus:outline-none focus:ring-2 focus:ring-orange-500") }}
+                {% for error in form.password.errors %}
+                <p class="text-red-500 text-xs mt-1">{{ error }}</p>
+                {% endfor %}
+            </div>
+
+            <div>
+                <label for="confirm_password" class="block text-sm font-medium text-gray-600 dark:text-gray-300 mb-2">
+                    {{ form.confirm_password.label.text }}
+                </label>
+                {{ form.confirm_password(class="w-full px-4 py-3 rounded-xl text-sm text-gray-700 dark:text-gray-200 placeholder-gray-400 neu-inset bg-transparent focus:outline-none focus:ring-2 focus:ring-orange-500") }}
+                {% for error in form.confirm_password.errors %}
+                <p class="text-red-500 text-xs mt-1">{{ error }}</p>
+                {% endfor %}
+            </div>
+
+            <div>
+                <div class="flex items-start gap-2">
+                    {{ form.privacy_policy(class="mt-1 w-4 h-4 rounded border-gray-300 dark:border-gray-600 text-orange-500 focus:ring-orange-500") }}
+                    <label for="privacy_policy" class="text-sm text-gray-600 dark:text-gray-300">
+                        {{ form.privacy_policy.label.text }}
+                    </label>
+                </div>
+                {% for error in form.privacy_policy.errors %}
+                <p class="text-red-500 text-xs mt-1">{{ error }}</p>
+                {% endfor %}
+                <p class="text-xs text-gray-500 mt-2">
+                    Нажимая на кнопку «Зарегистрироваться», вы соглашаетесь с
+                    <a href="https://wngs.by/docs/data-processing" class="text-orange-500 hover:underline">Политикой обработки персональных данных</a><br>
+                    <a href="https://wngs.by/docs/privacy-policy" class="text-orange-500 hover:underline">Согласие на обработку персональных данных</a>
+                </p>
+            </div>
+
+            <button type="submit" class="w-full py-3 px-6 rounded-xl text-sm font-medium text-white bg-gradient-to-br from-orange-500 to-orange-600 shadow-lg hover:shadow-xl transition neu-btn">
+                Зарегистрироваться
+            </button>
+        </form>
+
+        <p class="text-center mt-6 text-sm">
+            Уже есть аккаунт?
+            <a href="{{ url_for('auth.login') }}" class="text-orange-500 hover:underline font-medium">Войдите</a>
+        </p>
+
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+{{ super() }}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const registerForm = document.getElementById('registerForm');
+    const privacyCheckbox = document.querySelector('input[name="privacy_policy"]');
+
+    if (registerForm && privacyCheckbox) {
+        registerForm.addEventListener('submit', function(event) {
+            const submitBtn = this.querySelector('button[type="submit"]');
+            if (submitBtn) submitBtn.disabled = true;
+
+            if (!privacyCheckbox.checked) {
+                event.preventDefault();
+                event.stopPropagation();
+                if (submitBtn) submitBtn.disabled = false;
+
+                // Удаляем предыдущие ошибки
+                const existingErrors = document.querySelectorAll('.privacy-policy-error');
+                existingErrors.forEach(e => e.remove());
+
+                // Показываем ошибку
+                const errorDiv = document.createElement('div');
+                errorDiv.className = 'p-4 bg-red-50 dark:bg-red-900/30 rounded-xl text-red-600 text-sm mt-3 privacy-policy-error';
+                errorDiv.innerHTML = `
+                    <span class="iconify inline-block mr-1" data-icon="lucide:alert-triangle"></span>
+                    Для продолжения регистрации необходимо согласиться с Политикой обработки персональных данных
+                `;
+
+                const checkboxContainer = privacyCheckbox.closest('div');
+                if (checkboxContainer) {
+                    checkboxContainer.appendChild(errorDiv);
+                }
+
+                privacyCheckbox.classList.add('ring-2', 'ring-red-500');
+                privacyCheckbox.scrollIntoView({ behavior: 'smooth', block: 'center' });
+
+                privacyCheckbox.addEventListener('change', function() {
+                    if (this.checked) {
+                        this.classList.remove('ring-2', 'ring-red-500');
+                        const errors = document.querySelectorAll('.privacy-policy-error');
+                        errors.forEach(error => error.remove());
+                    }
+                }, { once: true });
+            }
+        });
+    }
+});
+</script>
+{% endblock %}
