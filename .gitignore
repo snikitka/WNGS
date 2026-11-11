@@ -25,6 +25,7 @@ ssh_recon*.py
 NOTPROJECT/
 1.bat
 *.tar.gz
+*.tar
 bnteamby_wings.sql
 node_modules/
 

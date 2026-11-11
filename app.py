@@ -165,7 +165,8 @@ def cache_page(timeout=100, key_prefix='page'):
     return decorator
 
 
-ALLOWED_IPS_MAINTENANCE = ['2.26.2.163', '2.26.2.164', '144.31.203.180']
+ALLOWED_IPS_MAINTENANCE = ['2.26.2.163', '2.26.2.164', '144.31.203.180',
+                           '201.58.181.127', '127.0.0.1', '::1']
 
 
 def contains_unsupported_chars(text):
@@ -284,16 +285,19 @@ def load_user(user_id):
 # Register blueprints
 app.register_blueprint(auth)
 app.register_blueprint(admin)
-S3_ENDPOINT = 'https://storage-623.s3hoster.by'
-S3_ACCESS_KEY = os.environ.get('S3_ACCESS_KEY')
-S3_SECRET_KEY = os.environ.get('S3_SECRET_KEY')
+# Локальное файловое хранилище (бывший внешний S3 storage-623.s3hoster.by —
+# хост больше не существует в DNS). Файлы сохраняются в static/s3/<bucket>/
+# и раздаются по URL /static/s3/<bucket>/<имя файла>.
 S3_BUCKET = 'wngs'
-s3_client = boto3.client(
-    's3',
-    endpoint_url=S3_ENDPOINT,
-    aws_access_key_id=S3_ACCESS_KEY,
-    aws_secret_access_key=S3_SECRET_KEY,
-)
+
+
+def save_to_storage(file_obj, filename):
+    """Сохраняет файл в локальное хранилище, возвращает публичный URL."""
+    storage_dir = os.path.join(app.static_folder, 's3', S3_BUCKET)
+    os.makedirs(storage_dir, exist_ok=True)
+    path = os.path.join(storage_dir, filename)
+    file_obj.save(path)
+    return f"/static/s3/{S3_BUCKET}/{filename}"
 
 
 @app.before_request
@@ -517,7 +521,8 @@ def internal_server_error(error):
 
     return render_template('errors/500.html'), 500
 
-ALLOWED_IPS = ['2.26.2.163', '2.26.2.164', '144.31.203.180']  # всегда разрешены
+ALLOWED_IPS = ['2.26.2.163', '2.26.2.164', '144.31.203.180',
+               '201.58.181.127', '127.0.0.1', '::1']  # всегда разрешены (сервер + штатные IP)
 ALLOWED_COUNTRIES = ['BY', 'RU', 'LV']
 
 
@@ -1982,19 +1987,12 @@ def upload_second_anketa_file():
         ext = os.path.splitext(file.filename)[1].lower()
         filename = sanitize_filename(file.filename, prefix=f"{prefix}_{safe_username}_{uid}", timestamp=timestamp)
 
-        # Загружаем в S3
+        # Сохраняем в локальное хранилище (бывший S3)
         try:
-            s3_client.upload_fileobj(
-                file,
-                S3_BUCKET,
-                filename,
-                ExtraArgs={'ACL': 'public-read', 'ContentType': file.content_type}
-            )
-        except ClientError as e:
-            current_app.logger.error(f"S3 upload error: {str(e)}")
+            file_url = save_to_storage(file, filename)
+        except Exception as e:
+            current_app.logger.error(f"Storage upload error: {str(e)}")
             return jsonify({'success': False, 'message': 'Ошибка при загрузке файла'}), 500
-
-        file_url = f"{S3_ENDPOINT}/{S3_BUCKET}/{filename}"
 
         return jsonify({'success': True, 'url': file_url})
 
@@ -2570,7 +2568,7 @@ def docs():
             'description': 'Положение об отборе участников волонтерского отряда "Крылья" в НДЦ "Зубренок"',
             'icon': 'fas fa-file-contract',
             'color': 'success',
-            'url': 'https://storage-623.s3hoster.by/wngs/polozhenie.pdf'
+            'url': '/static/s3/wngs/polozhenie.pdf'
         },
         {
             'id': 'terms_of_use',

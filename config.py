@@ -155,19 +155,19 @@ class Config:
     S3_SECRET_KEY = os.environ.get('S3_SECRET_KEY')
     S3_BUCKET = 'wngs'
     S3_PP_BUCKET = 'ludi'
-    DEFAULT_AVATAR_URL = 'https://storage-623.s3hoster.by/wngs/avatars/default.png'
+    DEFAULT_AVATAR_URL = '/static/s3/wngs/avatars/default.png'
     BASE_AVATARS = [
-        'https://storage-623.s3hoster.by/wngs/avatars/base1.png',
-        'https://storage-623.s3hoster.by/wngs/avatars/base2.png',
-        'https://storage-623.s3hoster.by/wngs/avatars/base3.png',
-        'https://storage-623.s3hoster.by/wngs/avatars/base4.png',
-        'https://storage-623.s3hoster.by/wngs/avatars/base5.png',
-        'https://storage-623.s3hoster.by/wngs/avatars/default.png'
+        '/static/s3/wngs/avatars/base1.png',
+        '/static/s3/wngs/avatars/base2.png',
+        '/static/s3/wngs/avatars/base3.png',
+        '/static/s3/wngs/avatars/base4.png',
+        '/static/s3/wngs/avatars/base5.png',
+        '/static/s3/wngs/avatars/default.png'
     ]
     SPECIAL_USER_IDS = [1, 11]
     SPECIAL_AVATARS = [
-        'https://storage-623.s3hoster.by/wngs/special/developer.jpg',
-        'https://storage-623.s3hoster.by/wngs/special/vmous.png'
+        '/static/s3/wngs/special/developer.jpg',
+        '/static/s3/wngs/special/vmous.png'
     ]
 
     # Log Server Configuration

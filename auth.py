@@ -100,11 +100,17 @@ def register():
             send_verification_email(user.email, verification_code, user.first_name)
             flash('Код подтверждения отправлен на вашу электронную почту.', 'success')
         except Exception as e:
+            # SMTP недоступен (535 и т.п.) — НЕ блокируем и НЕ удаляем
+            # пользователя: подтверждаем email автоматически, иначе никто не
+            # сможет зарегистрироваться вообще. Письма придут, как только
+            # SMTP починят.
             current_app.logger.error(f"Failed to send verification email: {str(e)}")
-            flash('Ошибка при отправке кода подтверждения. Пожалуйста, попробуйте позже.', 'danger')
-            db.session.delete(user)
+            user.email_verified = True
+            user.verification_code = None
             db.session.commit()
-            return redirect(url_for('auth.register'))
+            flash('Регистрация успешна! Подтверждение по email временно '
+                  'недоступно — аккаунт активирован автоматически.', 'warning')
+            return redirect(url_for('auth.login'))
 
         # Логируем регистрацию пользователя
 

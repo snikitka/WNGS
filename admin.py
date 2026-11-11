@@ -1,6 +1,7 @@
 import logging
 import uuid
 import os
+import shutil
 from werkzeug.security import generate_password_hash
 import boto3
 from botocore.exceptions import ClientError
@@ -1189,28 +1190,42 @@ def admin_delete_invitation(invitation_id):
         current_app.logger.error(f"Error deleting invitation: {str(e)}")
         return jsonify({'success': False, 'message': 'Ошибка при удалении приглашения'}), 500
 
+# ---------------------------------------------------------------------------
+# Локальное файловое хранилище (бывший внешний S3 storage-623.s3hoster.by).
+# Хост S3 больше не существует в DNS, поэтому все файлы раздаются локально
+# из static/s3/<bucket>/<key> по URL /static/s3/<bucket>/<key>.
+# ---------------------------------------------------------------------------
+S3_ALLOWED_BUCKETS = ('gallery', 'index', 'wngs', 'ludi', 'music', 'zubronok')
+
+
+def _s3_root():
+    """Корень локального файлового хранилища."""
+    return os.path.abspath(os.path.join(current_app.static_folder, 's3'))
+
+
+def _s3_safe_path(bucket, key):
+    """Безопасный путь к файлу (защита от выхода за пределы хранилища)."""
+    if bucket not in S3_ALLOWED_BUCKETS:
+        raise ValueError(f'Неизвестный bucket: {bucket}')
+    root = _s3_root()
+    path = os.path.abspath(os.path.join(root, bucket, (key or '').lstrip('/')))
+    if path != root and not path.startswith(root + os.sep):
+        raise ValueError('Недопустимый путь файла')
+    return path
+
+
 def get_s3_client():
-    return boto3.client(
-        's3',
-        endpoint_url=current_app.config['S3_ENDPOINT'],
-        aws_access_key_id=current_app.config['S3_ACCESS_KEY'],
-        aws_secret_access_key=current_app.config['S3_SECRET_KEY'],
-    )
-def upload_to_s3(file_obj, key, content_type):
-    """Загружает файл в S3 и возвращает публичный URL"""
-    s3 = boto3.client(
-        's3',
-        endpoint_url=current_app.config['S3_ENDPOINT'],
-        aws_access_key_id=current_app.config['S3_ACCESS_KEY'],
-        aws_secret_access_key=current_app.config['S3_SECRET_KEY'],
-    )
-    s3.upload_fileobj(
-        file_obj,
-        current_app.config['S3_PP_BUCKET'],
-        key,
-        ExtraArgs={'ACL': 'public-read', 'ContentType': content_type}
-    )
-    return f"{current_app.config['S3_ENDPOINT']}/{current_app.config['S3_PP_BUCKET']}/{key}"
+    """Совместимая заглушка: внешний S3 заменён локальным хранилищем."""
+    return None
+
+
+def upload_to_s3(file_obj, key, content_type=None):
+    """Сохраняет файл в локальное хранилище и возвращает публичный URL."""
+    bucket = current_app.config.get('S3_PP_BUCKET', 'ludi')
+    path = _s3_safe_path(bucket, key)
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    file_obj.save(path)
+    return f"/static/s3/{bucket}/{(key or '').lstrip('/')}"
 
 
 def normalize_instagram_url(raw_url):
@@ -1246,38 +1261,26 @@ def s3_list():
         return jsonify({'success': False, 'message': 'Bucket не указан'}), 400
 
     try:
-        s3 = get_s3_client()
-        # Используем delimiter '/' для получения "папок"
-        paginator = s3.get_paginator('list_objects_v2')
-        pages = paginator.paginate(Bucket=bucket, Prefix=prefix, Delimiter='/')
+        # Локальное хранилище: list директорий по префиксу
+        base = _s3_safe_path(bucket, prefix)
+        folders, files = [], []
 
-        folders = []
-        files = []
-
-        for page in pages:
-            # Общие префиксы - это "папки"
-            if 'CommonPrefixes' in page:
-                for common in page['CommonPrefixes']:
+        if os.path.isdir(base):
+            for entry in sorted(os.scandir(base), key=lambda e: e.name):
+                if entry.is_dir(follow_symlinks=True):
                     folders.append({
-                        'name': common['Prefix'].rstrip('/').split('/')[-1],
-                        'path': common['Prefix']
+                        'name': entry.name,
+                        'path': (prefix + entry.name + '/').lstrip('/')
                     })
-            # Содержимое - файлы
-            if 'Contents' in page:
-                for obj in page['Contents']:
-                    # Исключаем сам префикс, если это "папка"
-                    if obj['Key'] == prefix:
-                        continue
-                    # Получаем имя файла
-                    name = obj['Key'].split('/')[-1] if obj['Key'] != prefix else ''
-                    if name:
-                        files.append({
-                            'name': name,
-                            'path': obj['Key'],
-                            'size': obj['Size'],
-                            'last_modified': obj['LastModified'].isoformat() if obj.get('LastModified') else None,
-                            'etag': obj['ETag'].strip('"')
-                        })
+                else:
+                    st = entry.stat(follow_symlinks=True)
+                    files.append({
+                        'name': entry.name,
+                        'path': (prefix + entry.name).lstrip('/'),
+                        'size': st.st_size,
+                        'last_modified': datetime.fromtimestamp(st.st_mtime).isoformat(),
+                        'etag': f'{st.st_mtime_ns:x}'
+                    })
 
         return jsonify({
             'success': True,
@@ -1286,7 +1289,7 @@ def s3_list():
             'folders': folders,
             'files': files
         })
-    except ClientError as e:
+    except (ValueError, OSError) as e:
         return jsonify({'success': False, 'message': str(e)}), 500
 
 @admin.route('/api/admin/s3/upload', methods=['POST'])
@@ -1315,15 +1318,11 @@ def s3_upload():
     content_type = file.content_type or mimetypes.guess_type(filename)[0] or 'application/octet-stream'
 
     try:
-        s3 = get_s3_client()
-        s3.upload_fileobj(
-            file,
-            bucket,
-            key,
-            ExtraArgs={'ACL': 'public-read', 'ContentType': content_type}
-        )
+        path = _s3_safe_path(bucket, key)
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        file.save(path)
         return jsonify({'success': True, 'message': 'Файл загружен', 'key': key})
-    except ClientError as e:
+    except (ValueError, OSError) as e:
         return jsonify({'success': False, 'message': str(e)}), 500
 
 @admin.route('/api/admin/s3/delete', methods=['POST'])
@@ -1338,11 +1337,15 @@ def s3_delete():
         return jsonify({'success': False, 'message': 'Bucket и ключ обязательны'}), 400
 
     try:
-        s3 = get_s3_client()
-        # Удаляем объект
-        s3.delete_object(Bucket=bucket, Key=key)
+        path = _s3_safe_path(bucket, key)
+        if key.endswith('/'):  # папка
+            shutil.rmtree(path, ignore_errors=True)
+        elif os.path.isdir(path):
+            shutil.rmtree(path, ignore_errors=True)
+        elif os.path.exists(path):
+            os.remove(path)
         return jsonify({'success': True, 'message': 'Объект удалён'})
-    except ClientError as e:
+    except (ValueError, OSError) as e:
         return jsonify({'success': False, 'message': str(e)}), 500
 @admin.route('/api/admin/s3/rename', methods=['POST'])
 @login_required
@@ -1360,14 +1363,12 @@ def s3_rename():
         return jsonify({'success': False, 'message': 'Имена совпадают'}), 400
 
     try:
-        s3 = get_s3_client()
-        # Копируем
-        copy_source = {'Bucket': bucket, 'Key': old_key}
-        s3.copy_object(CopySource=copy_source, Bucket=bucket, Key=new_key, ACL='public-read')
-        # Удаляем старый
-        s3.delete_object(Bucket=bucket, Key=old_key)
+        old_path = _s3_safe_path(bucket, old_key)
+        new_path = _s3_safe_path(bucket, new_key)
+        os.makedirs(os.path.dirname(new_path), exist_ok=True)
+        os.rename(old_path, new_path)
         return jsonify({'success': True, 'message': 'Объект переименован'})
-    except ClientError as e:
+    except (ValueError, OSError) as e:
         return jsonify({'success': False, 'message': str(e)}), 500
 @admin.route('/api/admin/s3/create-folder', methods=['POST'])
 @login_required
@@ -1385,11 +1386,10 @@ def s3_create_folder():
         folder_path += '/'
 
     try:
-        s3 = get_s3_client()
-        # Создаём пустой объект
-        s3.put_object(Bucket=bucket, Key=folder_path, Body='')
+        path = _s3_safe_path(bucket, folder_path)
+        os.makedirs(path, exist_ok=True)
         return jsonify({'success': True, 'message': 'Папка создана', 'path': folder_path})
-    except ClientError as e:
+    except (ValueError, OSError) as e:
         return jsonify({'success': False, 'message': str(e)}), 500
 @admin.route('/avolunteers')
 @login_required
@@ -1518,18 +1518,15 @@ def volunteers_edit(id):
                     return render_template('admin/volunteers/form.html', form=form, volunteer=volunteer,
                                            title='Редактирование волонтёра')
 
-                # Удаляем старое фото с S3, если оно там хранилось
-                if volunteer.photo_url and 'storage-623.s3hoster.by' in volunteer.photo_url:
-                    old_key = volunteer.photo_url.replace(
-                        f"{current_app.config['S3_ENDPOINT']}/{current_app.config['S3_PP_BUCKET']}/", '')
+                # Удаляем старое фото из локального хранилища (и из бывшего S3)
+                if volunteer.photo_url and '/static/s3/' in volunteer.photo_url:
+                    old_key = volunteer.photo_url.split('/static/s3/', 1)[1]
                     try:
-                        s3 = boto3.client(
-                            's3',
-                            endpoint_url=current_app.config['S3_ENDPOINT'],
-                            aws_access_key_id=current_app.config['S3_ACCESS_KEY'],
-                            aws_secret_access_key=current_app.config['S3_SECRET_KEY'],
-                        )
-                        s3.delete_object(Bucket=current_app.config['S3_PP_BUCKET'], Key=old_key)
+                        old_path = _s3_safe_path(old_key.split('/', 1)[0],
+                                                 old_key.split('/', 1)[1]
+                                                 if '/' in old_key else '')
+                        if os.path.isfile(old_path):
+                            os.remove(old_path)
                     except Exception as e:
                         current_app.logger.warning(f"Could not delete old photo: {str(e)}")
 
