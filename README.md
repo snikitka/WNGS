@@ -82,6 +82,13 @@ server {
     ssl_certificate     /etc/ssl/beadmin/wngs.by/wngs.by.crt;
     ssl_certificate_key /etc/ssl/beadmin/wngs.by/wngs.by.key;
 
+    # Сжатие (HTML/CSS/JS отдаётся в 3-5 раз меньше)
+    gzip on;
+    gzip_comp_level 5;
+    gzip_min_length 1024;
+    gzip_types text/plain text/css application/json application/javascript
+               text/xml image/svg+xml;
+
     # Статика — напрямую с диска, без Python
     location /static/ {
         alias /var/www/wngs-app/static/;
