@@ -25,11 +25,15 @@
             <input type="hidden" name="diplomas_url" id="diplomas_url" value="">
             <input type="hidden" name="photo_url" id="photo_url" value="">
 
-            <!-- Характеристика -->
+            <!-- Шаг 1: Характеристика -->
             <div class="px-6 md:px-8 py-5 border-t border-gray-200 dark:border-gray-700">
                 <div class="flex flex-wrap items-center gap-3">
                     <div class="flex-1 min-w-0">
-                        <h5 class="font-semibold">Характеристика <span class="text-red-500">*</span></h5>
+                        <h5 class="font-semibold flex items-center gap-2 flex-wrap">
+                            <span class="w-6 h-6 inline-flex items-center justify-center rounded-full bg-orange-500 text-white text-xs font-bold">1</span>
+                            Характеристика
+                            <span class="px-2 py-0.5 rounded-full text-xs font-medium bg-red-100 dark:bg-red-900/50 text-red-600 dark:text-red-300">Обязательно</span>
+                        </h5>
                         <p class="text-xs text-gray-500 mt-0.5">Обязательный документ — без него отправить задание нельзя</p>
                     </div>
                     <input type="file" id="characteristic_file" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png" class="hidden" required>
@@ -46,12 +50,16 @@
                 <div id="characteristic_status" class="text-sm mt-2"></div>
             </div>
 
-            <!-- Дипломы -->
+            <!-- Шаг 2: Дипломы -->
             <div class="px-6 md:px-8 py-5 border-t border-gray-200 dark:border-gray-700">
                 <div class="flex flex-wrap items-center gap-3">
                     <div class="flex-1 min-w-0">
-                        <h5 class="font-semibold">Дипломы / награды</h5>
-                        <p class="text-xs text-gray-500 mt-0.5">Необязательно — можно загрузить несколько файлов</p>
+                        <h5 class="font-semibold flex items-center gap-2 flex-wrap">
+                            <span class="w-6 h-6 inline-flex items-center justify-center rounded-full bg-orange-500 text-white text-xs font-bold">2</span>
+                            Дипломы / награды
+                            <span class="px-2 py-0.5 rounded-full text-xs font-medium bg-gray-100 dark:bg-gray-700 text-gray-500 dark:text-gray-300">Необязательно</span>
+                        </h5>
+                        <p class="text-xs text-gray-500 mt-0.5">Можно загрузить несколько файлов</p>
                     </div>
                     <input type="file" id="diplomas_file" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png" multiple class="hidden">
                     <button type="button" id="choose_diplomas_btn" class="neu-btn px-4 py-2 rounded-xl text-sm flex-shrink-0">
@@ -69,11 +77,15 @@
                 <div id="diplomas_status" class="text-sm mt-2"></div>
             </div>
 
-            <!-- Фото -->
+            <!-- Шаг 3: Фото -->
             <div class="px-6 md:px-8 py-5 border-t border-gray-200 dark:border-gray-700">
                 <div class="flex flex-wrap items-center gap-3">
                     <div class="flex-1 min-w-0">
-                        <h5 class="font-semibold">Фотография участника</h5>
+                        <h5 class="font-semibold flex items-center gap-2 flex-wrap">
+                            <span class="w-6 h-6 inline-flex items-center justify-center rounded-full bg-orange-500 text-white text-xs font-bold">3</span>
+                            Фотография участника
+                            <span class="px-2 py-0.5 rounded-full text-xs font-medium bg-gray-100 dark:bg-gray-700 text-gray-500 dark:text-gray-300">Необязательно</span>
+                        </h5>
                         <p class="text-xs text-gray-500 mt-0.5">JPG или PNG</p>
                     </div>
                     <input type="file" id="photo_file" accept=".jpg,.jpeg,.png" class="hidden">
@@ -90,10 +102,13 @@
                 <div id="photo_status" class="text-sm mt-2"></div>
             </div>
 
-            <!-- Текстовая область -->
+            <!-- Шаг 4: Текстовая область -->
             <div class="px-6 md:px-8 py-5 border-t border-gray-200 dark:border-gray-700">
                 <div class="flex items-baseline justify-between mb-2">
-                    <h5 class="font-semibold">Волонтёрская деятельность</h5>
+                    <h5 class="font-semibold flex items-center gap-2 flex-wrap">
+                        <span class="w-6 h-6 inline-flex items-center justify-center rounded-full bg-orange-500 text-white text-xs font-bold">4</span>
+                        Волонтёрская деятельность
+                    </h5>
                     <span class="text-xs text-gray-500"><span id="charCount">0</span> / 2000</span>
                 </div>
                 <textarea id="volunteer_activity" name="volunteer_activity" rows="6" maxlength="2000"

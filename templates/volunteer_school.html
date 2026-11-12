@@ -28,13 +28,34 @@
         </div>
     </div>
 
+    <!-- Секция: задания -->
+    <div class="flex items-center gap-3 mb-5 mt-2">
+        <h2 class="text-2xl font-semibold">Задания Школы волонтера</h2>
+        <div class="flex-1 h-px bg-gradient-to-r from-orange-500/60 to-transparent"></div>
+        <span class="text-sm text-gray-500 dark:text-gray-400">5 заданий</span>
+    </div>
+
     <!-- Задание 1 -->
     <div class="neu-raised p-6 md:p-8 rounded-3xl mb-6">
-        <div class="flex flex-col md:flex-row md:items-center gap-4 mb-6">
+        <div class="flex flex-col md:flex-row md:items-center gap-4 mb-5">
             <div class="w-12 h-12 rounded-full bg-gradient-to-br from-green-400 to-orange-500 text-white flex items-center justify-center text-xl font-bold shadow-lg">1</div>
-            <div>
-                <h3 class="text-xl font-semibold">Задание 1 – Основная информация</h3>
-                <p class="text-sm text-gray-500 dark:text-gray-400">{{ anketa_dates.one_start }} – {{ anketa_dates.one_stop }}</p>
+            <div class="flex-1">
+                <div class="flex flex-wrap items-center gap-2">
+                    <h3 class="text-xl font-semibold">Задание 1 – Основная информация</h3>
+                    {% if current_user.is_authenticated and current_user.anketa_completed %}
+                        <span class="px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 dark:bg-green-900/50 text-green-700 dark:text-green-300 inline-flex items-center gap-1"><span class="iconify" data-icon="lucide:check-circle"></span> Выполнено</span>
+                    {% elif block_status.block1 %}
+                        <span class="px-2.5 py-0.5 rounded-full text-xs font-medium bg-orange-100 dark:bg-orange-900/50 text-orange-700 dark:text-orange-300 inline-flex items-center gap-1"><span class="iconify" data-icon="lucide:play-circle"></span> Доступно</span>
+                    {% else %}
+                        <span class="px-2.5 py-0.5 rounded-full text-xs font-medium bg-gray-100 dark:bg-gray-700 text-gray-500 dark:text-gray-300 inline-flex items-center gap-1"><span class="iconify" data-icon="lucide:clock"></span> Скоро</span>
+                    {% endif %}
+                </div>
+                <!-- Блок сроков и важности -->
+                <div class="flex flex-wrap gap-x-4 gap-y-1 mt-1.5 text-sm text-gray-500 dark:text-gray-400">
+                    <span class="inline-flex items-center gap-1.5"><span class="iconify text-orange-500" data-icon="lucide:calendar-range"></span> {{ anketa_dates.one_start }} – {{ anketa_dates.one_stop }}</span>
+                    <span class="inline-flex items-center gap-1.5"><span class="iconify text-orange-500" data-icon="lucide:timer"></span> ~30 минут</span>
+                    <span class="inline-flex items-center gap-1.5"><span class="iconify text-orange-500" data-icon="lucide:lock"></span> только один раз</span>
+                </div>
             </div>
         </div>
 
@@ -76,11 +97,25 @@
 
     <!-- Задание 2 -->
     <div class="neu-raised p-6 md:p-8 rounded-3xl mb-6">
-        <div class="flex flex-col md:flex-row md:items-center gap-4 mb-6">
+        <div class="flex flex-col md:flex-row md:items-center gap-4 mb-5">
             <div class="w-12 h-12 rounded-full bg-gradient-to-br from-green-400 to-orange-500 text-white flex items-center justify-center text-xl font-bold shadow-lg">2</div>
-            <div>
-                <h3 class="text-xl font-semibold">Задание 2 – Достижения</h3>
-                <p class="text-sm text-gray-500 dark:text-gray-400">{{ anketa_dates.two_start }} – {{ anketa_dates.two_stop }}</p>
+            <div class="flex-1">
+                <div class="flex flex-wrap items-center gap-2">
+                    <h3 class="text-xl font-semibold">Задание 2 – Достижения</h3>
+                    {% if current_user.is_authenticated and current_user.second_anketa_completed %}
+                        <span class="px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 dark:bg-green-900/50 text-green-700 dark:text-green-300 inline-flex items-center gap-1"><span class="iconify" data-icon="lucide:check-circle"></span> Выполнено</span>
+                    {% elif block_status.block2 %}
+                        <span class="px-2.5 py-0.5 rounded-full text-xs font-medium bg-orange-100 dark:bg-orange-900/50 text-orange-700 dark:text-orange-300 inline-flex items-center gap-1"><span class="iconify" data-icon="lucide:play-circle"></span> Доступно</span>
+                    {% else %}
+                        <span class="px-2.5 py-0.5 rounded-full text-xs font-medium bg-gray-100 dark:bg-gray-700 text-gray-500 dark:text-gray-300 inline-flex items-center gap-1"><span class="iconify" data-icon="lucide:clock"></span> Скоро</span>
+                    {% endif %}
+                </div>
+                <!-- Блок сроков и важности -->
+                <div class="flex flex-wrap gap-x-4 gap-y-1 mt-1.5 text-sm text-gray-500 dark:text-gray-400">
+                    <span class="inline-flex items-center gap-1.5"><span class="iconify text-orange-500" data-icon="lucide:calendar-range"></span> {{ anketa_dates.two_start }} – {{ anketa_dates.two_stop }}</span>
+                    <span class="inline-flex items-center gap-1.5"><span class="iconify text-orange-500" data-icon="lucide:lock"></span> только один раз</span>
+                    <span class="inline-flex items-center gap-1.5"><span class="iconify text-orange-500" data-icon="lucide:file-check"></span> характеристика обязательна</span>
+                </div>
             </div>
         </div>
 
@@ -113,11 +148,25 @@
 
     <!-- Задание 3 -->
     <div class="neu-raised p-6 md:p-8 rounded-3xl mb-6">
-        <div class="flex flex-col md:flex-row md:items-center gap-4 mb-6">
+        <div class="flex flex-col md:flex-row md:items-center gap-4 mb-5">
             <div class="w-12 h-12 rounded-full bg-gradient-to-br from-green-400 to-orange-500 text-white flex items-center justify-center text-xl font-bold shadow-lg">3</div>
-            <div>
-                <h3 class="text-xl font-semibold">НДЦ «Зубренок» и волонтерский отряд «Крылья»</h3>
-                <p class="text-sm text-gray-500 dark:text-gray-400">{{ anketa_dates.three_start }} – {{ anketa_dates.three_stop }}</p>
+            <div class="flex-1">
+                <div class="flex flex-wrap items-center gap-2">
+                    <h3 class="text-xl font-semibold">НДЦ «Зубренок» и волонтерский отряд «Крылья»</h3>
+                    {% if current_user.is_authenticated and current_user.third_anketa_completed %}
+                        <span class="px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 dark:bg-green-900/50 text-green-700 dark:text-green-300 inline-flex items-center gap-1"><span class="iconify" data-icon="lucide:check-circle"></span> Выполнено</span>
+                    {% elif block_status.block3 %}
+                        <span class="px-2.5 py-0.5 rounded-full text-xs font-medium bg-orange-100 dark:bg-orange-900/50 text-orange-700 dark:text-orange-300 inline-flex items-center gap-1"><span class="iconify" data-icon="lucide:play-circle"></span> Доступно</span>
+                    {% else %}
+                        <span class="px-2.5 py-0.5 rounded-full text-xs font-medium bg-gray-100 dark:bg-gray-700 text-gray-500 dark:text-gray-300 inline-flex items-center gap-1"><span class="iconify" data-icon="lucide:clock"></span> Скоро</span>
+                    {% endif %}
+                </div>
+                <!-- Блок сроков и важности -->
+                <div class="flex flex-wrap gap-x-4 gap-y-1 mt-1.5 text-sm text-gray-500 dark:text-gray-400">
+                    <span class="inline-flex items-center gap-1.5"><span class="iconify text-orange-500" data-icon="lucide:calendar-range"></span> {{ anketa_dates.three_start }} – {{ anketa_dates.three_stop }}</span>
+                    <span class="inline-flex items-center gap-1.5"><span class="iconify text-orange-500" data-icon="lucide:lock"></span> только один раз</span>
+                    <span class="inline-flex items-center gap-1.5"><span class="iconify text-orange-500" data-icon="lucide:text"></span> эссе 10–5000 символов</span>
+                </div>
             </div>
         </div>
 
@@ -150,11 +199,25 @@
 
     <!-- Задание 4 -->
     <div class="neu-raised p-6 md:p-8 rounded-3xl mb-6">
-        <div class="flex flex-col md:flex-row md:items-center gap-4 mb-6">
+        <div class="flex flex-col md:flex-row md:items-center gap-4 mb-5">
             <div class="w-12 h-12 rounded-full bg-gradient-to-br from-green-400 to-orange-500 text-white flex items-center justify-center text-xl font-bold shadow-lg">4</div>
-            <div>
-                <h3 class="text-xl font-semibold">Задание 4 – Вечерний огонек</h3>
-                <p class="text-sm text-gray-500 dark:text-gray-400">{{ anketa_dates.four_start }} – {{ anketa_dates.four_stop }}</p>
+            <div class="flex-1">
+                <div class="flex flex-wrap items-center gap-2">
+                    <h3 class="text-xl font-semibold">Задание 4 – Вечерний огонек</h3>
+                    {% if current_user.is_authenticated and current_user.fourth_anketa_completed %}
+                        <span class="px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 dark:bg-green-900/50 text-green-700 dark:text-green-300 inline-flex items-center gap-1"><span class="iconify" data-icon="lucide:check-circle"></span> Выполнено</span>
+                    {% elif block_status.block4 %}
+                        <span class="px-2.5 py-0.5 rounded-full text-xs font-medium bg-orange-100 dark:bg-orange-900/50 text-orange-700 dark:text-orange-300 inline-flex items-center gap-1"><span class="iconify" data-icon="lucide:play-circle"></span> Доступно</span>
+                    {% else %}
+                        <span class="px-2.5 py-0.5 rounded-full text-xs font-medium bg-gray-100 dark:bg-gray-700 text-gray-500 dark:text-gray-300 inline-flex items-center gap-1"><span class="iconify" data-icon="lucide:clock"></span> Скоро</span>
+                    {% endif %}
+                </div>
+                <!-- Блок сроков и важности -->
+                <div class="flex flex-wrap gap-x-4 gap-y-1 mt-1.5 text-sm text-gray-500 dark:text-gray-400">
+                    <span class="inline-flex items-center gap-1.5"><span class="iconify text-orange-500" data-icon="lucide:calendar-range"></span> {{ anketa_dates.four_start }} – {{ anketa_dates.four_stop }}</span>
+                    <span class="inline-flex items-center gap-1.5"><span class="iconify text-orange-500" data-icon="lucide:lock"></span> только один раз</span>
+                    <span class="inline-flex items-center gap-1.5"><span class="iconify text-orange-500" data-icon="lucide:users"></span> для детей 6–9 лет</span>
+                </div>
             </div>
         </div>
 
@@ -187,11 +250,25 @@
 
     <!-- Задание 5 -->
     <div class="neu-raised p-6 md:p-8 rounded-3xl mb-6">
-        <div class="flex flex-col md:flex-row md:items-center gap-4 mb-6">
+        <div class="flex flex-col md:flex-row md:items-center gap-4 mb-5">
             <div class="w-12 h-12 rounded-full bg-gradient-to-br from-green-400 to-orange-500 text-white flex items-center justify-center text-xl font-bold shadow-lg">5</div>
-            <div>
-                <h3 class="text-xl font-semibold">Задание 5 – Итоговый тест</h3>
-                <p class="text-sm text-gray-500 dark:text-gray-400">{{ anketa_dates.five_start }} – {{ anketa_dates.five_stop }}</p>
+            <div class="flex-1">
+                <div class="flex flex-wrap items-center gap-2">
+                    <h3 class="text-xl font-semibold">Задание 5 – Итоговый тест</h3>
+                    {% if current_user.is_authenticated and current_user.test_completed %}
+                        <span class="px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 dark:bg-green-900/50 text-green-700 dark:text-green-300 inline-flex items-center gap-1"><span class="iconify" data-icon="lucide:check-circle"></span> Пройден</span>
+                    {% elif block_status.block5 %}
+                        <span class="px-2.5 py-0.5 rounded-full text-xs font-medium bg-orange-100 dark:bg-orange-900/50 text-orange-700 dark:text-orange-300 inline-flex items-center gap-1"><span class="iconify" data-icon="lucide:play-circle"></span> Доступно</span>
+                    {% else %}
+                        <span class="px-2.5 py-0.5 rounded-full text-xs font-medium bg-gray-100 dark:bg-gray-700 text-gray-500 dark:text-gray-300 inline-flex items-center gap-1"><span class="iconify" data-icon="lucide:clock"></span> Скоро</span>
+                    {% endif %}
+                </div>
+                <!-- Блок сроков и важности -->
+                <div class="flex flex-wrap gap-x-4 gap-y-1 mt-1.5 text-sm text-gray-500 dark:text-gray-400">
+                    <span class="inline-flex items-center gap-1.5"><span class="iconify text-orange-500" data-icon="lucide:calendar-range"></span> {{ anketa_dates.five_start }} – {{ anketa_dates.five_stop }}</span>
+                    <span class="inline-flex items-center gap-1.5"><span class="iconify text-orange-500" data-icon="lucide:timer"></span> 15 минут</span>
+                    <span class="inline-flex items-center gap-1.5"><span class="iconify text-orange-500" data-icon="lucide:lock"></span> одна попытка</span>
+                </div>
             </div>
         </div>
 

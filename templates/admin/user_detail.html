@@ -431,8 +431,81 @@
         .then(d => { if(d.success) location.reload(); else showAlert('Ошибка: '+d.message, 'danger'); });
     });
 
-    // Остальные API-функции (blockUser, unblockUser, softDeleteUser, restoreUser, sendPasswordReset, resetAnketa, verifyUserProfile, unverifyUserProfile, freezeUserAccount, unfreezeUserAccount) – без изменений
-    // ... (используют confirmAction и promptReason)
+    // --- Действия над пользователем (верификация, блокировка и т.д.) ---
+    function postJSON(url, payload) {
+        return fetch(url, {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json', 'X-CSRFToken': getCSRFToken()},
+            body: JSON.stringify(payload)
+        }).then(r => r.json());
+    }
+
+    function runAction(url, payload, successMsg) {
+        postJSON(url, payload)
+            .then(d => {
+                if (d.success) {
+                    showAlert(successMsg || d.message || 'Готово', 'success');
+                    setTimeout(() => location.reload(), 800);
+                } else {
+                    showAlert('Ошибка: ' + (d.message || 'Неизвестная ошибка'), 'danger');
+                }
+            })
+            .catch(() => showAlert('Ошибка сети', 'danger'));
+    }
+
+    function verifyUserProfile(userId) {
+        confirmAction(userId, 'Верифицировать профиль пользователя?', id =>
+            runAction('/api/admin/verify-user-profile', {user_id: id}, 'Профиль верифицирован'));
+    }
+
+    function unverifyUserProfile(userId) {
+        confirmAction(userId, 'Снять верификацию профиля?', id =>
+            runAction('/api/admin/unverify-user-profile', {user_id: id}, 'Верификация снята'));
+    }
+
+    function blockUser(userId) {
+        confirmAction(userId, 'Заблокировать пользователя? Он потеряет доступ к сайту.', id =>
+            runAction('/api/admin/block-user', {user_id: id}, 'Пользователь заблокирован'));
+    }
+
+    function unblockUser(userId) {
+        confirmAction(userId, 'Разблокировать пользователя?', id =>
+            runAction('/api/admin/unblock-user', {user_id: id}, 'Пользователь разблокирован'));
+    }
+
+    function softDeleteUser(userId) {
+        promptReason('Причина удаления пользователя', reason => {
+            if (!reason) { showAlert('Удаление отменено: не указана причина', 'warning'); return; }
+            runAction('/api/admin/soft-delete-user', {user_id: userId, deletion_reason: reason}, 'Пользователь удален');
+        });
+    }
+
+    function restoreUser(userId) {
+        confirmAction(userId, 'Восстановить удалённого пользователя?', id =>
+            runAction('/api/admin/restore-user', {user_id: id}, 'Пользователь восстановлен'));
+    }
+
+    function sendPasswordReset(userId) {
+        confirmAction(userId, 'Отправить ссылку для сброса пароля на email пользователя?', id =>
+            runAction('/api/admin/send-password-reset', {user_id: id}, 'Ссылка отправлена'));
+    }
+
+    function resetAnketa(userId) {
+        confirmAction(userId, 'Полностью обнулить все анкеты пользователя? Действие необратимо.', id =>
+            runAction('/api/admin/reset-anketa', {user_id: id}, 'Анкеты обнулены'));
+    }
+
+    function freezeUserAccount(userId) {
+        promptReason('Причина заморозки аккаунта', reason => {
+            if (!reason) { showAlert('Заморозка отменена: не указана причина', 'warning'); return; }
+            runAction('/api/admin/freeze-user-account', {user_id: userId, freeze_reason: reason}, 'Аккаунт заморожен');
+        });
+    }
+
+    function unfreezeUserAccount(userId) {
+        confirmAction(userId, 'Разморозить аккаунт пользователя (роль станет «user»)?', id =>
+            runAction('/api/admin/unfreeze-user-account', {user_id: id}, 'Аккаунт разморожен'));
+    }
 
     // История входов
     function loadLoginHistory(userId) {

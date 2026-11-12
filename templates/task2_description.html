@@ -37,7 +37,42 @@
         </div>
         {% endif %}
 
-        <!-- Описание задания -->
+        <!-- БЛОК: Важно (правила и важность задания) -->
+        <div class="mb-6 p-4 bg-yellow-50 dark:bg-yellow-900/20 rounded-xl border-l-4 border-yellow-500">
+            <h5 class="font-semibold text-yellow-800 dark:text-yellow-200 mb-2 flex items-center gap-2">
+                <span class="iconify" data-icon="lucide:alert-triangle"></span> Важно
+            </h5>
+            <ul class="text-sm text-yellow-800 dark:text-yellow-200 space-y-1.5 list-disc list-inside">
+                <li>Задание можно выполнить <strong>только один раз</strong>.</li>
+                <li>В характеристике <strong>обязательно</strong> должен быть указан средний балл успеваемости — <strong>не ниже 7,0</strong>.</li>
+                <li>Не упустите ни одной награды: чем больше наград, тем больше шансов.</li>
+            </ul>
+        </div>
+
+        <!-- БЛОК: Что загрузить (чек-лист документов) -->
+        <div class="mb-6">
+            <h3 class="text-xl font-semibold border-l-4 border-orange-500 pl-3 mb-4">Что загрузить</h3>
+            <ul class="space-y-2 text-gray-700 dark:text-gray-300">
+                <li class="flex items-start gap-3 p-3 rounded-xl neu-inset">
+                    <span class="iconify text-red-500 mt-0.5" data-icon="lucide:circle-check-big"></span>
+                    <span><strong>Характеристика</strong> из учреждения образования по основному месту обучения — <span class="text-red-500">обязательно</span>.</span>
+                </li>
+                <li class="flex items-start gap-3 p-3 rounded-xl neu-inset">
+                    <span class="iconify text-orange-500 mt-0.5" data-icon="lucide:award"></span>
+                    <span><strong>Дипломы, грамоты, благодарности</strong>, подтверждающие высокие достижения в учебной и общественной деятельности — можно загрузить несколько файлов.</span>
+                </li>
+                <li class="flex items-start gap-3 p-3 rounded-xl neu-inset">
+                    <span class="iconify text-orange-500 mt-0.5" data-icon="lucide:camera"></span>
+                    <span><strong>Фотография участника</strong> (JPG или PNG).</span>
+                </li>
+            </ul>
+            <div class="mt-3 p-3 bg-blue-50 dark:bg-blue-900/30 rounded-xl border-l-4 border-blue-500 text-sm text-blue-800 dark:text-blue-200 flex flex-wrap gap-x-5 gap-y-1">
+                <span class="inline-flex items-center gap-1.5"><span class="iconify text-orange-500" data-icon="lucide:hard-drive-upload"></span> до 10 МБ на файл</span>
+                <span class="inline-flex items-center gap-1.5"><span class="iconify text-orange-500" data-icon="lucide:file-check"></span> PDF, DOC, DOCX, JPG, PNG</span>
+            </div>
+        </div>
+
+        <!-- БЛОК: Описание задания -->
         <div class="mb-8">
             <h3 class="text-xl font-semibold border-l-4 border-orange-500 pl-3 mb-4">Описание задания</h3>
             <div class="text-gray-700 dark:text-gray-300 leading-relaxed">

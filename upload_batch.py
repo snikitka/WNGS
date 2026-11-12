@@ -32,10 +32,18 @@ FILES = [
     'templates/third_anketa.html',
     'templates/fourth_anketa.html',
     'templates/custom_anketa.html',
+    'templates/volunteer_school.html',
+    'templates/task1_description.html',
+    'templates/task2_description.html',
+    'templates/task3_description.html',
+    'templates/task4_description.html',
+    'templates/admin/user_detail.html',
+    'templates/admin/base_admin.html',
     'templates/errors/400.html',
     'templates/admin/s3_manager.html',
     'static/css/fonts.css',
     'static/css/neuromorphic.css',
+    'static/css/tailwind.build.css',
     'static/js/sw-gallery.js',
 ]
 

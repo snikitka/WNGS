@@ -1616,9 +1616,12 @@ def submit_second_anketa():
                 return jsonify({'success': False, 'message': f'Обязательное поле не заполнено: {field}'}), 400
 
         char_url = form_data.get('characteristic_url', '')
-        if not (char_url.startswith('http://') or char_url.startswith('https://')):
+        # Разрешаем внешние ссылки и локальные файлы, загруженные на сервер (/static/...)
+        if not (char_url.startswith('http://') or char_url.startswith('https://')
+                or char_url.startswith('/static/')):
             return jsonify(
-                {'success': False, 'message': 'Ссылка на характеристику должна начинаться с http:// или https://'}), 400
+                {'success': False,
+                 'message': 'Ссылка на характеристику должна начинаться с http://, https:// или /static/'}), 400
 
         # 5. Обработка diplomas_url
         diplomas_url = form_data.get('diplomas_url')
@@ -2290,6 +2293,150 @@ def get_user_anketa_data():
         return jsonify({'success': True, 'data': safe_data})
     except json.JSONDecodeError:
         return jsonify({'success': False, 'message': 'Ошибка при обработке данных'}), 500
+
+
+# --- Просмотр пользователем собственных ответов по заданиям (1-4) -------------
+# Русские подписи полей анкет (показываются владельцу в модальном окне «Просмотреть»)
+ANKETA_FIELD_LABELS = {
+    'first_name': 'Имя',
+    'last_name': 'Фамилия',
+    'city': 'Город',
+    'email': 'Email',
+    'username': 'Логин',
+    'telegram_nick': 'Ник в Telegram',
+    'phone': 'Номер телефона',
+    'birth_date': 'Дата рождения',
+    'full_years': 'Полных лет',
+    'finished_class': 'Законченный класс',
+    'education_place': 'Место обучения',
+    'parent_name': 'ФИО родителя',
+    'parent_phone': 'Телефон родителя',
+    'desired_shifts': 'Желаемые смены',
+    'second_time_shifts': 'Смены для второго раза',
+    'previous_shifts': 'Смены, на которых были ранее',
+    'available_shifts': 'Доступные смены',
+    'was_in_zubrenok': 'Были ли Вы в «Зубрёнке» ранее',
+    'zubrenok_visits': 'Сколько раз Вы были в «Зубрёнке»',
+    'recommenders': 'Рекомендации',
+    'motivation': 'Почему именно Вы должны попасть в отряд',
+    'question_1': 'Вопрос 1',
+    'question_2': 'Вопрос 2',
+    'question_3': 'Вопрос 3',
+    'question_4': 'Вопрос 4',
+    'characteristic_url': 'Характеристика (файл)',
+    'diplomas_url': 'Дипломы (файлы)',
+    'diplomas_urls': 'Дипломы (файлы)',
+    'photo_url': 'Фотографии (файлы)',
+    'photo_urls': 'Фотографии (файлы)',
+}
+
+# Человекочитаемые значения отдельных полей
+ANKETA_VALUE_MAPS = {
+    'education_place': {'school': 'Школа', 'gymnasium': 'Гимназия',
+                        'college': 'Колледж', 'university': 'Университет'},
+    'finished_class': {'9': '9 класс', '10': '10 класс', '11': '11 класс'},
+    'was_in_zubrenok': {'yes': 'Да', 'no': 'Нет'},
+    'zubrenok_visits': {'1': '1 раз', '2': '2 раза', '3': '3 раза', '4': '4 раза',
+                        '5': '5 раз', '6': '6 раз', '7': '7 и более'},
+}
+
+# Смены: ключи вида '1'..'5'
+ANKETA_SHIFTS_KEYS = {'desired_shifts', 'second_time_shifts'}
+
+
+def _anketa_field_value(key, value):
+    """Форматирует значение поля анкеты для показа пользователю."""
+    from html import escape
+
+    if value is None or value == '':
+        return 'Не указано'
+    if isinstance(value, bool):
+        return 'Да' if value else 'Нет'
+    if isinstance(value, list):
+        return ', '.join(_anketa_field_value(key, item) for item in value) or 'Не указано'
+    if not isinstance(value, str):
+        return str(value)
+
+    # Файлы: локальные (/static/...) или внешние ссылки — показываем как ссылку
+    if key.endswith('_url') and (value.startswith('/static/')
+                                 or value.startswith('http://')
+                                 or value.startswith('https://')):
+        return f'<a href="{escape(value, quote=True)}" target="_blank" rel="noopener" ' \
+               f'class="text-orange-500 underline break-all">Открыть файл</a>'
+
+    if key in ANKETA_VALUE_MAPS and value in ANKETA_VALUE_MAPS[key]:
+        return ANKETA_VALUE_MAPS[key][value]
+    if key in ANKETA_SHIFTS_KEYS:
+        return f'{value} смена' if value.isdigit() else value
+
+    return escape(value)
+
+
+def _render_anketa_html(data):
+    """Рендер ответов анкеты в HTML-блоки (для модального окна в профиле)."""
+    from html import escape
+
+    if not isinstance(data, dict) or not data:
+        return '<div class="text-sm text-gray-500">Данные не найдены</div>'
+
+    blocks = []
+    for key, value in data.items():
+        # Служебные поля не показываем владельцу анкеты
+        if key in ('csrf_token', 'password', 'remember'):
+            continue
+        label = escape(ANKETA_FIELD_LABELS.get(key, key))
+        formatted = _anketa_field_value(key, value)
+        blocks.append(
+            '<div class="mb-3 pb-3 border-b border-gray-200 dark:border-gray-700 last:border-0 last:mb-0 last:pb-0">'
+            f'<div class="text-xs uppercase tracking-wide text-gray-500 dark:text-gray-400 mb-1">{label}</div>'
+            f'<div class="text-sm text-gray-800 dark:text-gray-100 whitespace-pre-wrap break-words">{formatted}</div>'
+            '</div>'
+        )
+    return ''.join(blocks)
+
+
+@app.route('/api/user/anketa/<anketa_type>')
+@login_required
+@check_account_active
+def get_user_anketa(anketa_type):
+    """Просмотр пользователем собственных ответов по заданиям (main/second/third/fourth)."""
+    anketa_map = {
+        'main': ('Основная анкета', AnketaResponse, 'anketa_completed'),
+        'second': ('Анкета задания 2', SecondAnketaResponse, 'second_anketa_completed'),
+        'third': ('Анкета задания 3', ThirdAnketaResponse, 'third_anketa_completed'),
+        'fourth': ('Анкета задания 4', FourthAnketaResponse, 'fourth_anketa_completed'),
+    }
+
+    if anketa_type not in anketa_map:
+        return jsonify({'success': False, 'message': 'Неизвестный тип анкеты'}), 404
+
+    title, model, flag_name = anketa_map[anketa_type]
+
+    from html import escape
+
+    if not getattr(current_user, flag_name, False):
+        return jsonify({'success': False, 'message': 'Анкета ещё не заполнена'}), 404
+
+    response_row = model.query.filter_by(user_id=current_user.id) \
+        .order_by(model.submitted_at.desc()).first()
+    if not response_row:
+        return jsonify({'success': False, 'message': 'Данные анкеты не найдены'}), 404
+
+    try:
+        data = json.loads(response_row.response_data) if response_row.response_data else {}
+    except json.JSONDecodeError:
+        return jsonify({'success': False, 'message': 'Ошибка при обработке данных'}), 500
+
+    submitted_at = getattr(response_row, 'submitted_at', None)
+    html_body = _render_anketa_html(data)
+    if submitted_at:
+        html_body += (
+            '<div class="mt-4 pt-3 border-t border-gray-200 dark:border-gray-700 '
+            'text-xs text-gray-500 dark:text-gray-400">'
+            f'Дата отправки: {escape(str(submitted_at))}</div>'
+        )
+
+    return jsonify({'success': True, 'title': title, 'html': html_body, 'data': data})
 
 
 @app.route('/support', methods=['GET', 'POST'])

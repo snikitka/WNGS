@@ -3,85 +3,119 @@
 {% block title %}Описание задания 1 - Школа волонтера{% endblock %}
 
 {% block content %}
-<div class="container py-4">
-    <div class="content-card neu-raised">
-        <div class="block-header">
-            <h2 class="block-title">Блок 1 - Основная информация</h2>
-            <span class="block-date">Доступно: {{ anketa_dates.one_start }} - {{ anketa_dates.one_stop }}</span>
-        </div>
-
-        <div class="block-content">
-            <div class="alert alert-info mb-4 neu-raised-sm">
-                <i class="fas fa-info-circle"></i>
-                <strong>Важно:</strong> Это задание можно выполнить только один раз. После отправки изменить данные будет невозможно.
+<div class="max-w-4xl mx-auto px-4 py-8">
+    <div class="neu-raised p-6 md:p-8 rounded-3xl">
+        <!-- Заголовок задания -->
+        <div class="flex flex-col md:flex-row md:items-center gap-4 mb-6 pb-6 border-b-2 border-orange-500">
+            <div class="w-14 h-14 rounded-full bg-gradient-to-br from-orange-500 to-orange-600 text-white flex items-center justify-center text-2xl font-bold shadow-lg">
+                1
             </div>
-
-            <div class="task-description mb-4">
-                <h4>Описание задания:</h4>
-                <p>В этом блоке вам необходимо заполнить основную информацию о себе.</p>
-
-                <div class="mt-4">
-                    <h5>Что нужно сделать:</h5>
-                    <ul class="conditions-list">
-                        <li>Заполнить личные данные</li>
-                        <li>Указать контактную информацию</li>
-                        <li>Рассказать о своем опыте</li>
-                    </ul>
+            <div>
+                <h1 class="text-2xl md:text-3xl font-bold">Основная информация</h1>
+                <div class="inline-block bg-orange-50 dark:bg-orange-900/30 px-4 py-1 rounded-xl text-sm font-medium mt-2">
+                    Сроки выполнения:
+                    <span>
+                        {% if anketa_dates.one_start and anketa_dates.one_stop %}
+                            {{ anketa_dates.one_start|string|replace('{', '')|replace('}', '')|replace("'", "") }} —
+                            {{ anketa_dates.one_stop|string|replace('{', '')|replace('}', '')|replace("'", "") }}
+                        {% else %}
+                            даты не указаны
+                        {% endif %}
+                    </span>
                 </div>
             </div>
-
-            {% if current_user.is_authenticated %}
-                {% if current_user.anketa_completed %}
-                    <div class="alert alert-success neu-raised-sm">
-                        <i class="fas fa-check-circle"></i>
-                        <strong>Задание уже выполнено!</strong>
-                        <p class="mb-0">Вы успешно завершили это задание.</p>
-                    </div>
-                    <a href="{{ url_for('volunteer_school') }}" class="btn btn-primary neu-btn neu-raised-sm">
-                        <i class="fas fa-arrow-left"></i> Вернуться в школу волонтера
-                    </a>
-                {% else %}
-                    <div class="task-action text-center mt-4">
-                        <button onclick="confirmGenerateAnketaToken(1)" class="btn btn-primary btn-lg neu-btn neu-raised-sm">
-                            <i class="fas fa-clipboard-list"></i> Перейти к заполнению
-                        </button>
-                        <p class="text-muted mt-2 small">Время на выполнение: 30 минут</p>
-                    </div>
-                {% endif %}
-            {% else %}
-                <div class="alert alert-warning neu-raised-sm">
-                    <i class="fas fa-exclamation-triangle"></i>
-                    Для выполнения задания необходимо авторизоваться
-                </div>
-                <div class="auth-buttons">
-                    <a href="{{ url_for('auth.login') }}" class="btn btn-primary neu-btn neu-raised-sm">
-                        <i class="fas fa-sign-in-alt"></i> Войти
-                    </a>
-                    <a href="{{ url_for('auth.register') }}" class="btn btn-outline-primary neu-btn">
-                        <i class="fas fa-user-plus"></i> Регистрация
-                    </a>
-                </div>
-            {% endif %}
         </div>
+
+        <!-- Статус выполнения -->
+        {% if current_user.is_authenticated and current_user.anketa_completed %}
+        <div class="p-4 bg-green-50 dark:bg-green-900/20 rounded-xl border-l-4 border-green-500 mb-6 flex items-center gap-3">
+            <span class="iconify text-green-500 text-2xl" data-icon="lucide:check-circle"></span>
+            <div>
+                <h5 class="font-semibold">Задание выполнено!</h5>
+                <p class="text-sm">Вы успешно завершили это задание.</p>
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- БЛОК: Важно (правила и важность задания) -->
+        <div class="mb-6 p-4 bg-yellow-50 dark:bg-yellow-900/20 rounded-xl border-l-4 border-yellow-500">
+            <h5 class="font-semibold text-yellow-800 dark:text-yellow-200 mb-2 flex items-center gap-2">
+                <span class="iconify" data-icon="lucide:alert-triangle"></span> Важно
+            </h5>
+            <ul class="text-sm text-yellow-800 dark:text-yellow-200 space-y-1.5 list-disc list-inside">
+                <li>Задание можно выполнить <strong>только один раз</strong> — после отправки изменить данные будет невозможно.</li>
+                <li>На заполнение отводится <strong>30 минут</strong>.</li>
+                <li>Заполнение доступно только в сроки, указанные выше.</li>
+            </ul>
+        </div>
+
+        <!-- БЛОК: Описание -->
+        <div class="mb-6">
+            <h3 class="text-xl font-semibold border-l-4 border-orange-500 pl-3 mb-4">Описание задания</h3>
+            <div class="text-gray-700 dark:text-gray-300 leading-relaxed">
+                <p>В этом блоке вам необходимо заполнить основную информацию о себе. Эти данные увидят организаторы отбора в волонтёрский отряд «Крылья».</p>
+            </div>
+        </div>
+
+        <!-- БЛОК: Что нужно сделать -->
+        <div class="mb-6">
+            <h3 class="text-xl font-semibold border-l-4 border-orange-500 pl-3 mb-4">Что нужно сделать</h3>
+            <ol class="space-y-2 text-gray-700 dark:text-gray-300">
+                <li class="flex items-start gap-3 p-3 rounded-xl neu-inset">
+                    <span class="w-6 h-6 flex-shrink-0 rounded-full bg-orange-500 text-white text-xs font-bold flex items-center justify-center">1</span>
+                    <span>Заполнить личные данные (имя, фамилия, город, дата рождения).</span>
+                </li>
+                <li class="flex items-start gap-3 p-3 rounded-xl neu-inset">
+                    <span class="w-6 h-6 flex-shrink-0 rounded-full bg-orange-500 text-white text-xs font-bold flex items-center justify-center">2</span>
+                    <span>Указать контактную информацию (телефон, ник в Telegram).</span>
+                </li>
+                <li class="flex items-start gap-3 p-3 rounded-xl neu-inset">
+                    <span class="w-6 h-6 flex-shrink-0 rounded-full bg-orange-500 text-white text-xs font-bold flex items-center justify-center">3</span>
+                    <span>Выбрать желаемые смены и рассказать о своём опыте.</span>
+                </li>
+            </ol>
+        </div>
+
+        <!-- БЛОК: Действие -->
+        {% if not current_user.is_authenticated %}
+        <div class="border-2 border-dashed border-orange-500 rounded-2xl p-6 text-center">
+            <div class="mb-4 p-4 bg-yellow-50 dark:bg-yellow-900/20 rounded-xl border-l-4 border-yellow-500 text-yellow-800 dark:text-yellow-200">
+                <span class="iconify inline-block mr-2" data-icon="lucide:alert-triangle"></span>
+                Для выполнения задания необходимо авторизоваться
+            </div>
+            <div class="flex justify-center gap-3">
+                <a href="{{ url_for('auth.login') }}" class="neu-btn px-5 py-2 rounded-xl text-white bg-gradient-to-br from-orange-500 to-orange-600">Войти</a>
+                <a href="{{ url_for('auth.register') }}" class="neu-btn px-5 py-2 rounded-xl">Регистрация</a>
+            </div>
+        </div>
+        {% elif current_user.anketa_completed %}
+        <a href="{{ url_for('volunteer_school') }}" class="neu-btn inline-flex items-center gap-2 px-5 py-2 rounded-xl">
+            <span class="iconify" data-icon="lucide:arrow-left"></span> Вернуться в школу волонтера
+        </a>
+        {% else %}
+        <div class="border-2 border-dashed border-orange-500 rounded-2xl p-6 text-center">
+            <button onclick="confirmGenerateAnketaToken(1)" class="neu-btn px-6 py-3 rounded-xl font-medium text-white bg-gradient-to-br from-orange-500 to-orange-600 shadow-lg hover:shadow-xl transition">
+                <span class="iconify inline-block mr-2" data-icon="lucide:play-circle"></span> Перейти к заполнению
+            </button>
+            <p class="text-xs text-gray-500 mt-2">Время на выполнение: 30 минут</p>
+        </div>
+        {% endif %}
     </div>
 </div>
 
 <!-- Модальное окно подтверждения -->
-<div class="modal fade" id="confirmAnketaModal" tabindex="-1" aria-labelledby="confirmAnketaModalLabel" aria-hidden="true">
-    <div class="modal-dialog">
-        <div class="modal-content neu-raised">
-            <div class="modal-header">
-                <h5 class="modal-title" id="confirmAnketaModalLabel">Подтверждение</h5>
-                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-            </div>
-            <div class="modal-body">
-                <p id="confirmAnketaMessage">Вы уверены, что хотите начать заполнение анкеты?</p>
-                <p class="text-muted small">У вас будет 30 минут на выполнение задания.</p>
-            </div>
-            <div class="modal-footer">
-                <button type="button" class="btn btn-secondary neu-btn neu-raised-sm" data-bs-dismiss="modal">Отмена</button>
-                <button type="button" class="btn btn-primary neu-btn neu-raised-sm" id="confirmAnketaBtn">Начать</button>
-            </div>
+<div id="confirmAnketaModal" class="hidden fixed inset-0 z-50 flex items-center justify-center">
+    <div class="absolute inset-0 bg-black/50 backdrop-blur-sm"></div>
+    <div class="relative neu-raised p-6 rounded-3xl max-w-sm mx-4 w-full">
+        <h5 class="text-lg font-semibold mb-2">Подтверждение</h5>
+        <p id="confirmAnketaMessage" class="text-sm text-gray-600 dark:text-gray-300">Вы уверены, что хотите начать заполнение анкеты?</p>
+        <div class="mt-3 p-3 bg-yellow-50 dark:bg-yellow-900/20 rounded-xl border-l-4 border-yellow-500 text-xs text-yellow-800 dark:text-yellow-200">
+            <span class="iconify inline-block mr-1" data-icon="lucide:alert-triangle"></span>
+            У вас будет 30 минут на выполнение. Прервать и сохранить прогресс нельзя.
+        </div>
+        <div class="flex gap-3 justify-end mt-4">
+            <button onclick="closeConfirmModal()" class="py-2 px-4 rounded-xl border border-gray-300 dark:border-gray-600">Отмена</button>
+            <button id="confirmAnketaBtn" class="py-2 px-4 rounded-xl text-white bg-gradient-to-br from-orange-500 to-orange-600">Начать</button>
         </div>
     </div>
 </div>
@@ -91,54 +125,37 @@ let currentAnketaNumber = null;
 
 function confirmGenerateAnketaToken(anketaNumber) {
     currentAnketaNumber = anketaNumber;
-
     const actionMap = {
         1: 'основной анкеты',
         2: 'второго задания',
         3: 'третьего задания',
         4: 'четвертого задания'
     };
-
-    const action = actionMap[anketaNumber] || 'анкеты';
     document.getElementById('confirmAnketaMessage').textContent =
-        `Вы уверены, что хотите начать заполнение ${action}?`;
+        `Вы уверены, что хотите начать заполнение ${actionMap[anketaNumber] || 'анкеты'}?`;
+    document.getElementById('confirmAnketaModal').classList.remove('hidden');
+}
 
-    const modal = new bootstrap.Modal(document.getElementById('confirmAnketaModal'));
-    modal.show();
+function closeConfirmModal() {
+    document.getElementById('confirmAnketaModal').classList.add('hidden');
 }
 
 document.getElementById('confirmAnketaBtn').addEventListener('click', function() {
-    if (currentAnketaNumber) {
-        const modal = bootstrap.Modal.getInstance(document.getElementById('confirmAnketaModal'));
-        modal.hide();
-        generateAnketaToken(currentAnketaNumber);
-    }
+    closeConfirmModal();
+    generateAnketaToken(currentAnketaNumber);
 });
 
 async function generateAnketaToken(anketaNumber) {
-    try {
-        let endpoint;
-        let action;
-        switch(anketaNumber) {
-            case 1:
-                endpoint = '/api/generate-anketa-token';
-                action = 'основную анкету';
-                break;
-            case 2:
-                endpoint = '/api/generate-second-anketa-token';
-                action = 'второе задание';
-                break;
-            case 3:
-                endpoint = '/api/generate-third-anketa-token';
-                action = 'третье задание';
-                break;
-            case 4:
-                endpoint = '/api/generate-fourth-anketa-token';
-                action = 'четвёртое задание';
-                break;
-            default: return;
-        }
+    const endpointMap = {
+        1: '/api/generate-anketa-token',
+        2: '/api/generate-second-anketa-token',
+        3: '/api/generate-third-anketa-token',
+        4: '/api/generate-fourth-anketa-token'
+    };
+    const endpoint = endpointMap[anketaNumber];
+    if (!endpoint) return;
 
+    try {
         const response = await fetch(endpoint, {
             method: 'POST',
             headers: {
@@ -146,48 +163,25 @@ async function generateAnketaToken(anketaNumber) {
                 'X-CSRFToken': getCSRFToken()
             }
         });
-
         const data = await response.json();
-
         if (data.success && data.anketa_url) {
             window.location.href = data.anketa_url;
         } else {
             alert(data.message || 'Ошибка создания ссылки');
         }
     } catch (error) {
-        console.error('Error generating token:', error);
+        console.error('Error:', error);
         alert('Ошибка сети');
     }
 }
 
 function getCSRFToken() {
-    return document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') ||
-           document.querySelector('input[name="csrf_token"]')?.value;
+    return document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
 }
+
+// Закрытие модалки по Escape
+document.addEventListener('keydown', function(e) {
+    if (e.key === 'Escape') closeConfirmModal();
+});
 </script>
-
-<style>
-.task-description {
-    background: #f8f9fa;
-    padding: 1.5rem;
-    border-radius: 10px;
-    border-left: 4px solid var(--primary-color);
-}
-
-.task-description h4 {
-    color: var(--dark-text);
-    margin-bottom: 1rem;
-}
-
-.task-description h5 {
-    color: var(--secondary-color);
-    margin-top: 1.5rem;
-}
-
-.task-action {
-    padding: 2rem;
-    background: linear-gradient(135deg, #f8f9fa, #e9ecef);
-    border-radius: 10px;
-}
-</style>
 {% endblock %}

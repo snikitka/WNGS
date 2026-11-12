@@ -37,6 +37,18 @@
         </div>
         {% endif %}
 
+        <!-- БЛОК: Важно (правила и важность задания) -->
+        <div class="mb-6 p-4 bg-yellow-50 dark:bg-yellow-900/20 rounded-xl border-l-4 border-yellow-500">
+            <h5 class="font-semibold text-yellow-800 dark:text-yellow-200 mb-2 flex items-center gap-2">
+                <span class="iconify" data-icon="lucide:alert-triangle"></span> Важно
+            </h5>
+            <ul class="text-sm text-yellow-800 dark:text-yellow-200 space-y-1.5 list-disc list-inside">
+                <li>Задание можно выполнить <strong>только один раз</strong> — после отправки изменить ответ нельзя.</li>
+                <li>Прежде чем писать эссе, изучите информацию на <a href="https://zubronok.by/" target="_blank" rel="noopener noreferrer" class="text-orange-500 hover:underline font-medium">официальном сайте «Зубрёнка»</a> и <a href="https://tri-o-zubronok.by/pedagogam/virtualnyy-metodicheskiy-kabinet/metodicheskaya-rabota/" target="_blank" rel="noopener noreferrer" class="text-orange-500 hover:underline font-medium">методику вечерних огоньков</a>.</li>
+                <li>Ознакомьтесь с <a href="https://zubronok.by/document/%D0%9F%D0%BE%D0%BB%D0%BE%D0%B6%D0%B5%D0%BD%D0%B8%D0%B5%20%D0%9A%D1%80%D1%8B%D0%BB%D1%8C%D1%8F.pdf" target="_blank" rel="noopener noreferrer" class="text-orange-500 hover:underline font-medium">положением об отборе</a> в отряд «Крылья».</li>
+            </ul>
+        </div>
+
         <!-- Описание задания -->
         <div class="mb-8">
             <!-- О Зубренке -->
@@ -118,9 +130,21 @@
             <!-- Практическая часть -->
             <div class="mt-8 pt-6 border-t border-gray-200 dark:border-gray-700">
                 <h5 class="text-xl font-semibold text-orange-500 border-l-4 border-orange-500 pl-3 mb-4">Практическая часть</h5>
-                <p class="text-gray-700 dark:text-gray-300 italic">
-                    <strong>Ваша задача:</strong> Вам необходимо написать эссе на тему «Почему я хочу стать участником волонтерского отряда «Крылья».
+                <p class="text-gray-700 dark:text-gray-300 italic mb-4">
+                    <strong>Ваша задача:</strong> Вам необходимо написать эссе на тему «Почему я хочу стать участником волонтерского отряда «Крылья»».
                 </p>
+
+                <!-- БЛОК: Требования к эссе -->
+                <div class="p-4 neu-inset">
+                    <h6 class="font-semibold mb-2 flex items-center gap-2">
+                        <span class="iconify text-orange-500" data-icon="lucide:list-checks"></span> Требования к эссе
+                    </h6>
+                    <ul class="text-sm text-gray-700 dark:text-gray-300 space-y-1.5 list-disc list-inside">
+                        <li>От <strong>10 до 5000 символов</strong>.</li>
+                        <li>Без эмодзи и стикеров.</li>
+                        <li>Раскройте тему: цель, идея, мотивация.</li>
+                    </ul>
+                </div>
             </div>
         </div>
 

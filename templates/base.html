@@ -13,7 +13,7 @@
 
     <!-- Статически собранный Tailwind (без CDN — быстрый первый рендер).
          ?v= — сброс кэша браузера при пересборке стилей -->
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/tailwind.build.css') }}?v=20261111">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/tailwind.build.css') }}?v=20261112b">
 
     <!-- Font Awesome: локальная копия (иконки fas fa-* во всех шаблонах) -->
     <link rel="stylesheet" href="{{ url_for('static', filename='css/all.min.css') }}">
@@ -79,29 +79,26 @@
                 <a href="{{ url_for('volunteer_school') }}" class="hover:text-orange-500">Школа волонтера</a>
                 <a href="{{ url_for('gallery') }}" class="hover:text-orange-500">Галерея</a>
 
-                <div class="relative group">
-                    <button class="hover:text-orange-500 transition-colors flex items-center gap-1">
+                <div class="relative dropdown">
+                    <button type="button" class="dropdown-toggle hover:text-orange-500 transition-colors flex items-center gap-1" aria-expanded="false">
                         Крылья сейчас
                         <span class="iconify text-sm" data-icon="lucide:chevron-down"></span>
                     </button>
-                    <div class="relative group">
-
-    <div class="absolute right-0 mt-2 w-48 dropdown-menu-content opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 z-50">
-        <a href="{{ url_for('about') }}" class="block px-4 py-2 hover:bg-orange-50 dark:hover:bg-orange-900/30 transition-colors">Крылья меняют людей</a>
-        <a href="{{ url_for('volunteers_page') }}" class="block px-4 py-2 hover:bg-orange-50 dark:hover:bg-orange-900/30 transition-colors">Все волонтеры</a>
-    </div>
-</div>
+                    <div class="dropdown-panel hidden absolute right-0 mt-2 w-48 dropdown-menu-content z-50">
+                        <a href="{{ url_for('about') }}" class="block px-4 py-2 hover:bg-orange-50 dark:hover:bg-orange-900/30 transition-colors">Крылья меняют людей</a>
+                        <a href="{{ url_for('volunteers_page') }}" class="block px-4 py-2 hover:bg-orange-50 dark:hover:bg-orange-900/30 transition-colors">Все волонтеры</a>
+                    </div>
                 </div>
 
                 {% if current_user.is_authenticated %}
                     <a href="{{ url_for('profile') }}" class="hover:text-orange-500">Профиль</a>
                     {% if current_user.role in ['admin', 'root'] %}
-                        <div class="relative group">
-                            <button class="hover:text-orange-500 transition-colors flex items-center gap-1">
+                        <div class="relative dropdown">
+                            <button type="button" class="dropdown-toggle hover:text-orange-500 transition-colors flex items-center gap-1" aria-expanded="false">
                                 <span class="iconify" data-icon="lucide:cog"></span> Админка
                                 <span class="iconify text-sm" data-icon="lucide:chevron-down"></span>
                             </button>
-                            <div class="absolute right-0 mt-2 w-56 neu-raised-sm rounded-xl shadow-lg opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 z-50">
+                            <div class="dropdown-panel hidden absolute right-0 mt-2 w-56 neu-raised-sm rounded-xl shadow-lg z-50">
                                 <a href="{{ url_for('admin.admin_dashboard') }}" class="block px-4 py-2 hover:bg-orange-50 dark:hover:bg-orange-900/30">Дашборд</a>
                                 <a href="{{ url_for('admin.user_management') }}" class="block px-4 py-2 hover:bg-orange-50 dark:hover:bg-orange-900/30">Пользователи</a>
                                 <a href="{{ url_for('admin.anketas_list') }}" class="block px-4 py-2 hover:bg-orange-50 dark:hover:bg-orange-900/30">Анкеты</a>
@@ -483,6 +480,33 @@ function acceptNewDesign() {
   localStorage.setItem('new_design_accepted', 'true');
   document.getElementById('new-design-modal').classList.add('hidden');
 }
+
+// --- Десктопные выпадающие меню (открытие по наведению и клику) ---
+document.addEventListener('DOMContentLoaded', () => {
+    document.querySelectorAll('nav .dropdown').forEach(dd => {
+        const btn = dd.querySelector('.dropdown-toggle');
+        const menu = dd.querySelector('.dropdown-panel');
+        if (!btn || !menu) return;
+
+        const show = () => { menu.classList.remove('hidden'); btn.setAttribute('aria-expanded', 'true'); };
+        const hide = () => { menu.classList.add('hidden'); btn.setAttribute('aria-expanded', 'false'); };
+
+        // Наведение мышью (ПК)
+        dd.addEventListener('mouseenter', show);
+        dd.addEventListener('mouseleave', hide);
+
+        // Клик по кнопке (тач-устройства, клавиатура)
+        btn.addEventListener('click', e => {
+            e.preventDefault();
+            e.stopPropagation();
+            menu.classList.contains('hidden') ? show() : hide();
+        });
+
+        // Клик вне меню / Escape — закрываем
+        document.addEventListener('click', e => { if (!dd.contains(e.target)) hide(); });
+        document.addEventListener('keydown', e => { if (e.key === 'Escape') hide(); });
+    });
+});
     </script>
 
     <!-- Единый API-клиент (ES-модуль): fetch-обёртки, CSRF, toast.
