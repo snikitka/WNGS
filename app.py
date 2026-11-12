@@ -310,6 +310,31 @@ def ensure_clean_session():
 
 
 @app.before_request
+def assign_request_id():
+    """Присваивает каждому запросу request_id (трекинг/брандмауэр).
+
+    ID уходит в ответ (X-Request-ID) и в Redis-лог запросов — по нему можно
+    найти конкретный запрос в админке (раздел «Запросы»).
+    """
+    try:
+        from requestlog import start_request
+        start_request()
+    except Exception as e:
+        current_app.logger.warning(f"request_id assign failed: {str(e)}")
+
+
+@app.after_request
+def track_request(response):
+    """X-Request-ID + запись запроса в лог (IP, пользователь, статус, время)."""
+    try:
+        from requestlog import finish_request
+        finish_request(response)
+    except Exception as e:
+        current_app.logger.warning(f"request tracking failed: {str(e)}")
+    return response
+
+
+@app.before_request
 def log_page_view():
     """Логирование просмотра страниц (фоновое, не блокирует запрос).
 
@@ -2437,6 +2462,74 @@ def get_user_anketa(anketa_type):
         )
 
     return jsonify({'success': True, 'title': title, 'html': html_body, 'data': data})
+
+
+# Подписи файловых полей для раздела «Мои документы»
+DOCUMENT_LABELS = {
+    'characteristic_url': 'Характеристика',
+    'characteristic_urls': 'Характеристика',
+    'diplomas_url': 'Дипломы и награды',
+    'diplomas_urls': 'Дипломы и награды',
+    'photo_url': 'Фотография участника',
+    'photo_urls': 'Фотография участника',
+}
+
+
+@app.route('/api/user/documents')
+@login_required
+@check_account_active
+def get_user_documents():
+    """Список файлов, загруженных пользователем во всех анкетах.
+
+    Питает раздел «Мои документы» в профиле: пользователь видит, что именно
+    он отправил (характеристика, дипломы, фото), и может открыть файл.
+    """
+    sources = [
+        ('Задание 1', AnketaResponse, 'anketa_completed'),
+        ('Задание 2', SecondAnketaResponse, 'second_anketa_completed'),
+        ('Задание 3', ThirdAnketaResponse, 'third_anketa_completed'),
+        ('Задание 4', FourthAnketaResponse, 'fourth_anketa_completed'),
+    ]
+
+    documents = []
+    for anketa_title, model, flag in sources:
+        if not getattr(current_user, flag, False):
+            continue
+        row = model.query.filter_by(user_id=current_user.id) \
+            .order_by(model.submitted_at.desc()).first()
+        if not row or not row.response_data:
+            continue
+        try:
+            data = json.loads(row.response_data)
+        except json.JSONDecodeError:
+            continue
+        if not isinstance(data, dict):
+            continue
+
+        for field, value in data.items():
+            if not field.endswith(('_url', '_urls')):
+                continue
+            urls = value if isinstance(value, list) else [value]
+            for url in urls:
+                if not isinstance(url, str) or not url.strip():
+                    continue
+                # Только ссылки: локальные файлы (/static/...) и внешние http(s)
+                if not (url.startswith('/static/')
+                        or url.startswith('http://')
+                        or url.startswith('https://')):
+                    continue
+                filename = url.split('?')[0].rsplit('/', 1)[-1]
+                ext = filename.rsplit('.', 1)[-1].lower() if '.' in filename else ''
+                documents.append({
+                    'anketa': anketa_title,
+                    'label': DOCUMENT_LABELS.get(field, ANKETA_FIELD_LABELS.get(field, field)),
+                    'url': url,
+                    'filename': filename,
+                    'ext': ext[:6],
+                    'submitted_at': str(row.submitted_at) if row.submitted_at else '',
+                })
+
+    return jsonify({'success': True, 'documents': documents})
 
 
 @app.route('/support', methods=['GET', 'POST'])

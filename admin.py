@@ -152,6 +152,47 @@ def view_logs():
                            logs_enabled=logs_enabled)
 
 
+# --- Трекинг запросов (request_id, «брандмауэр») -------------------------------
+@admin.route('/admin/requests')
+@login_required
+@root_required
+def request_logs():
+    """Лог HTTP-запросов: request_id, IP, пользователь, статус, длительность.
+
+    Плюс «подсветка» связок: один IP — несколько аккаунтов (возможные
+    мультиаккаунты). Данные — из Redis (срок жизни лога — 7 дней).
+    """
+    import requestlog
+
+    ip = request.args.get('ip', '').strip()
+    uid = request.args.get('uid', type=int)
+    limit = min(request.args.get('limit', 200, type=int) or 200, 1000)
+
+    if ip:
+        entries = requestlog.entries_by_ip(ip, limit)
+        mode = 'ip'
+    elif uid:
+        entries = requestlog.entries_by_user(uid, limit)
+        mode = 'user'
+    else:
+        entries = requestlog.recent_entries(limit)
+        mode = 'recent'
+
+    links = requestlog.ip_account_links()
+
+    # Человекочитаемое время для шаблона
+    from datetime import datetime
+    for e in entries:
+        try:
+            e['when'] = datetime.fromtimestamp(e['ts']).strftime('%d.%m.%Y %H:%M:%S')
+        except (KeyError, TypeError, ValueError, OSError):
+            e['when'] = '-'
+
+    return render_template('admin/requests.html',
+                           entries=entries, links=links,
+                           ip=ip, uid=uid, limit=limit, mode=mode)
+
+
 # API endpoints for admin actions
 @admin.route('/api/admin/reset-anketa', methods=['POST'])
 @login_required

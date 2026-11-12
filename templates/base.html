@@ -13,7 +13,7 @@
 
     <!-- Статически собранный Tailwind (без CDN — быстрый первый рендер).
          ?v= — сброс кэша браузера при пересборке стилей -->
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/tailwind.build.css') }}?v=20261112b">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/tailwind.build.css') }}?v=20261112c">
 
     <!-- Font Awesome: локальная копия (иконки fas fa-* во всех шаблонах) -->
     <link rel="stylesheet" href="{{ url_for('static', filename='css/all.min.css') }}">
@@ -106,6 +106,7 @@
                                 <a href="{{ url_for('shifts_list') }}" class="block px-4 py-2 hover:bg-orange-50 dark:hover:bg-orange-900/30">Управление сменами</a>
                                 <a href="{{ url_for('approved_users') }}" class="block px-4 py-2 hover:bg-orange-50 dark:hover:bg-orange-900/30">Прошедшие отбор</a>
                                 <a href="{{ url_for('admin.view_logs') }}" class="block px-4 py-2 hover:bg-orange-50 dark:hover:bg-orange-900/30">Логи системы</a>
+                                <a href="{{ url_for('admin.request_logs') }}" class="block px-4 py-2 hover:bg-orange-50 dark:hover:bg-orange-900/30">Запросы</a>
                             </div>
                         </div>
                     {% endif %}
@@ -482,18 +483,39 @@ function acceptNewDesign() {
 }
 
 // --- Десктопные выпадающие меню (открытие по наведению и клику) ---
+// Важно: между кнопкой и панелью есть визуальный зазор (mt-2), из-за которого
+// мгновенный mouseleave закрывал меню раньше, чем мышь успевала доехать до
+// пунктов. Поэтому закрытие отложено (hover-intent) и отменяется, если мышь
+// вернулась на кнопку или вошла в панель.
 document.addEventListener('DOMContentLoaded', () => {
     document.querySelectorAll('nav .dropdown').forEach(dd => {
         const btn = dd.querySelector('.dropdown-toggle');
         const menu = dd.querySelector('.dropdown-panel');
         if (!btn || !menu) return;
 
-        const show = () => { menu.classList.remove('hidden'); btn.setAttribute('aria-expanded', 'true'); };
-        const hide = () => { menu.classList.add('hidden'); btn.setAttribute('aria-expanded', 'false'); };
+        let hideTimer = null;
+
+        const show = () => {
+            clearTimeout(hideTimer);
+            menu.classList.remove('hidden');
+            btn.setAttribute('aria-expanded', 'true');
+        };
+        const hide = () => {
+            clearTimeout(hideTimer);
+            menu.classList.add('hidden');
+            btn.setAttribute('aria-expanded', 'false');
+        };
+        // Отложенное закрытие: даём мышке доехать через зазор до панели
+        const hideSoon = () => {
+            clearTimeout(hideTimer);
+            hideTimer = setTimeout(hide, 250);
+        };
 
         // Наведение мышью (ПК)
         dd.addEventListener('mouseenter', show);
-        dd.addEventListener('mouseleave', hide);
+        dd.addEventListener('mouseleave', hideSoon);
+        menu.addEventListener('mouseenter', show);
+        menu.addEventListener('mouseleave', hideSoon);
 
         // Клик по кнопке (тач-устройства, клавиатура)
         btn.addEventListener('click', e => {
@@ -502,7 +524,7 @@ document.addEventListener('DOMContentLoaded', () => {
             menu.classList.contains('hidden') ? show() : hide();
         });
 
-        // Клик вне меню / Escape — закрываем
+        // Клик вне меню / Escape — закрываем сразу
         document.addEventListener('click', e => { if (!dd.contains(e.target)) hide(); });
         document.addEventListener('keydown', e => { if (e.key === 'Escape') hide(); });
     });

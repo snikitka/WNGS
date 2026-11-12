@@ -1,0 +1,147 @@
+{% extends "base.html" %}
+
+{% block title %}Запросы (request tracking){% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <nav aria-label="breadcrumb" class="mb-4">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{{ url_for('admin.admin_dashboard') }}">Админка</a></li>
+            <li class="breadcrumb-item active">Запросы</li>
+        </ol>
+    </nav>
+
+    <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+        <h1 class="page-title mb-0">
+            <i class="fas fa-network-wired"></i> Лог запросов
+        </h1>
+        <div class="admin-actions">
+            <a href="{{ url_for('admin.request_logs') }}" class="btn btn-outline-secondary">
+                <i class="fas fa-sync"></i> Сбросить фильтр
+            </a>
+            <button class="btn btn-outline-secondary" onclick="location.reload()">
+                <i class="fas fa-redo"></i> Обновить
+            </button>
+        </div>
+    </div>
+
+    <p class="text-muted small mb-4">
+        Каждый запрос получает <code>X-Request-ID</code> (заголовок ответа) и запись в логе:
+        IP, пользователь, путь, статус, длительность. Хранение — Redis, срок жизни — 7 дней.
+        Запросы статики (<code>/static/…</code>) не логируются.
+    </p>
+
+    <!-- Связки IP ↔ аккаунты («брандмауэр») -->
+    <div class="admin-card mb-4">
+        <div class="admin-card-body">
+            <h5 class="mb-3"><i class="fas fa-exclamation-triangle text-warning"></i> Подозрительные связки: один IP — несколько аккаунтов</h5>
+            {% if links %}
+            <div class="table-responsive">
+                <table class="table table-sm align-middle">
+                    <thead>
+                        <tr><th>IP</th><th>Аккаунтов</th><th>Пользователи</th><th></th></tr>
+                    </thead>
+                    <tbody>
+                        {% for l in links %}
+                        <tr>
+                            <td><code>{{ l.ip }}</code></td>
+                            <td><span class="badge bg-warning text-dark">{{ l.accounts }}</span></td>
+                            <td>
+                                {% for uid in l.user_ids %}
+                                <a href="{{ url_for('admin.user_detail', user_id=uid) }}" class="badge bg-secondary text-decoration-none">#{{ uid }}</a>
+                                {% endfor %}
+                            </td>
+                            <td class="text-end">
+                                <a href="{{ url_for('admin.request_logs', ip=l.ip) }}" class="btn btn-sm btn-outline-primary">Запросы IP</a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <p class="text-muted mb-0">Связок «несколько аккаунтов с одного IP» в последних запросах не найдено.</p>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Фильтр -->
+    <div class="admin-card mb-4">
+        <div class="admin-card-body">
+            <form method="get" class="row g-3">
+                <div class="col-md-4">
+                    <label class="form-label">IP-адрес</label>
+                    <input type="text" class="form-control" name="ip" value="{{ ip }}" placeholder="напр. 162.35.125.195">
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">ID пользователя</label>
+                    <input type="number" class="form-control" name="uid" value="{{ uid or '' }}" placeholder="напр. 1">
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label">Показать</label>
+                    <input type="number" class="form-control" name="limit" value="{{ limit }}" min="10" max="1000">
+                </div>
+                <div class="col-md-3 d-flex align-items-end gap-2">
+                    <button type="submit" class="btn btn-primary"><i class="fas fa-search"></i> Найти</button>
+                    <a href="{{ url_for('admin.request_logs') }}" class="btn btn-outline-secondary">Все</a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Таблица запросов -->
+    <div class="admin-card">
+        <div class="admin-card-body">
+            <h5 class="mb-3">
+                {% if mode == 'ip' %}Запросы с IP <code>{{ ip }}</code>
+                {% elif mode == 'user' %}Запросы пользователя #{{ uid }}
+                {% else %}Последние запросы{% endif %}
+                — {{ entries|length }}
+            </h5>
+            {% if entries %}
+            <div class="table-responsive">
+                <table class="table table-sm table-hover align-middle">
+                    <thead>
+                        <tr>
+                            <th>Время</th>
+                            <th>Request-ID</th>
+                            <th>Метод</th>
+                            <th>Путь</th>
+                            <th>Статус</th>
+                            <th>мс</th>
+                            <th>IP</th>
+                            <th>Пользователь</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for e in entries %}
+                        <tr>
+                            <td class="text-nowrap small">{{ e.when }}</td>
+                            <td><code class="small">{{ e.rid[:10] }}…</code></td>
+                            <td>{{ e.method }}</td>
+                            <td class="small text-truncate" style="max-width: 260px;" title="{{ e.path }}">{{ e.path }}</td>
+                            <td>
+                                {% set st = e.status|int if e.status else 0 %}
+                                <span class="badge {{ 'bg-success' if 200 <= st < 300 else 'bg-secondary' if 300 <= st < 400 else 'bg-warning text-dark' if 400 <= st < 500 else 'bg-danger' if st >= 500 else 'bg-light text-dark' }}">{{ st }}</span>
+                            </td>
+                            <td class="small">{{ e.ms }}</td>
+                            <td><a href="{{ url_for('admin.request_logs', ip=e.ip) }}" class="small">{{ e.ip }}</a></td>
+                            <td>
+                                {% if e.uid %}
+                                <a href="{{ url_for('admin.request_logs', uid=e.uid) }}">#{{ e.uid }}</a>
+                                {% else %}
+                                <span class="text-muted small">аноним</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <p class="text-muted mb-0">По этому фильтру записей пока нет. Запросы появятся после посещения страниц пользователями.</p>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

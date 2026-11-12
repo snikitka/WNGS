@@ -25,6 +25,7 @@ files = [
     'base.html',
     'admin/user_detail.html',
     'admin/base_admin.html',
+    'admin/requests.html',
 ]
 
 failed = 0
