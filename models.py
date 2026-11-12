@@ -447,6 +447,22 @@ class InvitationUsage(db.Model):
     user = db.relationship('User', backref=db.backref('invitation_usages', lazy=True))
 
 
+class Notification(db.Model):
+    """Уведомление пользователя на сайте (колокольчик в шапке)."""
+    __tablename__ = 'notifications'
+
+    id = db.Column(db.Integer, primary_key=True)
+    user_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=False, index=True)
+    title = db.Column(db.String(200), nullable=False)
+    body = db.Column(db.Text, default='')
+    link = db.Column(db.String(500), default='')      # куда ведёт клик (например /profile)
+    is_read = db.Column(db.Boolean, default=False, index=True)
+    created_at = db.Column(db.DateTime, default=datetime.utcnow, index=True)
+
+    # Связи
+    user = db.relationship('User', backref=db.backref('notifications', lazy='dynamic'))
+
+
 class NewsPost(db.Model):
     __tablename__ = 'news_posts'
 

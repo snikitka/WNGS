@@ -13,7 +13,7 @@
 
     <!-- Статически собранный Tailwind (без CDN — быстрый первый рендер).
          ?v= — сброс кэша браузера при пересборке стилей -->
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/tailwind.build.css') }}?v=20261112c">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/tailwind.build.css') }}?v=20261112d">
 
     <!-- Font Awesome: локальная копия (иконки fas fa-* во всех шаблонах) -->
     <link rel="stylesheet" href="{{ url_for('static', filename='css/all.min.css') }}">
@@ -125,10 +125,48 @@
                     </a>
                 {% endif %}
 
+                {% if current_user.is_authenticated %}
+                <!-- Колокольчик уведомлений -->
+                <div class="relative dropdown notif-dropdown">
+                    <button type="button" class="dropdown-toggle p-2 rounded-xl neu-raised-sm relative" aria-expanded="false" aria-label="Уведомления">
+                        <span class="iconify text-xl text-gray-600 dark:text-gray-300" data-icon="lucide:bell"></span>
+                        <span class="notif-badge hidden absolute -top-1 -right-1 min-w-4 h-4 px-1 rounded-full bg-red-500 text-white text-xs font-bold flex items-center justify-center">0</span>
+                    </button>
+                    <div class="dropdown-panel hidden absolute right-0 mt-2 w-80 dropdown-menu-content z-50 overflow-hidden">
+                        <div class="px-4 py-2.5 flex items-center justify-between border-b border-gray-200 dark:border-gray-700">
+                            <span class="font-semibold text-sm">Уведомления</span>
+                            <button type="button" class="notif-mark-all text-xs text-orange-500 hover:underline">Отметить все</button>
+                        </div>
+                        <div class="notif-panel max-h-80 overflow-y-auto">
+                            <div class="px-4 py-3 text-sm text-gray-500">Загрузка…</div>
+                        </div>
+                    </div>
+                </div>
+                {% endif %}
+
                 <button id="theme-toggle" class="p-2 rounded-xl neu-raised-sm" aria-label="Переключить тему" aria-pressed="false">
                     <span id="theme-icon" class="iconify text-xl text-gray-600 dark:text-gray-300" data-icon="lucide:sun"></span>
                 </button>
             </nav>
+
+            {% if current_user.is_authenticated %}
+            <!-- Колокольчик уведомлений (мобильная версия) -->
+            <div class="relative dropdown notif-dropdown lg:hidden">
+                <button type="button" class="dropdown-toggle p-2 rounded-xl neu-raised-sm relative" aria-expanded="false" aria-label="Уведомления">
+                    <span class="iconify text-2xl" data-icon="lucide:bell"></span>
+                    <span class="notif-badge hidden absolute -top-1 -right-1 min-w-4 h-4 px-1 rounded-full bg-red-500 text-white text-xs font-bold flex items-center justify-center">0</span>
+                </button>
+                <div class="dropdown-panel hidden absolute right-0 mt-2 w-80 max-w-[calc(100vw-2rem)] dropdown-menu-content z-50 overflow-hidden">
+                    <div class="px-4 py-2.5 flex items-center justify-between border-b border-gray-200 dark:border-gray-700">
+                        <span class="font-semibold text-sm">Уведомления</span>
+                        <button type="button" class="notif-mark-all text-xs text-orange-500 hover:underline">Отметить все</button>
+                    </div>
+                    <div class="notif-panel max-h-80 overflow-y-auto">
+                        <div class="px-4 py-3 text-sm text-gray-500">Загрузка…</div>
+                    </div>
+                </div>
+            </div>
+            {% endif %}
 
             <button id="burger-btn" class="lg:hidden p-2 rounded-xl neu-raised-sm" aria-label="Меню">
                 <span class="iconify text-2xl" data-icon="lucide:menu"></span>
@@ -488,7 +526,9 @@ function acceptNewDesign() {
 // пунктов. Поэтому закрытие отложено (hover-intent) и отменяется, если мышь
 // вернулась на кнопку или вошла в панель.
 document.addEventListener('DOMContentLoaded', () => {
-    document.querySelectorAll('nav .dropdown').forEach(dd => {
+    // Селектор общий (.dropdown), но без пары .dropdown-toggle + .dropdown-panel
+    // элемент пропускается — bootstrap-шаблоны (админка) не затрагиваются.
+    document.querySelectorAll('.dropdown').forEach(dd => {
         const btn = dd.querySelector('.dropdown-toggle');
         const menu = dd.querySelector('.dropdown-panel');
         if (!btn || !menu) return;
@@ -528,6 +568,108 @@ document.addEventListener('DOMContentLoaded', () => {
         document.addEventListener('click', e => { if (!dd.contains(e.target)) hide(); });
         document.addEventListener('keydown', e => { if (e.key === 'Escape') hide(); });
     });
+});
+
+// --- Уведомления (колокольчик в шапке) ---
+document.addEventListener('DOMContentLoaded', () => {
+    const dropdowns = [...document.querySelectorAll('.notif-dropdown')];
+    if (!dropdowns.length) return;
+
+    const csrf = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
+    const esc = s => String(s ?? '').replace(/[&<>"']/g,
+        c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
+
+    const setBadge = count => {
+        document.querySelectorAll('.notif-badge').forEach(b => {
+            b.textContent = count > 99 ? '99+' : String(count);
+            b.classList.toggle('hidden', !count);
+        });
+    };
+
+    const render = (panel, items, unread) => {
+        if (!items.length) {
+            panel.innerHTML = '<div class="px-4 py-6 text-sm text-gray-500 text-center">Уведомлений пока нет</div>';
+            return;
+        }
+        panel.innerHTML = items.map(n =>
+            `<a href="${esc(n.link) || '#'}" data-nid="${n.id}" class="notif-item block px-4 py-3 border-b border-gray-100 dark:border-gray-700 last:border-0 hover:bg-orange-50 dark:hover:bg-orange-900/30 transition-colors ${n.is_read ? 'opacity-60' : ''}">` +
+                `<div class="text-sm font-medium ${n.is_read ? '' : 'text-orange-600 dark:text-orange-400'}">${esc(n.title)}</div>` +
+                (n.body ? `<div class="text-xs text-gray-500 dark:text-gray-400 mt-0.5 line-clamp-2">${esc(n.body)}</div>` : '') +
+                `<div class="text-xs text-gray-400 mt-1">${esc(n.created_at)}</div>` +
+            `</a>`
+        ).join('');
+
+        // Клик по уведомлению — отметить прочитанным и перейти по ссылке
+        panel.querySelectorAll('.notif-item').forEach(a => {
+            a.addEventListener('click', async e => {
+                const id = parseInt(a.dataset.nid, 10);
+                if (!id) return;
+                e.preventDefault();
+                try {
+                    await fetch('/api/user/notifications/read', {
+                        method: 'POST',
+                        headers: {'Content-Type': 'application/json', 'X-CSRFToken': csrf},
+                        body: JSON.stringify({ids: [id]}),
+                    });
+                } catch (_) { /* переход выполнится даже без отметки */ }
+                if (a.getAttribute('href') && a.getAttribute('href') !== '#') {
+                    window.location.href = a.getAttribute('href');
+                } else {
+                    a.classList.add('opacity-60');
+                }
+            });
+        });
+    };
+
+    const loadList = async panel => {
+        panel.innerHTML = '<div class="px-4 py-3 text-sm text-gray-500">Загрузка…</div>';
+        try {
+            const r = await fetch('/api/user/notifications');
+            const data = await r.json();
+            if (!data.success) throw new Error();
+            setBadge(data.unread_count || 0);
+            render(panel, data.items || [], data.unread_count || 0);
+        } catch (_) {
+            panel.innerHTML = '<div class="px-4 py-3 text-sm text-red-500">Не удалось загрузить уведомления</div>';
+        }
+    };
+
+    const loadCount = async () => {
+        try {
+            const r = await fetch('/api/user/notifications');
+            const data = await r.json();
+            if (data.success) setBadge(data.unread_count || 0);
+        } catch (_) { /* счётчик просто останется скрытым */ }
+    };
+
+    dropdowns.forEach(dd => {
+        const btn = dd.querySelector('.dropdown-toggle');
+        const panel = dd.querySelector('.notif-panel');
+        if (!btn || !panel) return;
+        // Обновляем список при каждом открытии
+        btn.addEventListener('click', () => loadList(panel));
+        dd.addEventListener('mouseenter', () => loadList(panel));
+    });
+
+    // «Отметить все» (кнопка есть в каждой из двух панелей)
+    document.querySelectorAll('.notif-mark-all').forEach(btn => {
+        btn.addEventListener('click', async e => {
+            e.preventDefault();
+            e.stopPropagation();
+            try {
+                await fetch('/api/user/notifications/read', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json', 'X-CSRFToken': csrf},
+                    body: JSON.stringify({ids: []}),
+                });
+                setBadge(0);
+                const panel = btn.closest('.dropdown').querySelector('.notif-panel');
+                if (panel) loadList(panel);
+            } catch (_) { /* тихо */ }
+        });
+    });
+
+    loadCount();
 });
     </script>
 

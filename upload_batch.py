@@ -25,6 +25,8 @@ FILES = [
     'app.py',
     'config.py',
     'admin.py',
+    'models.py',
+    'notifications.py',
     'requestlog.py',
     'DOCUMENTATION.md',
     'templates/base.html',

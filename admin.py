@@ -225,6 +225,15 @@ def api_reset_anketa():
             # Логируем действие
 
 
+            # Сообщаем пользователю, что его анкеты обнулены
+            try:
+                from notifications import notify_user
+                notify_user(user, 'Анкеты обнулены',
+                            'Организаторы сбросили ваши ответы — задания нужно пройти заново.',
+                            link='/volunteer-school')
+            except Exception as e:
+                current_app.logger.error(f"Failed to notify reset: {str(e)}")
+
             return jsonify({'success': True, 'message': 'Все анкеты пользователя полностью обнулены'})
         except Exception as e:
             db.session.rollback()
@@ -269,6 +278,14 @@ def delete_anketa():
 
             # Логируем действие
 
+
+            try:
+                from notifications import notify_user
+                notify_user(user, 'Анкеты и тест обнулены',
+                            'Организаторы сбросили ваши ответы и результат теста — задания нужно пройти заново.',
+                            link='/volunteer-school')
+            except Exception as e:
+                current_app.logger.error(f"Failed to notify delete-anketa: {str(e)}")
 
             return jsonify({'success': True, 'message': 'Все анкеты пользователя полностью обнулены'})
         except Exception as e:
@@ -413,6 +430,15 @@ def api_block_user():
         from async_tasks import send_ban_notification_task
         send_ban_notification_task(current_app._get_current_object(), user.id)
 
+        # Уведомление на сайте + в Telegram (пользователь больше не зайдёт —
+        # увидит хотя бы в Telegram, если бот привязан)
+        try:
+            from notifications import notify_user
+            notify_user(user, 'Аккаунт заблокирован',
+                        'Ваш аккаунт заблокирован организаторами. Подробности — в поддержке: https://help.wngs.by',
+                        link='/')
+        except Exception as e:
+            current_app.logger.error(f"Failed to notify ban: {str(e)}")
 
         return jsonify({'success': True})
     return jsonify({'success': False})
@@ -471,6 +497,24 @@ def update_anketa_status():
                 send_status_notification_task(current_app._get_current_object(), anketa.user.id, old_status, status)
             except Exception as e:
                 current_app.logger.error(f"Failed to send status notification: {str(e)}")
+
+            # Уведомление на сайте (колокольчик) + в Telegram
+            try:
+                from notifications import notify_user
+                status_titles = {
+                    'sent': 'Отправлено', 'under_review': 'На проверке',
+                    'stage1_passed': 'Пройден первый этап', 'stage2_passed': 'Пройден второй этап',
+                    'stage3_passed': 'Пройден третий этап', 'stage4_passed': 'Пройден четвёртый этап',
+                    'approved': 'Одобрено', 'rejected': 'Отказано', 'pending': 'Ожидает решения',
+                }
+                if status == 'rejected':
+                    body = f'Причина: {rejection_reason or "не указана"}'
+                else:
+                    body = f'Статус вашей основной анкеты: «{status_titles.get(status, status)}».'
+                notify_user(anketa.user, f'Статус анкеты: {status_titles.get(status, status)}',
+                            body, link='/profile')
+            except Exception as e:
+                current_app.logger.error(f"Failed to create site notification: {str(e)}")
 
 
 

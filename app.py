@@ -35,6 +35,7 @@ from database import init_db
 from health_monitor import health_monitor
 from models import db, User, Song, AudioMessage, AnketaResponse, OneTimeToken, SecondAnketaResponse, \
     ThirdAnketaResponse, FourthAnketaResponse, SupportTicket, TicketMessage, BlockedIP, Invitation, NewsPost, \
+    Notification, \
     InvitationUsage, Volunteer, GalleryPhoto, ShiftParticipant, SharedReport, ShortLink, QuestionBank, \
     UserTestAttempt, UserTestAnswer
 from auth import auth
@@ -2532,6 +2533,50 @@ def get_user_documents():
     return jsonify({'success': True, 'documents': documents})
 
 
+# --- Уведомления пользователя (колокольчик в шапке) ---------------------------
+@app.route('/api/user/notifications')
+@login_required
+@check_account_active
+def user_notifications():
+    """Список уведомлений пользователя + счётчик непрочитанных."""
+    notes = Notification.query.filter_by(user_id=current_user.id) \
+        .order_by(Notification.created_at.desc()).limit(30).all()
+    unread = Notification.query.filter_by(user_id=current_user.id, is_read=False).count()
+
+    return jsonify({
+        'success': True,
+        'unread_count': unread,
+        'items': [{
+            'id': n.id,
+            'title': n.title,
+            'body': n.body or '',
+            'link': n.link or '',
+            'is_read': bool(n.is_read),
+            'created_at': n.created_at.strftime('%d.%m.%Y %H:%M') if n.created_at else '',
+        } for n in notes],
+    })
+
+
+@app.route('/api/user/notifications/read', methods=['POST'])
+@login_required
+@check_account_active
+def read_notifications():
+    """Отметить уведомления прочитанными (ids — список, без ids — все)."""
+    data = request.get_json(silent=True) or {}
+    ids = data.get('ids')
+
+    query = Notification.query.filter_by(user_id=current_user.id, is_read=False)
+    if isinstance(ids, list) and ids:
+        clean_ids = [int(i) for i in ids if str(i).lstrip('-').isdigit()]
+        if not clean_ids:
+            return jsonify({'success': True, 'updated': 0})
+        query = query.filter(Notification.id.in_(clean_ids))
+
+    updated = query.update({'is_read': True}, synchronize_session=False)
+    db.session.commit()
+    return jsonify({'success': True, 'updated': updated})
+
+
 @app.route('/support', methods=['GET', 'POST'])
 @login_required
 @check_account_active
@@ -3290,6 +3335,11 @@ def verify_user_profile():
         app.logger.info(f"Admin {current_user.username} verified profile for user {user.username}")
         log_user_action(current_user, "PROFILE_VERIFIED", f"Профиль верифицирован для пользователя {user.username}")
 
+        from notifications import notify_user
+        notify_user(user, 'Профиль верифицирован',
+                    'Ваш профиль подтверждён организаторами. Приятной подготовки!',
+                    link='/profile')
+
         return jsonify({'success': True, 'message': 'Профиль пользователя успешно верифицирован'})
 
     except Exception as e:
@@ -3323,6 +3373,11 @@ def unverify_user_profile():
         app.logger.info(f"Admin {current_user.username} unverified profile for user {user.username}")
         log_user_action(current_user, "PROFILE_UNVERIFIED",
                         f"Верификация профиля снята для пользователя {user.username}")
+
+        from notifications import notify_user
+        notify_user(user, 'Верификация профиля снята',
+                    'Организаторы сняли отметку верификации вашего профиля. Свяжитесь с ними, если считаете это ошибкой.',
+                    link='/profile')
 
         return jsonify({'success': True, 'message': 'Верификация профиля успешно снята'})
 
@@ -3373,6 +3428,11 @@ def freeze_user_account():
         log_user_action(current_user, "ACCOUNT_FROZEN",
                         f"Аккаунт заморожен для пользователя {user.username}. Причина: {freeze_reason}")
 
+        from notifications import notify_user
+        notify_user(user, 'Аккаунт заморожен',
+                    f'Причина: {freeze_reason or "не указана"}',
+                    link='/profile')
+
         return jsonify({'success': True, 'message': 'Аккаунт пользователя успешно заморожен (роль изменена на ice)'})
 
     except Exception as e:
@@ -3416,6 +3476,11 @@ def unfreeze_user_account():
         app.logger.info(f"Admin {current_user.username} unfroze account for user {user.username}")
         log_user_action(current_user, "ACCOUNT_UNFROZEN",
                         f"Аккаунт разморожен для пользователя {user.username}")
+
+        from notifications import notify_user
+        notify_user(user, 'Аккаунт разморожен',
+                    'Доступ к сайту восстановлен. Добро пожаловать!',
+                    link='/profile')
 
         return jsonify({'success': True, 'message': 'Аккаунт пользователя успешно разморожен (роль изменена на user)'})
 
