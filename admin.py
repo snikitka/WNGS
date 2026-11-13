@@ -161,14 +161,29 @@ def request_logs():
 
     Плюс «подсветка» связок: один IP — несколько аккаунтов (возможные
     мультиаккаунты). Данные — из Redis (срок жизни лога — 7 дней).
+
+    Параметры:
+      rid — прямой переход к деталям запроса (поиск по номеру из ответа)
+      ip / uid — фильтр по IP или пользователю
+      errors=1 — только ошибки (5xx и необработанные исключения)
+      limit — сколько записей показать
     """
     import requestlog
 
+    # Поиск по request_id (номер из X-Request-ID / страницы 500) → детали
+    rid = request.args.get('rid', '').strip()
+    if rid:
+        return redirect(url_for('admin.request_detail', request_id=rid))
+
     ip = request.args.get('ip', '').strip()
     uid = request.args.get('uid', type=int)
+    errors_only = request.args.get('errors') == '1'
     limit = min(request.args.get('limit', 200, type=int) or 200, 1000)
 
-    if ip:
+    if errors_only:
+        entries = requestlog.error_entries(limit)
+        mode = 'errors'
+    elif ip:
         entries = requestlog.entries_by_ip(ip, limit)
         mode = 'ip'
     elif uid:
@@ -190,7 +205,44 @@ def request_logs():
 
     return render_template('admin/requests.html',
                            entries=entries, links=links,
-                           ip=ip, uid=uid, limit=limit, mode=mode)
+                           ip=ip, uid=uid, limit=limit, mode=mode,
+                           errors_only=errors_only)
+
+
+@admin.route('/admin/requests/<request_id>')
+@login_required
+@root_required
+def request_detail(request_id):
+    """Детали одного запроса по request_id.
+
+    Всё, что известно о запросе: путь, метод, параметры, IP, пользователь,
+    User-Agent, referer, длительность, ошибка (тип, сообщение, полный стек)
+    и «окружение» — соседние запросы того же IP/пользователя (±5 минут).
+    """
+    import requestlog
+    from datetime import datetime
+
+    entry = requestlog.entry_by_id(request_id)
+    if not entry:
+        flash('Запрос не найден: возможно, истёк срок хранения лога (7 дней).',
+              'warning')
+        return redirect(url_for('admin.request_logs'))
+
+    tb = requestlog.error_traceback(request_id)
+    neighbors = requestlog.neighbors(entry)
+
+    def when(ts):
+        try:
+            return datetime.fromtimestamp(ts).strftime('%d.%m.%Y %H:%M:%S')
+        except (TypeError, ValueError, OSError):
+            return '-'
+
+    entry['when'] = when(entry.get('ts'))
+    for n in neighbors:
+        n['when'] = when(n.get('ts'))
+
+    return render_template('admin/request_detail.html',
+                           e=entry, tb=tb, neighbors=neighbors)
 
 
 # API endpoints for admin actions

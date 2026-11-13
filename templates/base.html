@@ -13,7 +13,7 @@
 
     <!-- Статически собранный Tailwind (без CDN — быстрый первый рендер).
          ?v= — сброс кэша браузера при пересборке стилей -->
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/tailwind.build.css') }}?v=20261113a">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/tailwind.build.css') }}?v=20261113b">
 
     <!-- Font Awesome: локальная копия (иконки fas fa-* во всех шаблонах) -->
     <link rel="stylesheet" href="{{ url_for('static', filename='css/all.min.css') }}">
@@ -355,6 +355,69 @@
 </div>
     <!-- ОСНОВНЫЕ СКРИПТЫ -->
     <script>
+        // --- Request-ID на фронте (пункт «поддержка») -----------------------
+        // Запоминаем X-Request-ID каждого ответа и при 5xx показываем чип
+        // «Скопировать ID»: пользователь передаёт номер в поддержку, админ
+        // ищет запрос в /admin/requests/<id> — сразу видно путь, IP, стек.
+        (function () {
+            const origFetch = window.fetch;
+            if (typeof origFetch !== 'function') return;
+            let chip = null, hideTimer = null;
+
+            const showChip = (rid, status) => {
+                if (!rid) return;
+                if (!chip) {
+                    chip = document.createElement('div');
+                    chip.id = 'rid-error-chip';
+                    chip.style.cssText =
+                        'position:fixed;bottom:16px;left:16px;z-index:10000;' +
+                        'background:#111827;color:#fff;border:1px solid #374151;' +
+                        'border-radius:12px;padding:10px 14px;font-size:13px;' +
+                        'box-shadow:0 8px 24px rgba(0,0,0,.35);max-width:calc(100vw - 32px);' +
+                        'display:flex;align-items:center;gap:10px;flex-wrap:wrap;';
+                    document.body.appendChild(chip);
+                }
+                chip.innerHTML = '';
+                const text = document.createElement('span');
+                text.textContent = `Ошибка сервера (${status}). ID запроса:`;
+                const code = document.createElement('code');
+                code.textContent = rid;
+                code.style.cssText = 'user-select:all;background:#1f2937;padding:2px 6px;border-radius:6px;';
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.textContent = 'Скопировать';
+                btn.style.cssText =
+                    'background:#f97316;color:#fff;border:0;border-radius:8px;' +
+                    'padding:5px 10px;font-size:12px;cursor:pointer;';
+                const copy = () => {
+                    const done = () => { btn.textContent = 'Скопировано'; setTimeout(() => btn.textContent = 'Скопировать', 2000); };
+                    if (navigator.clipboard) navigator.clipboard.writeText(rid).then(done, done);
+                    else { const ta = document.createElement('textarea'); ta.value = rid; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove(); done(); }
+                };
+                btn.addEventListener('click', copy);
+                const close = document.createElement('button');
+                close.type = 'button';
+                close.textContent = '×';
+                close.setAttribute('aria-label', 'Закрыть');
+                close.style.cssText = 'background:transparent;color:#9ca3af;border:0;font-size:16px;cursor:pointer;line-height:1;';
+                close.addEventListener('click', () => chip.classList.add('hidden'));
+                chip.append(text, code, btn, close);
+                chip.classList.remove('hidden');
+                clearTimeout(hideTimer);
+                hideTimer = setTimeout(() => chip.classList.add('hidden'), 30000);
+            };
+
+            window.fetch = async function (...args) {
+                const resp = await origFetch.apply(this, args);
+                try {
+                    const rid = resp.headers.get('X-Request-ID');
+                    if (rid) window.__lastRequestId = rid;
+                    if (resp.status >= 500) showChip(rid, resp.status);
+                } catch (_) { /* доступ к заголовкам может быть запрещён */ }
+                return resp;
+            };
+        })();
+
         // Service Worker
         if ('serviceWorker' in navigator) {
             window.addEventListener('load', () => {

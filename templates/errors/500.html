@@ -12,6 +12,21 @@
                 <p class="error-description">
                     Произошла непредвиденная ошибка. Пожалуйста, попробуйте позже.
                 </p>
+                {% if request_id %}
+                <div class="error-request-id small text-muted mb-3">
+                    <div>Если проблема повторяется — сообщите этот номер в поддержку:</div>
+                    <code id="error-rid" class="d-block user-select-all mt-1">{{ request_id }}</code>
+                    <button type="button" class="btn btn-sm btn-outline-secondary mt-2"
+                            onclick="(function(btn){
+                                const rid = document.getElementById('error-rid').textContent.trim();
+                                const done = () => { btn.textContent = 'Скопировано'; setTimeout(() => btn.textContent = 'Скопировать ID', 2000); };
+                                if (navigator.clipboard) navigator.clipboard.writeText(rid).then(done, done);
+                                else { const ta = document.createElement('textarea'); ta.value = rid; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove(); done(); }
+                            })(this)">
+                        <i class="fas fa-copy"></i> Скопировать ID
+                    </button>
+                </div>
+                {% endif %}
                 <div class="error-actions">
                     <a href="{{ url_for('index') }}" class="btn btn-primary">
                         <i class="fas fa-home"></i> На главную

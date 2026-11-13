@@ -290,6 +290,22 @@ def track_request(response):
     return response
 
 
+# Необработанные исключения → в лог запроса (по request_id в админке видно
+# тип, сообщение и полный стек; подписка на сигнал — один раз при старте)
+from flask import got_request_exception  # noqa: E402
+
+
+def _record_request_exception(sender, exception, **extra):
+    try:
+        from requestlog import record_exception
+        record_exception(exception)
+    except Exception:
+        pass
+
+
+got_request_exception.connect(_record_request_exception, app)
+
+
 @app.before_request
 def log_page_view():
     """Логирование просмотра страниц (фоновое, не блокирует запрос).
@@ -500,10 +516,13 @@ def internal_server_error(error):
     if request.path.startswith('/api/'):
         return jsonify({
             'success': False,
-            'message': 'Внутренняя ошибка сервера'
+            'message': 'Внутренняя ошибка сервера',
+            # rid из ответа/тела — пользователь может передать его в поддержку
+            'request_id': getattr(g, 'request_id', None),
         }), 500
 
-    return render_template('errors/500.html'), 500
+    return render_template('errors/500.html',
+                           request_id=getattr(g, 'request_id', None)), 500
 
 ALLOWED_IPS = ['2.26.2.163', '2.26.2.164', '144.31.203.180',
                '201.58.181.127', '127.0.0.1', '::1']  # всегда разрешены (сервер + штатные IP)

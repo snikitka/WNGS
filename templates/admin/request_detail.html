@@ -1,0 +1,179 @@
+{% extends "base.html" %}
+
+{% block title %}Запрос {{ e.rid[:12] }}…{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <nav aria-label="breadcrumb" class="mb-4">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{{ url_for('admin.admin_dashboard') }}">Админка</a></li>
+            <li class="breadcrumb-item"><a href="{{ url_for('admin.request_logs') }}">Запросы</a></li>
+            <li class="breadcrumb-item active">Детали запроса</li>
+        </ol>
+    </nav>
+
+    <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+        <h1 class="page-title mb-0">
+            <i class="fas fa-fingerprint"></i> Запрос
+            <code class="fs-6">{{ e.rid[:16] }}…</code>
+        </h1>
+        <div class="admin-actions">
+            <button type="button" class="btn btn-outline-secondary"
+                    onclick="(function(btn){
+                        const rid = {{ e.rid|tojson }};
+                        const done = () => { btn.textContent = 'Скопировано'; setTimeout(() => btn.textContent = 'Скопировать ID', 2000); };
+                        if (navigator.clipboard) navigator.clipboard.writeText(rid).then(done, done);
+                    })(this)">
+                <i class="fas fa-copy"></i> Скопировать ID
+            </button>
+            <a href="{{ url_for('admin.request_logs') }}" class="btn btn-outline-secondary">
+                <i class="fas fa-arrow-left"></i> К логу
+            </a>
+        </div>
+    </div>
+
+    {% set st = e.status|int if e.status else 0 %}
+    {% set is_err = e.err or st >= 500 %}
+
+    <!-- Ошибка -->
+    {% if is_err %}
+    <div class="admin-card mb-4 border-danger">
+        <div class="admin-card-body">
+            <h5 class="mb-3 text-danger"><i class="fas fa-bug"></i> Ошибка</h5>
+            <p class="mb-2"><strong>{{ e.err or ('HTTP ' ~ st) }}</strong></p>
+            {% if tb %}
+            <div class="d-flex justify-content-between align-items-center mb-1">
+                <span class="text-muted small">Трейсбек (полный, хранится 7 дней):</span>
+                <button type="button" class="btn btn-sm btn-outline-secondary"
+                        onclick="(function(pre){
+                            if (navigator.clipboard) navigator.clipboard.writeText(pre.textContent);
+                        })(document.getElementById('req-tb'))">
+                    <i class="fas fa-copy"></i> Копировать стек
+                </button>
+            </div>
+            <pre id="req-tb" class="bg-dark text-light p-3 rounded small mb-0"
+                 style="max-height: 420px; overflow: auto;">{{ tb }}</pre>
+            {% elif st >= 500 %}
+            <p class="text-muted small mb-0">
+                Трейсбек отсутствует (ответ 5xx без исключения, например abort(500)).
+            </p>
+            {% endif %}
+        </div>
+    </div>
+    {% endif %}
+
+    <div class="row g-4">
+        <!-- Параметры запроса -->
+        <div class="col-lg-6">
+            <div class="admin-card h-100">
+                <div class="admin-card-body">
+                    <h5 class="mb-3"><i class="fas fa-info-circle"></i> Запрос</h5>
+                    <table class="table table-sm mb-0">
+                        <tbody>
+                            <tr><th style="width:40%">Время</th><td>{{ e.when }}</td></tr>
+                            <tr><th>Метод</th><td>{{ e.method }}</td></tr>
+                            <tr><th>Путь</th><td class="text-break"><code>{{ e.path }}</code></td></tr>
+                            <tr><th>Query</th><td class="text-break">
+                                {% if e.qs %}<code>{{ e.qs }}</code>{% else %}<span class="text-muted">—</span>{% endif %}
+                            </td></tr>
+                            <tr><th>Статус</th>
+                                <td>
+                                    <span class="badge {{ 'bg-success' if 200 <= st < 300 else 'bg-secondary' if 300 <= st < 400 else 'bg-warning text-dark' if 400 <= st < 500 else 'bg-danger' if st >= 500 else 'bg-light text-dark' }}">{{ st }}</span>
+                                    {% if e.ms is defined and e.ms >= 0 %}<span class="text-muted small ms-2">{{ e.ms }} мс</span>{% endif %}
+                                </td>
+                            </tr>
+                            <tr><th>User-Agent</th><td class="text-break small">{{ e.ua or '—' }}</td></tr>
+                            <tr><th>Referer</th><td class="text-break small">
+                                {% if e.ref %}{{ e.ref }}{% else %}<span class="text-muted">—</span>{% endif %}
+                            </td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Кто/откуда + связи -->
+        <div class="col-lg-6">
+            <div class="admin-card h-100">
+                <div class="admin-card-body">
+                    <h5 class="mb-3"><i class="fas fa-user"></i> Кто и откуда</h5>
+                    <table class="table table-sm mb-3">
+                        <tbody>
+                            <tr><th style="width:40%">IP</th>
+                                <td><a href="{{ url_for('admin.request_logs', ip=e.ip) }}"><code>{{ e.ip }}</code></a></td></tr>
+                            <tr><th>Пользователь</th>
+                                <td>
+                                    {% if e.uid %}
+                                    <a href="{{ url_for('admin.request_logs', uid=e.uid) }}">#{{ e.uid }}</a>
+                                    <a href="{{ url_for('admin.user_detail', user_id=e.uid) }}" class="ms-2 small">(профиль)</a>
+                                    {% else %}<span class="text-muted">аноним</span>{% endif %}
+                                </td></tr>
+                            <tr><th>Request-ID</th><td><code style="user-select:all">{{ e.rid }}</code></td></tr>
+                        </tbody>
+                    </table>
+                    <div class="d-flex flex-wrap gap-2">
+                        <a href="{{ url_for('admin.request_logs', ip=e.ip) }}" class="btn btn-sm btn-outline-primary">
+                            <i class="fas fa-list"></i> Все запросы IP
+                        </a>
+                        {% if e.uid %}
+                        <a href="{{ url_for('admin.request_logs', uid=e.uid) }}" class="btn btn-sm btn-outline-primary">
+                            <i class="fas fa-user"></i> Все запросы пользователя
+                        </a>
+                        {% endif %}
+                        <a href="{{ url_for('admin.request_logs', errors=1) }}" class="btn btn-sm btn-outline-danger">
+                            <i class="fas fa-bug"></i> Только ошибки
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Окружение: что происходило вокруг этого запроса -->
+    <div class="admin-card mt-4">
+        <div class="admin-card-body">
+            <h5 class="mb-1"><i class="fas fa-wave-square"></i> Окружение запроса</h5>
+            <p class="text-muted small mb-3">
+                Запросы того же IP или пользователя в пределах ±5 минут — видно контекст:
+                что было до и после ошибки.
+            </p>
+            {% if neighbors %}
+            <div class="table-responsive">
+                <table class="table table-sm table-hover align-middle">
+                    <thead>
+                        <tr>
+                            <th>Время</th><th>Request-ID</th><th>Метод</th><th>Путь</th>
+                            <th>Статус</th><th>мс</th><th>IP</th><th>Юзер</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for n in neighbors %}
+                        <tr>
+                            <td class="text-nowrap small">{{ n.when }}</td>
+                            <td>
+                                <a href="{{ url_for('admin.request_detail', request_id=n.rid) }}">
+                                    <code class="small">{{ n.rid[:10] }}…</code>
+                                </a>
+                            </td>
+                            <td>{{ n.method }}</td>
+                            <td class="small text-truncate" style="max-width: 240px;" title="{{ n.path }}">{{ n.path }}</td>
+                            {% set nst = n.status|int if n.status else 0 %}
+                            <td>
+                                <span class="badge {{ 'bg-success' if 200 <= nst < 300 else 'bg-secondary' if 300 <= nst < 400 else 'bg-warning text-dark' if 400 <= nst < 500 else 'bg-danger' if nst >= 500 else 'bg-light text-dark' }}">{{ nst }}</span>
+                                {% if n.err %}<i class="fas fa-bug text-danger ms-1" title="{{ n.err }}"></i>{% endif %}
+                            </td>
+                            <td class="small">{{ n.ms }}</td>
+                            <td class="small">{{ n.ip }}</td>
+                            <td class="small">{% if n.uid %}#{{ n.uid }}{% else %}<span class="text-muted">—</span>{% endif %}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <p class="text-muted mb-0">Соседних запросов не найдено (лог по IP/пользователю пуст или это был единственный запрос).</p>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

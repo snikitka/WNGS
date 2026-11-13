@@ -27,7 +27,8 @@
 
     <p class="text-muted small mb-4">
         Каждый запрос получает <code>X-Request-ID</code> (заголовок ответа) и запись в логе:
-        IP, пользователь, путь, статус, длительность. Хранение — Redis, срок жизни — 7 дней.
+        IP, пользователь, путь, статус, длительность, query, referer. Ошибки (5xx и
+        необработанные исключения) хранятся с трейсбеком. Хранение — Redis, срок жизни — 7 дней.
         Запросы статики (<code>/static/…</code>) не логируются.
     </p>
 
@@ -70,10 +71,14 @@
         <div class="admin-card-body">
             <form method="get" class="row g-3">
                 <div class="col-md-4">
+                    <label class="form-label">Request-ID (номер из ответа или страницы 500)</label>
+                    <input type="text" class="form-control" name="rid" placeholder="напр. 8d5477de176442e4…">
+                </div>
+                <div class="col-md-3">
                     <label class="form-label">IP-адрес</label>
                     <input type="text" class="form-control" name="ip" value="{{ ip }}" placeholder="напр. 162.35.125.195">
                 </div>
-                <div class="col-md-3">
+                <div class="col-md-2">
                     <label class="form-label">ID пользователя</label>
                     <input type="number" class="form-control" name="uid" value="{{ uid or '' }}" placeholder="напр. 1">
                 </div>
@@ -81,8 +86,16 @@
                     <label class="form-label">Показать</label>
                     <input type="number" class="form-control" name="limit" value="{{ limit }}" min="10" max="1000">
                 </div>
-                <div class="col-md-3 d-flex align-items-end gap-2">
+                <div class="col-md-1 d-flex align-items-end">
+                    <div class="form-check mt-2">
+                        <input class="form-check-input" type="checkbox" name="errors" value="1" id="errorsOnly"
+                               {{ 'checked' if errors_only }}>
+                        <label class="form-check-label small" for="errorsOnly">Только ошибки</label>
+                    </div>
+                </div>
+                <div class="col-md-12 d-flex align-items-end gap-2">
                     <button type="submit" class="btn btn-primary"><i class="fas fa-search"></i> Найти</button>
+                    <a href="{{ url_for('admin.request_logs', errors=1) }}" class="btn btn-outline-danger">Ошибки</a>
                     <a href="{{ url_for('admin.request_logs') }}" class="btn btn-outline-secondary">Все</a>
                 </div>
             </form>
@@ -93,7 +106,8 @@
     <div class="admin-card">
         <div class="admin-card-body">
             <h5 class="mb-3">
-                {% if mode == 'ip' %}Запросы с IP <code>{{ ip }}</code>
+                {% if mode == 'errors' %}Только ошибки
+                {% elif mode == 'ip' %}Запросы с IP <code>{{ ip }}</code>
                 {% elif mode == 'user' %}Запросы пользователя #{{ uid }}
                 {% else %}Последние запросы{% endif %}
                 — {{ entries|length }}
@@ -117,12 +131,18 @@
                         {% for e in entries %}
                         <tr>
                             <td class="text-nowrap small">{{ e.when }}</td>
-                            <td><code class="small">{{ e.rid[:10] }}…</code></td>
+                            <td>
+                                <a href="{{ url_for('admin.request_detail', request_id=e.rid) }}"
+                                   title="{{ e.rid }}">
+                                    <code class="small">{{ e.rid[:10] }}…</code>
+                                </a>
+                            </td>
                             <td>{{ e.method }}</td>
                             <td class="small text-truncate" style="max-width: 260px;" title="{{ e.path }}">{{ e.path }}</td>
                             <td>
                                 {% set st = e.status|int if e.status else 0 %}
                                 <span class="badge {{ 'bg-success' if 200 <= st < 300 else 'bg-secondary' if 300 <= st < 400 else 'bg-warning text-dark' if 400 <= st < 500 else 'bg-danger' if st >= 500 else 'bg-light text-dark' }}">{{ st }}</span>
+                                {% if e.err %}<i class="fas fa-bug text-danger ms-1" title="{{ e.err }}"></i>{% endif %}
                             </td>
                             <td class="small">{{ e.ms }}</td>
                             <td><a href="{{ url_for('admin.request_logs', ip=e.ip) }}" class="small">{{ e.ip }}</a></td>
