@@ -389,6 +389,26 @@ details.group > summary::-webkit-details-marker {
   background: var(--neu-bg-secondary);
 }
 
+/* ===== КОЛОКОЛЬЧИК УВЕДОМЛЕНИЙ ===== */
+/* Пульсирующий ореол вокруг счётчика непрочитанных: копия формы «пилюли»
+   (наследует фон родителя), плавно растёт и растворяется. */
+.notif-badge:not(.hidden)::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 9999px;
+  background: inherit;
+  animation: notif-ping 1.6s cubic-bezier(0, 0, 0.2, 1) infinite;
+  z-index: -1;
+}
+
+@keyframes notif-ping {
+  75%, 100% {
+    transform: scale(2);
+    opacity: 0;
+  }
+}
+
 /* ===== SELECT OPTIONS ===== */
 select option {
   background: var(--neu-bg-primary);

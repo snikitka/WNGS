@@ -13,7 +13,7 @@
 
     <!-- Статически собранный Tailwind (без CDN — быстрый первый рендер).
          ?v= — сброс кэша браузера при пересборке стилей -->
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/tailwind.build.css') }}?v=20261112d">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/tailwind.build.css') }}?v=20261113a">
 
     <!-- Font Awesome: локальная копия (иконки fas fa-* во всех шаблонах) -->
     <link rel="stylesheet" href="{{ url_for('static', filename='css/all.min.css') }}">
@@ -128,17 +128,24 @@
                 {% if current_user.is_authenticated %}
                 <!-- Колокольчик уведомлений -->
                 <div class="relative dropdown notif-dropdown">
-                    <button type="button" class="dropdown-toggle p-2 rounded-xl neu-raised-sm relative" aria-expanded="false" aria-label="Уведомления">
+                    <button type="button" class="dropdown-toggle p-2 rounded-xl neu-raised-sm relative transition-colors hover:text-orange-500 dark:hover:text-orange-400" aria-expanded="false" aria-label="Уведомления">
                         <span class="iconify text-xl text-gray-600 dark:text-gray-300" data-icon="lucide:bell"></span>
-                        <span class="notif-badge hidden absolute -top-1 -right-1 min-w-4 h-4 px-1 rounded-full bg-red-500 text-white text-xs font-bold flex items-center justify-center">0</span>
+                        <!-- Счётчик непрочитанных: градиентный «пилюль» с пульсирующим ореолом
+                             (анимация — .notif-badge::after в css/input.css) -->
+                        <span class="notif-badge hidden absolute -top-1 -right-1 z-10 min-w-[18px] h-[18px] px-1 rounded-full bg-gradient-to-br from-red-500 to-orange-500 text-white text-[10px] font-bold leading-none flex items-center justify-center shadow-md shadow-red-500/40 ring-2 ring-white dark:ring-gray-800">0</span>
                     </button>
-                    <div class="dropdown-panel hidden absolute right-0 mt-2 w-80 dropdown-menu-content z-50 overflow-hidden">
-                        <div class="px-4 py-2.5 flex items-center justify-between border-b border-gray-200 dark:border-gray-700">
-                            <span class="font-semibold text-sm">Уведомления</span>
-                            <button type="button" class="notif-mark-all text-xs text-orange-500 hover:underline">Отметить все</button>
+                    <div class="dropdown-panel hidden absolute right-0 mt-2 w-80 max-w-[calc(100vw-2rem)] dropdown-menu-content !p-0 z-50 overflow-hidden">
+                        <div class="flex items-center justify-between gap-2 px-4 py-3 border-b border-gray-200/80 dark:border-gray-700/80 bg-orange-50/60 dark:bg-orange-900/20">
+                            <div class="flex items-center gap-2 min-w-0">
+                                <span class="iconify text-base text-orange-500 shrink-0" data-icon="lucide:bell-ring"></span>
+                                <span class="font-semibold text-sm truncate">Уведомления</span>
+                                <!-- Сколько непрочитанных внутри панели (обновляется вместе со счётчиком) -->
+                                <span class="notif-unread hidden shrink-0 min-w-[18px] h-[18px] px-1 rounded-full bg-orange-500 text-white text-[10px] font-bold leading-none flex items-center justify-center">0</span>
+                            </div>
+                            <button type="button" class="notif-mark-all shrink-0 text-xs font-medium text-orange-600 dark:text-orange-400 hover:text-orange-700 dark:hover:text-orange-300 px-2 py-1 rounded-lg hover:bg-orange-100 dark:hover:bg-orange-900/40 transition-colors">Отметить все</button>
                         </div>
-                        <div class="notif-panel max-h-80 overflow-y-auto">
-                            <div class="px-4 py-3 text-sm text-gray-500">Загрузка…</div>
+                        <div class="notif-panel max-h-80 overflow-y-auto custom-scrollbar p-2 space-y-1.5">
+                            <div class="px-4 py-6 text-sm text-gray-500 text-center">Загрузка…</div>
                         </div>
                     </div>
                 </div>
@@ -152,17 +159,21 @@
             {% if current_user.is_authenticated %}
             <!-- Колокольчик уведомлений (мобильная версия) -->
             <div class="relative dropdown notif-dropdown lg:hidden">
-                <button type="button" class="dropdown-toggle p-2 rounded-xl neu-raised-sm relative" aria-expanded="false" aria-label="Уведомления">
+                <button type="button" class="dropdown-toggle p-2 rounded-xl neu-raised-sm relative transition-colors hover:text-orange-500 dark:hover:text-orange-400" aria-expanded="false" aria-label="Уведомления">
                     <span class="iconify text-2xl" data-icon="lucide:bell"></span>
-                    <span class="notif-badge hidden absolute -top-1 -right-1 min-w-4 h-4 px-1 rounded-full bg-red-500 text-white text-xs font-bold flex items-center justify-center">0</span>
+                    <span class="notif-badge hidden absolute -top-1 -right-1 z-10 min-w-[18px] h-[18px] px-1 rounded-full bg-gradient-to-br from-red-500 to-orange-500 text-white text-[10px] font-bold leading-none flex items-center justify-center shadow-md shadow-red-500/40 ring-2 ring-white dark:ring-gray-800">0</span>
                 </button>
-                <div class="dropdown-panel hidden absolute right-0 mt-2 w-80 max-w-[calc(100vw-2rem)] dropdown-menu-content z-50 overflow-hidden">
-                    <div class="px-4 py-2.5 flex items-center justify-between border-b border-gray-200 dark:border-gray-700">
-                        <span class="font-semibold text-sm">Уведомления</span>
-                        <button type="button" class="notif-mark-all text-xs text-orange-500 hover:underline">Отметить все</button>
+                <div class="dropdown-panel hidden absolute right-0 mt-2 w-80 max-w-[calc(100vw-2rem)] dropdown-menu-content !p-0 z-50 overflow-hidden">
+                    <div class="flex items-center justify-between gap-2 px-4 py-3 border-b border-gray-200/80 dark:border-gray-700/80 bg-orange-50/60 dark:bg-orange-900/20">
+                        <div class="flex items-center gap-2 min-w-0">
+                            <span class="iconify text-base text-orange-500 shrink-0" data-icon="lucide:bell-ring"></span>
+                            <span class="font-semibold text-sm truncate">Уведомления</span>
+                            <span class="notif-unread hidden shrink-0 min-w-[18px] h-[18px] px-1 rounded-full bg-orange-500 text-white text-[10px] font-bold leading-none flex items-center justify-center">0</span>
+                        </div>
+                        <button type="button" class="notif-mark-all shrink-0 text-xs font-medium text-orange-600 dark:text-orange-400 hover:text-orange-700 dark:hover:text-orange-300 px-2 py-1 rounded-lg hover:bg-orange-100 dark:hover:bg-orange-900/40 transition-colors">Отметить все</button>
                     </div>
-                    <div class="notif-panel max-h-80 overflow-y-auto">
-                        <div class="px-4 py-3 text-sm text-gray-500">Загрузка…</div>
+                    <div class="notif-panel max-h-80 overflow-y-auto custom-scrollbar p-2 space-y-1.5">
+                        <div class="px-4 py-6 text-sm text-gray-500 text-center">Загрузка…</div>
                     </div>
                 </div>
             </div>
@@ -580,24 +591,44 @@ document.addEventListener('DOMContentLoaded', () => {
         c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
 
     const setBadge = count => {
+        const text = count > 99 ? '99+' : String(count);
+        // Счётчик на кнопке (снаружи) и «пилюля» непрочитанных в шапке панели
         document.querySelectorAll('.notif-badge').forEach(b => {
-            b.textContent = count > 99 ? '99+' : String(count);
+            b.textContent = text;
             b.classList.toggle('hidden', !count);
+        });
+        document.querySelectorAll('.notif-unread').forEach(c => {
+            c.textContent = text;
+            c.classList.toggle('hidden', !count);
         });
     };
 
     const render = (panel, items, unread) => {
         if (!items.length) {
-            panel.innerHTML = '<div class="px-4 py-6 text-sm text-gray-500 text-center">Уведомлений пока нет</div>';
+            panel.innerHTML =
+                '<div class="flex flex-col items-center gap-2 px-4 py-8 text-center">' +
+                    '<span class="iconify text-3xl text-gray-300 dark:text-gray-600" data-icon="lucide:bell-off"></span>' +
+                    '<div class="text-sm text-gray-500 dark:text-gray-400">Уведомлений пока нет</div>' +
+                '</div>';
             return;
         }
-        panel.innerHTML = items.map(n =>
-            `<a href="${esc(n.link) || '#'}" data-nid="${n.id}" class="notif-item block px-4 py-3 border-b border-gray-100 dark:border-gray-700 last:border-0 hover:bg-orange-50 dark:hover:bg-orange-900/30 transition-colors ${n.is_read ? 'opacity-60' : ''}">` +
-                `<div class="text-sm font-medium ${n.is_read ? '' : 'text-orange-600 dark:text-orange-400'}">${esc(n.title)}</div>` +
-                (n.body ? `<div class="text-xs text-gray-500 dark:text-gray-400 mt-0.5 line-clamp-2">${esc(n.body)}</div>` : '') +
-                `<div class="text-xs text-gray-400 mt-1">${esc(n.created_at)}</div>` +
-            `</a>`
-        ).join('');
+        panel.innerHTML = items.map(n => {
+            // Непрочитанное — заметная карточка с оранжевой точкой, прочитанное — приглушённое
+            const wrapCls = n.is_read
+                ? 'opacity-60'
+                : 'bg-orange-50/80 dark:bg-orange-900/25 shadow-sm';
+            const dotCls = n.is_read
+                ? 'bg-gray-300 dark:bg-gray-600'
+                : 'bg-orange-500 shadow-[0_0_0_3px_rgba(249,115,22,0.2)]';
+            return `<a href="${esc(n.link) || '#'}" data-nid="${n.id}" class="notif-item flex items-start gap-2.5 rounded-xl px-3 py-2.5 transition-colors hover:bg-orange-100/80 dark:hover:bg-orange-900/40 ${wrapCls}">` +
+                `<span class="mt-1.5 h-2 w-2 shrink-0 rounded-full ${dotCls}"></span>` +
+                '<span class="min-w-0 flex-1">' +
+                    `<span class="block text-sm font-medium leading-snug ${n.is_read ? 'text-gray-600 dark:text-gray-300' : 'text-gray-900 dark:text-white'}">${esc(n.title)}</span>` +
+                    (n.body ? `<span class="block text-xs text-gray-500 dark:text-gray-400 mt-0.5 line-clamp-2">${esc(n.body)}</span>` : '') +
+                    `<span class="block text-[11px] text-gray-400 dark:text-gray-500 mt-1">${esc(n.created_at)}</span>` +
+                '</span>' +
+            '</a>';
+        }).join('');
 
         // Клик по уведомлению — отметить прочитанным и перейти по ссылке
         panel.querySelectorAll('.notif-item').forEach(a => {

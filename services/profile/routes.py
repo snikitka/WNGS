@@ -6,10 +6,13 @@
 @app.route, что и раньше, поэтому url_for('...') в шаблонах работают как прежде.
 """
 import json
+import os
 
 from flask import render_template, request, jsonify, redirect, url_for, flash, \
-    current_app, make_response, abort, session, g
+    current_app, make_response, abort, session, g, send_file
 from flask_login import login_required, current_user
+from itsdangerous import URLSafeSerializer, BadSignature
+from werkzeug.utils import safe_join
 
 from models import db, User, AnketaResponse, SecondAnketaResponse, \
     ThirdAnketaResponse, FourthAnketaResponse, OneTimeToken, Notification, \
@@ -369,6 +372,56 @@ def register_profile_routes(app):
         'photo_urls': 'Фотография участника',
     }
 
+    def _doc_signer():
+        """Подписчик URL файлов документов (salt — отдельный от сессий).
+
+        Прямые ссылки на /static/... в интерфейс не отдаём: клиент получает
+        подписанный токен, который нельзя подделать и который действует только
+        в сочетании с авторизацией (роут с @login_required).
+        """
+        return URLSafeSerializer(current_app.secret_key, salt='user-doc-file')
+
+    @app.route('/api/user/documents/file')
+    @login_required
+    @check_account_active
+    def user_document_file():
+        """Прокси-выдача файлов документов раздела «Мои документы».
+
+        Вместо прямых ссылок на статику клиент получает подписанный URL:
+        путь к файлу нельзя подделать, доступ требует авторизации, а сами
+        файлы не светятся в HTML/JS.
+
+        * локальные файлы (/static/...) отдаются через send_file с защитой
+          от path traversal (safe_join);
+        * внешние http(s)-ссылки — редирект (сервер сам не ходит по ним,
+          чтобы не создавать SSRF-вектор).
+        """
+        token = request.args.get('t', '')
+        try:
+            src = _doc_signer().loads(token)
+        except BadSignature:
+            abort(404)
+        if not isinstance(src, str) or not src:
+            abort(404)
+
+        if src.startswith('/static/'):
+            rel = src[len('/static/'):]
+            path = safe_join(current_app.static_folder, rel)
+            if not path or not os.path.isfile(path):
+                abort(404)
+            as_attachment = request.args.get('dl') == '1'
+            return send_file(
+                path,
+                as_attachment=as_attachment,
+                download_name=os.path.basename(path),
+                conditional=True,
+            )
+
+        if src.startswith(('http://', 'https://')):
+            return redirect(src)
+
+        abort(404)
+
 
     @app.route('/api/user/documents')
     @login_required
@@ -418,7 +471,10 @@ def register_profile_routes(app):
                     documents.append({
                         'anketa': anketa_title,
                         'label': DOCUMENT_LABELS.get(field, ANKETA_FIELD_LABELS.get(field, field)),
-                        'url': url,
+                        # Прокси-URL вместо прямой ссылки: путь к файлу подписан,
+                        # в интерфейсе не светится реальное хранилище.
+                        'url': url_for('user_document_file',
+                                       t=_doc_signer().dumps(url)),
                         'filename': filename,
                         'ext': ext[:6],
                         'submitted_at': str(row.submitted_at) if row.submitted_at else '',
