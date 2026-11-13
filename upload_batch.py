@@ -23,6 +23,16 @@ REMOTE_ROOT = '/var/www/wngs-app'
 
 FILES = [
     'app.py',
+    'auth.py',
+    # модульный монолит: выделенные сервисы
+    'services/__init__.py',
+    'services/common.py',
+    'services/auth/__init__.py',
+    'services/auth/routes.py',
+    'services/profile/__init__.py',
+    'services/profile/routes.py',
+    'services/anketas/__init__.py',
+    'services/anketas/routes.py',
     'config.py',
     'admin.py',
     'models.py',
